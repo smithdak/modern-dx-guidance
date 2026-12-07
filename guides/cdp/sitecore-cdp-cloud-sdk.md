@@ -1,11 +1,11 @@
 ---
 name: sitecore-cdp-cloud-sdk
-description: Implement Sitecore CDP behavioral tracking and identity resolution using @sitecore-cloudsdk/core and events for XM Cloud versus @sitecore/engage for non-XM Cloud apps.
+description: Implement Sitecore CDP behavioral tracking and identity resolution using @sitecore-cloudsdk/core and events for SitecoreAI versus @sitecore/engage for non-SitecoreAI apps.
 category: cdp
 guide-type: platform
 platforms:
   - sitecore-cdp
-  - sitecore-xm-cloud
+  - sitecoreai
 standards:
   - guest-data-model
   - stream-api
@@ -16,20 +16,20 @@ last-verified: "2026-12"
 
 # Sitecore CDP Integration with Cloud SDK and Engage SDK
 
-Sitecore offers two distinct client/server SDK families for streaming behavioral data and resolving customer profiles into Sitecore CDP: the **Sitecore Cloud SDK** (`@sitecore-cloudsdk/core` and `@sitecore-cloudsdk/events`) for **Sitecore XM Cloud** headless applications, and the standalone **Sitecore Engage SDK** (`@sitecore/engage`) for **non-XM Cloud** applications (such as legacy Sitecore XP, third-party CMS storefronts, or custom commerce portals). Mixing both SDKs in an XM Cloud app causes duplicate browser cookies (`sc_{sitecoreEdgeContextId}` vs `bid_{clientKey}`), split sessions, and broken personalization context.
+Sitecore offers two distinct client/server SDK families for streaming behavioral data and resolving customer profiles into Sitecore CDP: the **Sitecore Cloud SDK** (`@sitecore-cloudsdk/core` and `@sitecore-cloudsdk/events`) for **SitecoreAI** (formerly XM Cloud) headless applications, and the standalone **Sitecore Engage SDK** (`@sitecore/engage`) for **non-SitecoreAI** applications (such as legacy Sitecore XP, third-party CMS storefronts, or custom commerce portals). Mixing both SDKs in a SitecoreAI app causes duplicate browser cookies (`sc_{sitecoreEdgeContextId}` vs `bid_{clientKey}`), split sessions, and broken personalization context.
 
 ## When to Use
 
-- Implementing page views, custom Stream events, and `identity` calls in a Sitecore XM Cloud Next.js application using `@sitecore-content-sdk/nextjs`—paired with {{ GUIDE_REF('sitecore-xm-cloud-content-sdk') }}.
-- Integrating Sitecore CDP into a non-XM Cloud commerce storefront or external web portal using `@sitecore/engage`.
+- Implementing page views, custom Stream events, and `identity` calls in a SitecoreAI Next.js application using `@sitecore-content-sdk/nextjs`—paired with {{ GUIDE_REF('sitecore-xm-cloud-content-sdk') }}.
+- Integrating Sitecore CDP into a non-SitecoreAI commerce storefront or external web portal using `@sitecore/engage`.
 - Modeling Sitecore CDP Guest Data Model `identifiers` (`provider`, `id`) and custom `DATA` / `ORDER_CHECKOUT` Stream API events.
 - Connecting CDP session context to {{ GUIDE_REF('sitecore-personalize-decision-models') }}.
 
 ## Recommended Architecture & Implementation
 
-### 1. XM Cloud Applications: `@sitecore-cloudsdk/core` + `@sitecore-cloudsdk/events`
+### 1. SitecoreAI Applications: `@sitecore-cloudsdk/core` + `@sitecore-cloudsdk/events`
 
-For greenfield or migrated XM Cloud projects, initialize `CloudSDK` once in a client boundary (and server middleware when running SSR personalization) using your `sitecoreEdgeContextId` and `siteName`. Never install `@sitecore/engage` alongside `@sitecore-content-sdk/*`.
+For greenfield or migrated SitecoreAI projects, initialize `CloudSDK` once in a client boundary (and server middleware when running SSR personalization) using your `sitecoreEdgeContextId` and `siteName`. Never install `@sitecore/engage` alongside `@sitecore-content-sdk/*`.
 
 ```tsx
 // src/components/SitecoreCloudSdkInit.tsx
@@ -135,9 +135,9 @@ export async function trackSitecoreAddToCart(params: {
 }
 ```
 
-### 2. Non-XM Cloud Applications: `@sitecore/engage`
+### 2. Non-SitecoreAI Applications: `@sitecore/engage`
 
-When the storefront is **not** hosted on Sitecore XM Cloud (e.g., standalone Shopify/commercetools storefront or legacy XP), initialize `@sitecore/engage` using `clientKey`, `targetURL` (regional Stream API endpoint), and `pointOfSale`.
+When the storefront is **not** hosted on SitecoreAI (e.g., standalone Shopify/commercetools storefront or legacy XP), initialize `@sitecore/engage` using `clientKey`, `targetURL` (regional Stream API endpoint), and `pointOfSale`.
 
 ```typescript
 // src/lib/cdp/sitecore-engage-client.ts
@@ -167,7 +167,7 @@ Critical checkout confirmations (`CONFIRM`, `CHECKOUT`) should be sent from your
 
 ## Anti-Patterns & Deprecated Approaches
 
-- **Installing `@sitecore/engage` in an XM Cloud Content SDK (`@sitecore-content-sdk/*`) application**: XM Cloud mandates `@sitecore-cloudsdk/core` and `@sitecore-cloudsdk/events` authenticated via `sitecoreEdgeContextId`.
+- **Installing `@sitecore/engage` in a SitecoreAI Content SDK (`@sitecore-content-sdk/*`) application**: SitecoreAI mandates `@sitecore-cloudsdk/core` and `@sitecore-cloudsdk/events` (or Content SDK 2.0+ `@sitecore-content-sdk/events`) authenticated via `sitecoreEdgeContextId`.
 - **Legacy Boxever v1.4.8 JavaScript library (`_boxeverq.push(...)`)**: Fully deprecated; migrate all Boxever queue scripts to Cloud SDK or Engage SDK.
 - **Sending `IDENTITY` events with unconfigured `provider` keys**: Sitecore CDP only resolves profiles using identity rules configured under *Tenant -> Identity Rules*; mismatched `provider` strings silently fail to stitch guests.
 - **Initializing `CloudSDK` before CMP consent verification**: Setting `enableBrowserCookie: true` before analytics consent violates {{ GUIDE_REF('privacy') }}.
@@ -182,8 +182,8 @@ Critical checkout confirmations (`CONFIRM`, `CHECKOUT`) should be sent from your
 
 ## Verification Checklist
 
-- [ ] XM Cloud apps exclusively use `@sitecore-cloudsdk/core` + `@sitecore-cloudsdk/events` (zero `@sitecore/engage` or `_boxeverq` imports).
-- [ ] Non-XM Cloud apps use `@sitecore/engage` with regional `targetURL` and `pointOfSale` configured per brand/locale.
+- [ ] SitecoreAI apps exclusively use `@sitecore-cloudsdk/core` + `@sitecore-cloudsdk/events` (or Content SDK 2.0+ `@sitecore-content-sdk/events`), with zero `@sitecore/engage` or `_boxeverq` imports.
+- [ ] Non-SitecoreAI apps use `@sitecore/engage` with regional `targetURL` and `pointOfSale` configured per brand/locale.
 - [ ] `IDENTITY` events pass `provider` keys matching active Sitecore CDP Tenant Identity Rules.
 - [ ] Consent gating prevents `CloudSDK(...).initialize()` from setting cookies or firing `VIEW` events until consent is granted.
 - [ ] Server-side checkout events include the browser's `browserId` to link orders to the active web session.

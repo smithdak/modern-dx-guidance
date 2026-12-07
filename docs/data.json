@@ -128,7 +128,7 @@
     {
       "slug": "dxp",
       "title": "Composable & Headless DXP",
-      "description": "Headless DXP modeling, preview sessions, webhook cache revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful/Sanity, and AEM Edge Delivery Services.",
+      "description": "Headless DXP modeling, preview sessions, webhook cache revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful/Sanity, and AEM Edge Delivery Services.",
       "guideCount": 6
     },
     {
@@ -201,7 +201,7 @@
       "category": "agency-presales",
       "guideType": "discipline",
       "platforms": [
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "optimizely",
         "shopify",
         "commercetools",
@@ -240,13 +240,13 @@
       ],
       "codeSample": {
         "language": "typescript",
-        "code": "// src/presales/rfp-traceability.ts\nexport type ComplianceDisposition =\n  | \"NATIVE\"\n  | \"CONFIGURABLE\"\n  | \"CUSTOM_BUILD\"\n  | \"THIRD_PARTY_PARTNER\"\n  | \"OUT_OF_SCOPE\";\n\nexport interface RfpRequirementTrace {\n  reqId: string;\n  section: \"DXP\" | \"COMMERCE\" | \"INTEGRATION\" | \"MARTECH_PRIVACY\" | \"SECURITY_NFR\" | \"OPERATIONS\";\n  priority: \"MUST_HAVE\" | \"SHOULD_HAVE\" | \"NICE_TO_HAVE\";\n  summary: string;\n  disposition: ComplianceDisposition;\n  targetComponent: string; // e.g., \"Sitecore XM Cloud Pages\", \"Commerce BFF Adapter\", \"sGTM Proxy\"\n  wbsTaskId: string | null; // Mandatory when disposition is CONFIGURABLE or CUSTOM_BUILD\n  sowAssumptionRef: string | null;\n  smeOwner: string;\n  verifiedByArb: boolean;\n}\n\nexport function validateTraceabilityMatrix(rows: readonly RfpRequirementTrace[]): string[] {\n  const errors: string[] = [];\n  for (const row of rows) {\n    if (\n      (row.disposition === \"CUSTOM_BUILD\" || row.disposition === \"CONFIGURABLE\") &&\n      (!row.wbsTaskId || row.wbsTaskId.trim().length === 0)\n    ) {"
+        "code": "// src/presales/rfp-traceability.ts\nexport type ComplianceDisposition =\n  | \"NATIVE\"\n  | \"CONFIGURABLE\"\n  | \"CUSTOM_BUILD\"\n  | \"THIRD_PARTY_PARTNER\"\n  | \"OUT_OF_SCOPE\";\n\nexport interface RfpRequirementTrace {\n  reqId: string;\n  section: \"DXP\" | \"COMMERCE\" | \"INTEGRATION\" | \"MARTECH_PRIVACY\" | \"SECURITY_NFR\" | \"OPERATIONS\";\n  priority: \"MUST_HAVE\" | \"SHOULD_HAVE\" | \"NICE_TO_HAVE\";\n  summary: string;\n  disposition: ComplianceDisposition;\n  targetComponent: string; // e.g., \"SitecoreAI Page builder\", \"Commerce BFF Adapter\", \"sGTM Proxy\"\n  wbsTaskId: string | null; // Mandatory when disposition is CONFIGURABLE or CUSTOM_BUILD\n  sowAssumptionRef: string | null;\n  smeOwner: string;\n  verifiedByArb: boolean;\n}\n\nexport function validateTraceabilityMatrix(rows: readonly RfpRequirementTrace[]): string[] {\n  const errors: string[] = [];\n  for (const row of rows) {\n    if (\n      (row.disposition === \"CUSTOM_BUILD\" || row.disposition === \"CONFIGURABLE\") &&\n      (!row.wbsTaskId || row.wbsTaskId.trim().length === 0)\n    ) {"
       },
       "relatedRules": [],
       "category": "agency-presales",
       "guideType": "pattern",
       "platforms": [
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "optimizely",
         "adobe-commerce",
         "commercetools",
@@ -261,7 +261,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 2885,
+      "tokenCount": 2882,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"rfp-response-and-technical-proposals\"",
       "sourcePath": "guides/agency-presales/rfp-response-and-technical-proposals.md"
     },
@@ -293,7 +293,7 @@
       "platforms": [
         "jira",
         "github-actions",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "commercetools",
         "vercel"
       ],
@@ -336,7 +336,7 @@
       "guideType": "pattern",
       "platforms": [
         "nextjs",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "shopify",
         "adobe-commerce",
         "sgtm",
@@ -464,7 +464,7 @@
       "platforms": [
         "nextjs",
         "vercel",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "optimizely",
         "shopify",
         "commercetools",
@@ -488,7 +488,7 @@
       "description": "Enforce clean BFF, API Mesh, edge, origin, and client boundaries with circuit breakers and vendor isolation in composable DXP and commerce stacks.",
       "overview": "In composable DXP and commerce architectures, storefronts aggregate content from a headless CMS, catalog and cart state from a commerce engine, pricing or inventory from an ERP, and personalization decisions from an experimentation service. Calling all of these services directly from browser JavaScript leaks credentials, creates request waterfalls, and couples UI components to vendor payloads. Establishing explicit Edge, Origin/SSR, Backend-for-Frontend (BFF) / API Mesh, and Client boundaries keeps the storefront fast, secure, and resilient when individual SaaS vendors degrade.",
       "whenToUse": [
-        "Designing the runtime topology for a multi-vendor stack (e.g., Sitecore XM Cloud or Contentful + commercetools or OrderCloud + ERP + CDP).",
+        "Designing the runtime topology for a multi-vendor stack (e.g., SitecoreAI or Contentful + commercetools or OrderCloud + ERP + CDP).",
         "Replacing chatty client-side multi-API fetches with a unified BFF or GraphQL API Mesh layer.",
         "Isolating UI components from vendor-specific JSON shapes before a phased migration from a legacy monolith.",
         "Implementing timeout budgets and circuit-breaker fallbacks for non-critical enrichment services (recommendations, loyalty balances, live ERP stock)."
@@ -520,7 +520,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 2258,
+      "tokenCount": 2256,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"composable-architecture-boundaries\"",
       "sourcePath": "guides/agency-delivery/composable-architecture-boundaries.md"
     },
@@ -552,7 +552,7 @@
       "platforms": [
         "nextjs",
         "vercel",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "optimizely",
         "commercetools",
         "jira",
@@ -640,7 +640,7 @@
       "platforms": [
         "nextjs",
         "vercel",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "contentful"
       ],
       "standards": [
@@ -727,7 +727,7 @@
         "cloudflare-workers",
         "github-actions",
         "playwright",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "commercetools"
       ],
       "standards": [
@@ -770,7 +770,7 @@
       "platforms": [
         "github",
         "jira",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "optimizely",
         "commercetools",
         "vercel"
@@ -783,7 +783,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 2890,
+      "tokenCount": 2896,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agency-practice\"",
       "sourcePath": "guides/agency-practice/agency-practice.md"
     },
@@ -813,7 +813,7 @@
       "category": "agency-practice",
       "guideType": "pattern",
       "platforms": [
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "optimizely",
         "shopify",
         "commercetools",
@@ -827,7 +827,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 3115,
+      "tokenCount": 3114,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"knowledge-management-and-partner-cosell\"",
       "sourcePath": "guides/agency-practice/knowledge-management-and-partner-cosell.md"
     },
@@ -860,7 +860,7 @@
         "github",
         "github-actions",
         "vercel",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "commercetools",
         "terraform"
       ],
@@ -872,7 +872,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 2885,
+      "tokenCount": 2886,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"reusable-accelerators-and-ip-governance\"",
       "sourcePath": "guides/agency-practice/reusable-accelerators-and-ip-governance.md"
     },
@@ -896,7 +896,7 @@
       ],
       "codeSample": {
         "language": "typescript",
-        "code": "// src/practice/capacity-planner.ts\nexport type CareerBand = \"PRINCIPAL_ARCHITECT\" | \"STAFF_LEAD\" | \"SENIOR_ENG\" | \"MID_ENG\" | \"DELIVERY_MANAGER\";\n\nexport const TARGET_BILLABLE_UTILIZATION: Record<CareerBand, { minPct: number; targetPct: number; maxPct: number }> = {\n  PRINCIPAL_ARCHITECT: { minPct: 55, targetPct: 65, maxPct: 75 }, // Reserves 25-35% for pre-sales, ARB, guild leadership\n  STAFF_LEAD: { minPct: 72, targetPct: 78, maxPct: 85 },\n  SENIOR_ENG: { minPct: 78, targetPct: 84, maxPct: 88 },\n  MID_ENG: { minPct: 80, targetPct: 85, maxPct: 90 },\n  DELIVERY_MANAGER: { minPct: 75, targetPct: 82, maxPct: 88 },\n};\n\nexport interface PipelineRoleDemand {\n  opportunityId: string;\n  winProbability: number; // 0.0 .. 1.0\n  requiredBand: CareerBand;\n  skillTag: string; // e.g., \"sitecore-xm-cloud\", \"commercetools\", \"sgtm-privacy\"\n  fteRequested: number;\n}\n\nexport interface CapacityGapReport {\n  skillTag: string;\n  requiredBand: CareerBand;\n  weightedDemandFte: number;\n  availableSupplyFte: number;\n  netGapFte: number;\n  action: \"SURPLUS_BENCH\" | \"BALANCED\" | \"CONTRACTOR_OR_HIRE_TRIGGER\";\n}"
+        "code": "// src/practice/capacity-planner.ts\nexport type CareerBand = \"PRINCIPAL_ARCHITECT\" | \"STAFF_LEAD\" | \"SENIOR_ENG\" | \"MID_ENG\" | \"DELIVERY_MANAGER\";\n\nexport const TARGET_BILLABLE_UTILIZATION: Record<CareerBand, { minPct: number; targetPct: number; maxPct: number }> = {\n  PRINCIPAL_ARCHITECT: { minPct: 55, targetPct: 65, maxPct: 75 }, // Reserves 25-35% for pre-sales, ARB, guild leadership\n  STAFF_LEAD: { minPct: 72, targetPct: 78, maxPct: 85 },\n  SENIOR_ENG: { minPct: 78, targetPct: 84, maxPct: 88 },\n  MID_ENG: { minPct: 80, targetPct: 85, maxPct: 90 },\n  DELIVERY_MANAGER: { minPct: 75, targetPct: 82, maxPct: 88 },\n};\n\nexport interface PipelineRoleDemand {\n  opportunityId: string;\n  winProbability: number; // 0.0 .. 1.0\n  requiredBand: CareerBand;\n  skillTag: string; // e.g., \"sitecoreai\", \"commercetools\", \"sgtm-privacy\"\n  fteRequested: number;\n}\n\nexport interface CapacityGapReport {\n  skillTag: string;\n  requiredBand: CareerBand;\n  weightedDemandFte: number;\n  availableSupplyFte: number;\n  netGapFte: number;\n  action: \"SURPLUS_BENCH\" | \"BALANCED\" | \"CONTRACTOR_OR_HIRE_TRIGGER\";\n}"
       },
       "relatedRules": [],
       "category": "agency-practice",
@@ -914,7 +914,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 2943,
+      "tokenCount": 2940,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"staffing-utilization-and-capacity-planning\"",
       "sourcePath": "guides/agency-practice/staffing-utilization-and-capacity-planning.md"
     },
@@ -1035,7 +1035,7 @@
       "platforms": [
         "nextjs",
         "vercel",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "contentful",
         "sanity",
         "optimizely-cms-saas"
@@ -1058,7 +1058,7 @@
       "overview": "Modern composable Digital Experience Platforms decouple editorial authoring and content graph delivery from customer-facing frontend runtimes. When agencies treat a headless CMS like a raw HTML blob store or fetch uncached GraphQL trees at request time, teams lose visual editing fidelity, break Core Web Vitals (LCP/CLS), and blow through API rate limits. This discipline defines the architectural baseline for structured content modeling, component registries, edge caching, and visual authoring across enterprise DXP platforms.",
       "whenToUse": [
         "Establishing content modeling standards, component mapping contracts, and caching tiers on a greenfield DXP engagement.",
-        "Evaluating or integrating Sitecore XM Cloud, Optimizely CMS (SaaS), Contentful, Sanity, or Adobe Experience Manager Edge Delivery Services (EDS).",
+        "Evaluating or integrating SitecoreAI, Optimizely CMS (SaaS), Contentful, Sanity, or Adobe Experience Manager Edge Delivery Services (EDS).",
         "Migrating a coupled monolith (traditional Sitecore XP MVC, on-prem AEM Sightly/HTL, Optimizely PaaS MVC) toward headless edge delivery.",
         "Standardizing visual editing boundaries across multi-brand and multi-locale editorial teams."
       ],
@@ -1077,7 +1077,7 @@
       "category": "dxp",
       "guideType": "discipline",
       "platforms": [
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "optimizely-cms-saas",
         "contentful",
         "sanity",
@@ -1090,7 +1090,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 1815,
+      "tokenCount": 1812,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"dxp\"",
       "sourcePath": "guides/dxp/dxp.md"
     },
@@ -1139,14 +1139,14 @@
     },
     {
       "id": "sitecore-xm-cloud-content-sdk",
-      "title": "Sitecore XM Cloud with Content SDK (@sitecore-content-sdk/nextjs)",
-      "description": "Build Next.js App Router storefronts on Sitecore XM Cloud using @sitecore-content-sdk/nextjs, SitecoreClient, defineMiddleware, and Experience Edge.",
-      "overview": "Sitecore XM Cloud pairs SaaS content authoring (XM Cloud Pages Builder) with globally distributed Experience Edge GraphQL delivery. For modern Next.js applications, Sitecore replaces legacy @sitecore-jss/* plugins and Experience Editor chromes with @sitecore-content-sdk/nextjs—introducing unified configuration via defineConfig, a single SitecoreClient data service, declarative defineMiddleware, and generated .sitecore/component-map.ts registries.",
+      "title": "SitecoreAI with Content SDK (@sitecore-content-sdk/nextjs)",
+      "description": "Build Next.js App Router storefronts on SitecoreAI using @sitecore-content-sdk/nextjs, SitecoreClient, defineMiddleware, and Experience Edge.",
+      "overview": "SitecoreAI (formerly Sitecore XM Cloud) pairs SaaS content authoring (SitecoreAI Page builder, formerly Pages) with globally distributed Experience Edge GraphQL delivery. For modern Next.js applications, Sitecore replaces legacy @sitecore-jss/* plugins and Experience Editor chromes with @sitecore-content-sdk/nextjs—introducing unified configuration via defineConfig, a single SitecoreClient data service, dual server/client component maps (.sitecore/component-map.ts and .sitecore/component-map.client.ts), and declarative edge routing (defineMiddleware in middleware.ts for Content SDK 1.x; defineProxy in src/proxy.ts via @sitecore-content-sdk/nextjs/proxy for Content SDK 2.0+).",
       "whenToUse": [
-        "Starting any greenfield Next.js storefront or multi-site digital experience platform on Sitecore XM Cloud.",
-        "Migrating an existing Sitecore XM Cloud application from @sitecore-jss/sitecore-jss-nextjs to @sitecore-content-sdk/nextjs.",
-        "Implementing multi-site, multi-locale routing, redirects, and personalization middleware backed by Experience Edge.",
-        "Integrating XM Cloud Pages Builder visual editing with React Server Components (RSC) and Next.js App Router."
+        "Starting any greenfield Next.js storefront or multi-site digital experience platform on SitecoreAI.",
+        "Migrating an existing SitecoreAI (formerly XM Cloud) application from @sitecore-jss/sitecore-jss-nextjs to @sitecore-content-sdk/nextjs.",
+        "Implementing multi-site, multi-locale routing, redirects, and personalization middleware or proxy handlers backed by Experience Edge.",
+        "Integrating SitecoreAI Page builder visual editing with React Server Components (RSC) and Next.js App Router."
       ],
       "sections": [
         "When to Use",
@@ -1166,7 +1166,7 @@
       "category": "dxp",
       "guideType": "platform",
       "platforms": [
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "nextjs",
         "vercel"
       ],
@@ -1177,7 +1177,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 2018,
+      "tokenCount": 2559,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sitecore-xm-cloud-content-sdk\"",
       "sourcePath": "guides/dxp/sitecore-xm-cloud-content-sdk.md"
     },
@@ -1740,11 +1740,11 @@
     {
       "id": "sitecore-cdp-cloud-sdk",
       "title": "Sitecore CDP Integration with Cloud SDK and Engage SDK",
-      "description": "Implement Sitecore CDP behavioral tracking and identity resolution using @sitecore-cloudsdk/core and events for XM Cloud versus @sitecore/engage for non-XM Cloud apps.",
-      "overview": "Sitecore offers two distinct client/server SDK families for streaming behavioral data and resolving customer profiles into Sitecore CDP: the Sitecore Cloud SDK (@sitecore-cloudsdk/core and @sitecore-cloudsdk/events) for Sitecore XM Cloud headless applications, and the standalone Sitecore Engage SDK (@sitecore/engage) for non-XM Cloud applications (such as legacy Sitecore XP, third-party CMS storefronts, or custom commerce portals). Mixing both SDKs in an XM Cloud app causes duplicate browser cookies (sc_{sitecoreEdgeContextId} vs bid_{clientKey}), split sessions, and broken personalization context.",
+      "description": "Implement Sitecore CDP behavioral tracking and identity resolution using @sitecore-cloudsdk/core and events for SitecoreAI versus @sitecore/engage for non-SitecoreAI apps.",
+      "overview": "Sitecore offers two distinct client/server SDK families for streaming behavioral data and resolving customer profiles into Sitecore CDP: the Sitecore Cloud SDK (@sitecore-cloudsdk/core and @sitecore-cloudsdk/events) for SitecoreAI (formerly XM Cloud) headless applications, and the standalone Sitecore Engage SDK (@sitecore/engage) for non-SitecoreAI applications (such as legacy Sitecore XP, third-party CMS storefronts, or custom commerce portals). Mixing both SDKs in a SitecoreAI app causes duplicate browser cookies (sc_{sitecoreEdgeContextId} vs bid_{clientKey}), split sessions, and broken personalization context.",
       "whenToUse": [
-        "Implementing page views, custom Stream events, and identity calls in a Sitecore XM Cloud Next.js application using @sitecore-content-sdk/nextjs—paired with {{ GUIDE_REF('sitecore-xm-cloud-content-sdk') }}.",
-        "Integrating Sitecore CDP into a non-XM Cloud commerce storefront or external web portal using @sitecore/engage.",
+        "Implementing page views, custom Stream events, and identity calls in a SitecoreAI Next.js application using @sitecore-content-sdk/nextjs—paired with {{ GUIDE_REF('sitecore-xm-cloud-content-sdk') }}.",
+        "Integrating Sitecore CDP into a non-SitecoreAI commerce storefront or external web portal using @sitecore/engage.",
         "Modeling Sitecore CDP Guest Data Model identifiers (provider, id) and custom DATA / ORDER_CHECKOUT Stream API events.",
         "Connecting CDP session context to {{ GUIDE_REF('sitecore-personalize-decision-models') }}."
       ],
@@ -1767,7 +1767,7 @@
       "guideType": "platform",
       "platforms": [
         "sitecore-cdp",
-        "sitecore-xm-cloud"
+        "sitecoreai"
       ],
       "standards": [
         "guest-data-model",
@@ -1776,7 +1776,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 2071,
+      "tokenCount": 2103,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sitecore-cdp-cloud-sdk\"",
       "sourcePath": "guides/cdp/sitecore-cdp-cloud-sdk.md"
     },
@@ -1953,12 +1953,12 @@
       "id": "sitecore-personalize-decision-models",
       "title": "Sitecore Personalize Decision Models and Cloud SDK Integration",
       "description": "Architect Sitecore Personalize Decision Models, Decision Tables, Programmables, and interactive experiences using @sitecore-cloudsdk/personalize for server and browser apps.",
-      "overview": "Sitecore Personalize executes real-time Decision Models combining Programmables (server-side sandboxed JavaScript over Guest Context), Decision Tables, and external Data Systems to return tailored offers or variant payloads via Interactive / Full-Stack and Triggered Experiences. In modern Sitecore XM Cloud Next.js architectures, developers invoke these flows cleanly using @sitecore-cloudsdk/personalize on the server (Next.js middleware / Server Components) or browser without shipping heavy DOM-patching scripts.",
+      "overview": "Sitecore Personalize executes real-time Decision Models combining Programmables (server-side sandboxed JavaScript over Guest Context), Decision Tables, and external Data Systems to return tailored offers or variant payloads via Interactive / Full-Stack and Triggered Experiences. In modern SitecoreAI Next.js architectures, developers invoke these flows cleanly using @sitecore-cloudsdk/personalize on the server (Next.js middleware / Server Components) or browser without shipping heavy DOM-patching scripts.",
       "whenToUse": [
         "Executing Sitecore Personalize Interactive/Full-Stack Experiences or Decision Models from Next.js Middleware or Server Components via @sitecore-cloudsdk/personalize/server.",
         "Authoring Programmable JavaScript nodes and Decision Tables that evaluate Sitecore CDP guest context, sessions, and dataExtensions.",
         "Triggering downstream Triggered Experiences when behavioral or order milestones occur in Sitecore CDP.",
-        "Pairing XM Cloud component personalization with {{ GUIDE_REF('sitecore-xm-cloud-content-sdk') }} and {{ GUIDE_REF('sitecore-cdp-cloud-sdk') }}."
+        "Pairing SitecoreAI component personalization with {{ GUIDE_REF('sitecore-xm-cloud-content-sdk') }} and {{ GUIDE_REF('sitecore-cdp-cloud-sdk') }}."
       ],
       "sections": [
         "When to Use",
@@ -1969,14 +1969,14 @@
       ],
       "codeSample": {
         "language": "typescript",
-        "code": "// src/middleware.ts (XM Cloud Next.js server-side personalization)\nimport { NextResponse, type NextRequest } from 'next/server';\nimport { CloudSDK } from '@sitecore-cloudsdk/core/server';\nimport { personalize } from '@sitecore-cloudsdk/personalize/server';\n\nexport async function middleware(request: NextRequest) {\n  const response = NextResponse.next();\n\n  try {\n    await CloudSDK(request, response, {\n      siteName: process.env.SITECORE_SITE_NAME!,\n      sitecoreEdgeContextId: process.env.SITECORE_EDGE_CONTEXT_ID!,\n      enableServerCookie: true,\n    })\n      .addPersonalize({ enablePersonalizeCookie: true })\n      .initialize();\n\n    const decision = await Promise.race([\n      personalize(request, {\n        channel: 'WEB',\n        currency: 'USD',\n        friendlyId: 'pdp_loyalty_offer_flow',\n        params: {\n          pageType: 'pdp',\n        },\n      }),\n      new Promise<null>((_, reject) =>\n        setTimeout(() => reject(new Error('Sitecore Personalize timeout')), 200),"
+        "code": "// src/middleware.ts (SitecoreAI Next.js server-side personalization)\nimport { NextResponse, type NextRequest } from 'next/server';\nimport { CloudSDK } from '@sitecore-cloudsdk/core/server';\nimport { personalize } from '@sitecore-cloudsdk/personalize/server';\n\nexport async function middleware(request: NextRequest) {\n  const response = NextResponse.next();\n\n  try {\n    await CloudSDK(request, response, {\n      siteName: process.env.SITECORE_SITE_NAME!,\n      sitecoreEdgeContextId: process.env.SITECORE_EDGE_CONTEXT_ID!,\n      enableServerCookie: true,\n    })\n      .addPersonalize({ enablePersonalizeCookie: true })\n      .initialize();\n\n    const decision = await Promise.race([\n      personalize(request, {\n        channel: 'WEB',\n        currency: 'USD',\n        friendlyId: 'pdp_loyalty_offer_flow',\n        params: {\n          pageType: 'pdp',\n        },\n      }),\n      new Promise<null>((_, reject) =>\n        setTimeout(() => reject(new Error('Sitecore Personalize timeout')), 200),"
       },
       "relatedRules": [],
       "category": "personalization",
       "guideType": "platform",
       "platforms": [
         "sitecore-personalize",
-        "sitecore-xm-cloud",
+        "sitecoreai",
         "sitecore-cdp"
       ],
       "standards": [
@@ -1986,7 +1986,7 @@
       ],
       "previewFeature": false,
       "featured": false,
-      "tokenCount": 2128,
+      "tokenCount": 2159,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sitecore-personalize-decision-models\"",
       "sourcePath": "guides/personalization/sitecore-personalize-decision-models.md"
     },
@@ -2586,9 +2586,9 @@
       "ruleId": "sitecore-legacy-jss",
       "guideId": "sitecore-xm-cloud-content-sdk",
       "severity": "error",
-      "message": "Detected legacy Sitecore JSS / Experience Editor pattern; migrate to @sitecore-content-sdk/nextjs and XM Cloud Pages Builder.",
-      "keepWhen": "Active XM Cloud project using legacy @sitecore-jss/*, scjssconfig.json, or ExperienceEditor/withSitecoreContext patterns.",
-      "dropWhen": "Legacy on-prem Sitecore XP 9/10 monoliths not migrating to XM Cloud, or explicit migration adapter comments."
+      "message": "Detected legacy Sitecore JSS / Experience Editor pattern; migrate to @sitecore-content-sdk/nextjs and SitecoreAI Page builder.",
+      "keepWhen": "Active SitecoreAI project using legacy @sitecore-jss/*, scjssconfig.json, or ExperienceEditor/withSitecoreContext patterns.",
+      "dropWhen": "Legacy on-prem Sitecore XP 9/10 monoliths not migrating to SitecoreAI, or explicit migration adapter comments."
     },
     {
       "ruleId": "google-content-api-shopping",
@@ -2650,9 +2650,9 @@
       "ruleId": "sitecore-engage-with-xmcloud-cloudsdk",
       "guideId": "sitecore-cdp-cloud-sdk",
       "severity": "warning",
-      "message": "Detected @sitecore/engage used alongside @sitecore-content-sdk/*; migrate to @sitecore-cloudsdk/core and @sitecore-cloudsdk/events for XM Cloud.",
-      "keepWhen": "Greenfield XM Cloud Content SDK app using standalone @sitecore/engage instead of @sitecore-cloudsdk/*.",
-      "dropWhen": "Non-XM-Cloud or legacy XP/non-Sitecore storefront using @sitecore/engage intentionally."
+      "message": "Detected @sitecore/engage used alongside @sitecore-content-sdk/*; migrate to @sitecore-cloudsdk/core and @sitecore-cloudsdk/events for SitecoreAI.",
+      "keepWhen": "Greenfield SitecoreAI Content SDK app using standalone @sitecore/engage instead of @sitecore-cloudsdk/*.",
+      "dropWhen": "Non-SitecoreAI or legacy XP/non-Sitecore storefront using @sitecore/engage intentionally."
     },
     {
       "ruleId": "sync-ab-antiflicker-snippet",
@@ -2666,8 +2666,8 @@
       "ruleId": "sitecore-legacy-xp-mvc",
       "guideId": "sitecore-xm-cloud-content-sdk",
       "severity": "warning",
-      "message": "Detected legacy Sitecore XP MVC / Glass Mapper pattern (@Html.Sitecore / Sitecore.Context.Item / Glass.Mapper.Sc); plan headless migration to XM Cloud Content SDK.",
-      "keepWhen": "Razor views or C# controllers tightly coupled to Sitecore.Context.Item or Glass.Mapper.Sc in projects modernizing to XM Cloud.",
+      "message": "Detected legacy Sitecore XP MVC / Glass Mapper pattern (@Html.Sitecore / Sitecore.Context.Item / Glass.Mapper.Sc); plan headless migration to SitecoreAI Content SDK.",
+      "keepWhen": "Razor views or C# controllers tightly coupled to Sitecore.Context.Item or Glass.Mapper.Sc in projects modernizing to SitecoreAI.",
       "dropWhen": "Maintained on-prem XP monoliths with explicit @legacy-xp-adapter boundary comments."
     },
     {
@@ -2863,8 +2863,8 @@
       {
         "id": "sitecore-xmcloud-page-route",
         "category": "dxp",
-        "title": "Sitecore XM Cloud App Router Page Route & Middleware",
-        "prompt": "Build a Next.js App Router dynamic page route and edge middleware for a multi-site Sitecore XM Cloud storefront that resolves site and locale context, loads page layout data from Experience Edge, and renders layout placeholders.",
+        "title": "SitecoreAI App Router Page Route & Middleware",
+        "prompt": "Build a Next.js App Router dynamic page route and edge middleware for a multi-site SitecoreAI storefront that resolves site and locale context, loads page layout data from Experience Edge, and renders layout placeholders.",
         "expectedGuides": [
           "sitecore-xm-cloud-content-sdk"
         ],

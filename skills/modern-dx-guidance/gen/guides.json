@@ -5,7 +5,7 @@
     "category": "agency-presales",
     "guideType": "discipline",
     "platforms": [
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "optimizely",
       "shopify",
       "commercetools",
@@ -27,7 +27,7 @@
     "category": "agency-presales",
     "guideType": "pattern",
     "platforms": [
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "optimizely",
       "adobe-commerce",
       "commercetools",
@@ -41,7 +41,7 @@
       "core-web-vitals"
     ],
     "previewFeature": false,
-    "tokenCount": 2885
+    "tokenCount": 2882
   },
   {
     "id": "sow-estimation-and-architecture-reviews",
@@ -51,7 +51,7 @@
     "platforms": [
       "jira",
       "github-actions",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "commercetools",
       "vercel"
     ],
@@ -71,7 +71,7 @@
     "guideType": "pattern",
     "platforms": [
       "nextjs",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "shopify",
       "adobe-commerce",
       "sgtm",
@@ -130,7 +130,7 @@
     "platforms": [
       "nextjs",
       "vercel",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "optimizely",
       "shopify",
       "commercetools",
@@ -162,7 +162,7 @@
       "anti-corruption-layer"
     ],
     "previewFeature": false,
-    "tokenCount": 2258
+    "tokenCount": 2256
   },
   {
     "id": "delivery-operations-and-engagement-governance",
@@ -172,7 +172,7 @@
     "platforms": [
       "nextjs",
       "vercel",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "optimizely",
       "commercetools",
       "jira",
@@ -214,7 +214,7 @@
     "platforms": [
       "nextjs",
       "vercel",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "contentful"
     ],
     "standards": [
@@ -255,7 +255,7 @@
       "cloudflare-workers",
       "github-actions",
       "playwright",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "commercetools"
     ],
     "standards": [
@@ -275,7 +275,7 @@
     "platforms": [
       "github",
       "jira",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "optimizely",
       "commercetools",
       "vercel"
@@ -287,7 +287,7 @@
       "soc-2"
     ],
     "previewFeature": false,
-    "tokenCount": 2890
+    "tokenCount": 2896
   },
   {
     "id": "knowledge-management-and-partner-cosell",
@@ -295,7 +295,7 @@
     "category": "agency-practice",
     "guideType": "pattern",
     "platforms": [
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "optimizely",
       "shopify",
       "commercetools",
@@ -308,7 +308,7 @@
       "knowledge-management"
     ],
     "previewFeature": false,
-    "tokenCount": 3115
+    "tokenCount": 3114
   },
   {
     "id": "reusable-accelerators-and-ip-governance",
@@ -319,7 +319,7 @@
       "github",
       "github-actions",
       "vercel",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "commercetools",
       "terraform"
     ],
@@ -330,7 +330,7 @@
       "spdx"
     ],
     "previewFeature": false,
-    "tokenCount": 2885
+    "tokenCount": 2886
   },
   {
     "id": "staffing-utilization-and-capacity-planning",
@@ -349,7 +349,7 @@
       "capacity-planning"
     ],
     "previewFeature": false,
-    "tokenCount": 2943
+    "tokenCount": 2940
   },
   {
     "id": "aem-edge-delivery-services",
@@ -395,7 +395,7 @@
     "platforms": [
       "nextjs",
       "vercel",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "contentful",
       "sanity",
       "optimizely-cms-saas"
@@ -414,7 +414,7 @@
     "category": "dxp",
     "guideType": "discipline",
     "platforms": [
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "optimizely-cms-saas",
       "contentful",
       "sanity",
@@ -426,7 +426,7 @@
       "wcag-2-2"
     ],
     "previewFeature": false,
-    "tokenCount": 1815
+    "tokenCount": 1812
   },
   {
     "id": "optimizely-cms-saas-graph",
@@ -448,11 +448,11 @@
   },
   {
     "id": "sitecore-xm-cloud-content-sdk",
-    "description": "Build Next.js App Router storefronts on Sitecore XM Cloud using @sitecore-content-sdk/nextjs, SitecoreClient, defineMiddleware, and Experience Edge.",
+    "description": "Build Next.js App Router storefronts on SitecoreAI using @sitecore-content-sdk/nextjs, SitecoreClient, defineMiddleware, and Experience Edge.",
     "category": "dxp",
     "guideType": "platform",
     "platforms": [
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "nextjs",
       "vercel"
     ],
@@ -462,7 +462,7 @@
       "edge-middleware"
     ],
     "previewFeature": false,
-    "tokenCount": 2018
+    "tokenCount": 2559
   },
   {
     "id": "adobe-commerce-dropins-mesh",
@@ -705,12 +705,12 @@
   },
   {
     "id": "sitecore-cdp-cloud-sdk",
-    "description": "Implement Sitecore CDP behavioral tracking and identity resolution using @sitecore-cloudsdk/core and events for XM Cloud versus @sitecore/engage for non-XM Cloud apps.",
+    "description": "Implement Sitecore CDP behavioral tracking and identity resolution using @sitecore-cloudsdk/core and events for SitecoreAI versus @sitecore/engage for non-SitecoreAI apps.",
     "category": "cdp",
     "guideType": "platform",
     "platforms": [
       "sitecore-cdp",
-      "sitecore-xm-cloud"
+      "sitecoreai"
     ],
     "standards": [
       "guest-data-model",
@@ -718,7 +718,7 @@
       "identity-resolution"
     ],
     "previewFeature": false,
-    "tokenCount": 2071
+    "tokenCount": 2103
   },
   {
     "id": "edge-zero-flicker-experimentation",
@@ -799,7 +799,7 @@
     "guideType": "platform",
     "platforms": [
       "sitecore-personalize",
-      "sitecore-xm-cloud",
+      "sitecoreai",
       "sitecore-cdp"
     ],
     "standards": [
@@ -808,7 +808,7 @@
       "edge-personalization"
     ],
     "previewFeature": false,
-    "tokenCount": 2128
+    "tokenCount": 2159
   },
   {
     "id": "cmp-tcf-gpp-implementation",

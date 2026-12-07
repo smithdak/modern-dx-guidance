@@ -1,6 +1,6 @@
-# Sitecore XM Cloud Content SDK
+# SitecoreAI Content SDK
 
-For greenfield Sitecore XM Cloud projects (Next.js App Router or Pages Router), use the **Sitecore Content SDK** (`@sitecore-content-sdk/nextjs`) rather than legacy `@sitecore-jss/*` packages or Experience Editor chromes.
+For greenfield SitecoreAI (formerly XM Cloud) projects (Next.js App Router or Pages Router), use the **Sitecore Content SDK** (`@sitecore-content-sdk/nextjs`) rather than legacy `@sitecore-jss/*` packages or Experience Editor chromes.
 
 ## Recommended Architecture
 
@@ -13,13 +13,16 @@ Define defaults, Experience Edge context IDs, and multisite/personalization sett
 import { defineConfig } from "@sitecore-content-sdk/nextjs/config";
 
 export default defineConfig({
-  defaultSite: process.env.NEXT_PUBLIC_DEFAULT_SITE_NAME || "main-brand",
+  defaultSite: process.env.NEXT_PUBLIC_SITECORE_SITE_NAME || process.env.NEXT_PUBLIC_DEFAULT_SITE_NAME || "main",
   defaultLanguage: process.env.NEXT_PUBLIC_DEFAULT_LANGUAGE || "en",
   api: {
     edge: {
       contextId: process.env.SITECORE_EDGE_CONTEXT_ID || "",
       clientContextId: process.env.NEXT_PUBLIC_SITECORE_EDGE_CONTEXT_ID || "",
-      edgeUrl: process.env.SITECORE_EDGE_URL || "https://edge-platform.sitecorecloud.io",
+      edgeUrl:
+        process.env.NEXT_PUBLIC_SITECORE_EDGE_PLATFORM_HOSTNAME ||
+        process.env.SITECORE_EDGE_PLATFORM_HOSTNAME ||
+        "https://edge-platform.sitecorecloud.io",
     },
     local: {
       apiKey: process.env.SITECORE_API_KEY || "",
@@ -31,7 +34,7 @@ export default defineConfig({
 
 ### 2. Unified `SitecoreClient`
 
-Use `SitecoreClient` on the server to fetch layout data, routes, dictionaries, and XM Cloud Pages Builder editing metadata:
+Use `SitecoreClient` on the server to fetch layout data, routes, dictionaries, and SitecoreAI Page builder editing metadata:
 
 ```ts
 // src/lib/sitecore-client.ts
@@ -43,9 +46,9 @@ export const sitecoreClient = new SitecoreClient({
 });
 ```
 
-### 3. Explicit Middleware Composition (`defineMiddleware`)
+### 3. Explicit Middleware / Proxy Composition (`defineMiddleware` / `defineProxy`)
 
-Replace auto-generated JSS plugin chains with explicit ordered middleware via `defineMiddleware`:
+In Content SDK 1.x, replace auto-generated JSS plugin chains with explicit ordered middleware via `defineMiddleware` (Content SDK 2.0+ on Next.js 16+ replaces `src/middleware.ts` / `defineMiddleware` with `src/proxy.ts` / `defineProxy` and `*Proxy` classes from `@sitecore-content-sdk/nextjs/proxy`, and integrates `@sitecore-content-sdk/{analytics-core,events,personalize}`):
 
 ```ts
 // src/middleware.ts
@@ -89,19 +92,19 @@ export const config = {
 };
 ```
 
-### 4. Component Map (`.sitecore/component-map.ts`)
+### 4. Dual Component Maps (`.sitecore/component-map.ts` & `.sitecore/component-map.client.ts`)
 
-Register components explicitly in `.sitecore/component-map.ts` so XM Cloud Pages Builder renders components cleanly without legacy Experience Editor chromes or `withSitecoreContext` boilerplate where server props suffice.
+Generate component maps via `sitecore-tools project component generate-map`: `.sitecore/component-map.ts` (for Server Component `AppPlaceholder` / `Placeholder`) and `.sitecore/component-map.client.ts` (for `'use client'` `Providers` wrapping `<SitecoreProvider>` and client `AppPlaceholder`). This lets SitecoreAI Page builder render components cleanly without legacy Experience Editor chromes or `withSitecoreContext` boilerplate where server props suffice.
 
 ## Anti-Patterns & Deprecated Approaches
 
-- **Do NOT use `@sitecore-jss/sitecore-jss-nextjs` or `scjssconfig.json`** for greenfield XM Cloud builds; these are superseded by `@sitecore-content-sdk/nextjs` and `sitecore.config.ts`.
-- **Do NOT embed legacy Experience Editor chrome/editing scripts** (`ee` markup hacks); target XM Cloud Pages Builder editing data cleanly.
+- **Do NOT use `@sitecore-jss/sitecore-jss-nextjs` or `scjssconfig.json`** for greenfield SitecoreAI builds; these are superseded by `@sitecore-content-sdk/nextjs` and `sitecore.config.ts`.
+- **Do NOT embed legacy Experience Editor chrome/editing scripts** (`ee` markup hacks); target SitecoreAI Page builder editing data cleanly.
 - **Do NOT query authoring CM endpoints at runtime** from production storefronts; read published layout data from Experience Edge GraphQL.
 
 ## Verification Checklist
 
-- [ ] `package.json` uses `@sitecore-content-sdk/nextjs` (zero `@sitecore-jss/*` dependencies in greenfield XM Cloud apps).
-- [ ] `sitecore.config.ts` separates server `SITECORE_EDGE_CONTEXT_ID` from public preview/client context IDs.
-- [ ] `src/middleware.ts` composes `LocaleMiddleware`, `AppRouterMultisiteMiddleware`, `RedirectsMiddleware`, and `PersonalizeMiddleware` explicitly via `defineMiddleware`.
-- [ ] Component map entries match Sitecore rendering names 1:1 and handle missing datasource fields gracefully.
+- [ ] `package.json` uses `@sitecore-content-sdk/nextjs` (zero `@sitecore-jss/*` dependencies in greenfield SitecoreAI apps).
+- [ ] `sitecore.config.ts` separates server `SITECORE_EDGE_CONTEXT_ID` from public preview/client context IDs and uses `NEXT_PUBLIC_SITECORE_EDGE_PLATFORM_HOSTNAME` / `SITECORE_EDGE_PLATFORM_HOSTNAME` instead of deprecated `SITECORE_EDGE_URL`.
+- [ ] `src/middleware.ts` composes `LocaleMiddleware`, `AppRouterMultisiteMiddleware`, `RedirectsMiddleware`, and `PersonalizeMiddleware` explicitly via `defineMiddleware` (or `src/proxy.ts` with `defineProxy` on Content SDK 2.0+).
+- [ ] Dual component maps (`.sitecore/component-map.ts` and `.sitecore/component-map.client.ts`) are generated via `sitecore-tools project component generate-map`, match Sitecore rendering names 1:1, and handle missing datasource fields gracefully.

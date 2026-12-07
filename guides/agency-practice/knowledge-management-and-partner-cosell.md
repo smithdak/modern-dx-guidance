@@ -4,7 +4,7 @@ description: Curate sanitized agency playbooks and retrospectives, govern vendor
 category: agency-practice
 guide-type: pattern
 platforms:
-  - sitecore-xm-cloud
+  - sitecoreai
   - optimizely
   - shopify
   - commercetools
@@ -36,7 +36,7 @@ Enterprise digital consulting agencies compete heavily on two compounding assets
 - **Knowledge Steward (Practice Operations / Principal Editor):** Maintains the taxonomy of the practice Knowledge Base (Reference Architectures, Sanitised Case Studies, Troubleshooting Runbooks, Estimation Benchmarks), enforces NDA/PII scrubbing before publication, and retires stale documentation (`> 12 months` unverified).
 - **Delivery Manager & Lead Architect (Contributors):** Author mandatory post-phase Sanitized Retrospectives and Architecture Decision Records (ADRs) within `10 business days` of major milestones or production cutovers ({{ GUIDE_REF('qa-release-management-and-cutover') }}).
 - **Partner Alliance Manager:** Owns vendor partner portal governance across Sitecore, Optimizely, Shopify, commercetools, Adobe, and Vercel—tracking certified practitioner counts, partner tier KPIs, deal registrations, co-sell attribution, and MDF claim compliance.
-- **Capability Guild Leads:** Define role-based vendor certification paths for engineers (e.g., XM Cloud Developer, commercetools Solution Architect, Adobe Commerce Developer, Optimizely Experimentation) and verify exam readiness during bench enablement ({{ GUIDE_REF('staffing-utilization-and-capacity-planning') }}).
+- **Capability Guild Leads:** Define role-based vendor certification paths for engineers (e.g., SitecoreAI Developer, commercetools Solution Architect, Adobe Commerce Developer, Optimizely Experimentation) and verify exam readiness during bench enablement ({{ GUIDE_REF('staffing-utilization-and-capacity-planning') }}).
 - **Pursuit / Client Partner:** Submits partner deal registrations early in Gate 0/1 ({{ GUIDE_REF('agency-presales') }}) and orchestrates joint executive alignment with vendor Account Executives.
 
 ### Client-Facing Role Responsibilities
@@ -132,7 +132,7 @@ retrospective_id: RETRO-2026-088
 engagement_archetype: "composable-dxp-plus-commerce"
 sanitized_client_sector: "B2B Industrial Manufacturing"
 platforms:
-  - sitecore-xm-cloud
+  - sitecoreai
   - ordercloud
   - sgtm
 wbs_variance_summary:

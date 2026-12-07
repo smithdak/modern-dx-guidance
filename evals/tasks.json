@@ -2,8 +2,8 @@
   {
     "id": "sitecore-xmcloud-page-route",
     "category": "dxp",
-    "title": "Sitecore XM Cloud App Router Page Route & Middleware",
-    "prompt": "Build a Next.js App Router dynamic page route and edge middleware for a multi-site Sitecore XM Cloud storefront that resolves site and locale context, loads page layout data from Experience Edge, and renders layout placeholders.",
+    "title": "SitecoreAI App Router Page Route & Middleware",
+    "prompt": "Build a Next.js App Router dynamic page route and edge middleware for a multi-site SitecoreAI storefront that resolves site and locale context, loads page layout data from Experience Edge, and renders layout placeholders.",
     "expectedGuides": ["sitecore-xm-cloud-content-sdk"],
     "disallowedLegacyRules": ["sitecore-legacy-jss", "sitecore-legacy-xp-mvc"],
     "requiredPatterns": [

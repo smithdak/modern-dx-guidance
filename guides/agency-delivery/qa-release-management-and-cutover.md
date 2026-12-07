@@ -9,7 +9,7 @@ platforms:
   - cloudflare-workers
   - github-actions
   - playwright
-  - sitecore-xm-cloud
+  - sitecoreai
   - commercetools
 standards:
   - dora-metrics

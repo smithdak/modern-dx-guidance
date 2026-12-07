@@ -58,7 +58,7 @@ export interface PipelineRoleDemand {
   opportunityId: string;
   winProbability: number; // 0.0 .. 1.0
   requiredBand: CareerBand;
-  skillTag: string; // e.g., "sitecore-xm-cloud", "commercetools", "sgtm-privacy"
+  skillTag: string; // e.g., "sitecoreai", "commercetools", "sgtm-privacy"
   fteRequested: number;
 }
 
@@ -135,7 +135,7 @@ roles:
 ## Anti-Patterns & Deprecated Approaches
 
 - **Setting identical `85–90%` billable targets for Principal Architects and Mid-Level Engineers:** Forcing Principal Architects to bill 90% leaves zero capacity for pre-sales ARB reviews, mentoring, and crisis rescue—causing both pre-sales win rates and delivery quality to collapse.
-- **"Seat-warmer" staffing by title instead of verified skill tags:** Assigning an engineer experienced only in legacy Sitecore XP MVC to a Next.js + Sitecore XM Cloud Content SDK pod without ramp-up mentoring creates hidden velocity drag.
+- **"Seat-warmer" staffing by title instead of verified skill tags:** Assigning an engineer experienced only in legacy Sitecore XP MVC to a Next.js + SitecoreAI Content SDK pod without ramp-up mentoring creates hidden velocity drag.
 - **Unannounced abrupt roll-offs on Friday afternoons:** Pulling key engineers off an active client squad the moment a higher-priority pursuit closes—with zero shadow overlap—erodes client trust and triggers key-person breach disputes.
 - **Ignoring client onboarding lead time:** Scheduling 6 full-time engineers to start billing on Day 1 before the client has provisioned VPNs, GitHub org seats, or sandbox API keys burns SOW budget on idle wait time.
 

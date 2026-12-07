@@ -67,14 +67,14 @@ Enforce explicit entry/exit gates across every pre-sales transition:
     {
       "id": "WBS-101",
       "domain": "dxp",
-      "title": "Sitecore XM Cloud Content SDK & Preview BFF",
+      "title": "SitecoreAI Content SDK & Preview BFF",
       "optimisticHours": 160,
       "mostLikelyHours": 220,
       "pessimisticHours": 320,
       "pertExpectedHours": 227,
       "riskBufferPct": 15,
       "keyAssumptions": [
-        "Client provides XM Cloud environment & GraphQL Edge keys by Sprint 0 Day 3",
+        "Client provides SitecoreAI environment & GraphQL Edge keys by Sprint 0 Day 3",
         "Legacy JSS components flagged by legacy-scan are rewritten rather than shimmed"
       ]
     }

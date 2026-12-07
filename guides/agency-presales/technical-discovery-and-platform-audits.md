@@ -5,7 +5,7 @@ category: agency-presales
 guide-type: pattern
 platforms:
   - nextjs
-  - sitecore-xm-cloud
+  - sitecoreai
   - shopify
   - adobe-commerce
   - sgtm

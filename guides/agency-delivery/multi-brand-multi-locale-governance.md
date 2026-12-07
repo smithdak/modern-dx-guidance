@@ -6,7 +6,7 @@ guide-type: pattern
 platforms:
   - nextjs
   - vercel
-  - sitecore-xm-cloud
+  - sitecoreai
   - contentful
 standards:
   - bcp-47

@@ -629,7 +629,7 @@ export function runDoctor(options?: { targetDir?: string }): DoctorReport {
   if (hasSitecoreContentSdk || hasSitecoreLegacy) {
     addGuide(
       "sitecore-xm-cloud-content-sdk",
-      "Sitecore XM Cloud / JSS stack detected",
+      "SitecoreAI / JSS stack detected",
       "high",
     );
     addGuide(

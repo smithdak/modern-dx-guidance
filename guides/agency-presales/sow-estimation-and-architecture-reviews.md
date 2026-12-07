@@ -6,7 +6,7 @@ guide-type: pattern
 platforms:
   - jira
   - github-actions
-  - sitecore-xm-cloud
+  - sitecoreai
   - commercetools
   - vercel
 standards:

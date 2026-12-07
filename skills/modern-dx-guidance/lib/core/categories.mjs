@@ -40,7 +40,7 @@ export const VALID_CATEGORIES                                = [
     slug: "dxp",
     title: "Composable & Headless DXP",
     description:
-      "Headless DXP modeling, preview sessions, webhook cache revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful/Sanity, and AEM Edge Delivery Services.",
+      "Headless DXP modeling, preview sessions, webhook cache revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful/Sanity, and AEM Edge Delivery Services.",
   },
   {
     slug: "commerce",

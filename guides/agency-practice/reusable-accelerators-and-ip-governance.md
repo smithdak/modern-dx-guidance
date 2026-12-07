@@ -7,7 +7,7 @@ platforms:
   - github
   - github-actions
   - vercel
-  - sitecore-xm-cloud
+  - sitecoreai
   - commercetools
   - terraform
 standards:
@@ -34,7 +34,7 @@ Leading digital consultancies compress time-to-first-value on client engagements
 
 ### Internal Role Responsibilities
 
-- **Accelerator Product Owner / Guild Lead:** Owns the internal accelerator roadmap, prioritizes high-ROI modules (e.g., XM Cloud multisite middleware, commercetools checkout BFF, Consent Mode v2 CMP wrapper), and rejects one-off client hacks from entering core templates.
+- **Accelerator Product Owner / Guild Lead:** Owns the internal accelerator roadmap, prioritizes high-ROI modules (e.g., SitecoreAI multisite middleware, commercetools checkout BFF, Consent Mode v2 CMP wrapper), and rejects one-off client hacks from entering core templates.
 - **Accelerator Maintainer (Staff / Principal Engineer):** Reviews inner-source PRs, enforces automated test/lint/security CI gates, cuts Semantic Versioning (`SemVer`) releases, and publishes migration notes when vendor SDKs release breaking updates.
 - **Practice Legal & IP Counsel:** Audits Background IP registries, verifies open-source license compatibility (`SPDX` allowlist: Apache-2.0, MIT, BSD; blocking copyleft contamination in proprietary kits), and drafts standard SOW license-grant schedules.
 - **Delivery Lead Architect (Consumer Squad):** Evaluates accelerator fit during {{ GUIDE_REF('sow-estimation-and-architecture-reviews') }}, declares exact accelerator versions in the client repository manifest, and strips unused demo scaffolding before production launch.
@@ -49,7 +49,7 @@ Leading digital consultancies compress time-to-first-value on client engagements
 
 1. **Pre-SOW Background IP Declaration (`Gate 2 ARB`):** Lead Architect lists every internal accelerator planned for the build in the SOW Background IP Schedule before contract signature ({{ GUIDE_REF('sow-estimation-and-architecture-reviews') }}). *Escalation:* If a client demands sole ownership of all code including pre-existing templates, escalate to Practice VP + Legal to either exclude accelerators (increasing WBS hours accordingly) or negotiate an explicit Background IP carve-out.
 2. **Clean-Room Instantiation (`Sprint 0 / Kickoff`):** Delivery team initializes client repositories from tagged SemVer accelerator releases (`v2.4.0`), never by cloning another client's workspace, and immediately rotates all placeholder configs.
-3. **Inner-Source Upstream Contribution (`During Delivery`):** When a delivery engineer discovers a generic bug or missing vendor feature (e.g., an updated `modern-dx-guidance` `legacy-scan` rule or an XM Cloud webhook signature fix), they open a sanitized PR against the internal accelerator repo from a clean branch. *Escalation:* Any PR containing client domain names, brand tokens, API keys, or bespoke business rules is automatically blocked by CI and Guild Maintainer review.
+3. **Inner-Source Upstream Contribution (`During Delivery`):** When a delivery engineer discovers a generic bug or missing vendor feature (e.g., an updated `modern-dx-guidance` `legacy-scan` rule or a SitecoreAI webhook signature fix), they open a sanitized PR against the internal accelerator repo from a clean branch. *Escalation:* Any PR containing client domain names, brand tokens, API keys, or bespoke business rules is automatically blocked by CI and Guild Maintainer review.
 4. **Security Advisory & Patch Broadcast (`Monthly / Zero-Day SLA`):** Accelerator Maintainer publishes patched releases for critical CVEs or vendor deprecations and notifies active Delivery Managers ({{ GUIDE_REF('delivery-operations-and-engagement-governance') }}) and Managed Services Leads ({{ GUIDE_REF('client-onboarding-enablement-and-managed-services') }}).
 
 ### Concrete Deliverables & Artifacts

@@ -8,7 +8,7 @@ Thank you for helping maintain authoritative, current engineering guidance for m
    - All TypeScript under `src/` and `tests/` runs natively via Node.js type stripping (`erasableSyntaxOnly: true` — no `enum`, no parameter properties, no `namespace`).
    - Always use explicit relative `.ts` import specifiers (e.g., `import { readMdgrc } from "../core/mdgrc.ts";`).
 2. **Current Official Documentation Only**:
-   - Never recommend deprecated APIs or legacy integration patterns as current practice (e.g., legacy Sitecore JSS / Experience Editor chromes for greenfield XM Cloud, Shopify `checkoutCreate`, Adobe `AppMeasurement.js` / `at.js`, Universal Analytics `UA-`, Consent Mode v1, HubSpot `hapikey`, or Google Content API for Shopping).
+   - Never recommend deprecated APIs or legacy integration patterns as current practice (e.g., legacy Sitecore JSS / Experience Editor chromes for greenfield SitecoreAI, Shopify `checkoutCreate`, Adobe `AppMeasurement.js` / `at.js`, Universal Analytics `UA-`, Consent Mode v1, HubSpot `hapikey`, or Google Content API for Shopping).
 3. **Strict Engineering Scope (No Non-Coding MarOps)**:
    - Keep paid media buying, campaign calendars, email copywriting/newsletter creative workflows, and social media tooling out of guidance modules and skill triggers.
 4. **Cross-Reference Macros**:

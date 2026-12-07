@@ -4,7 +4,7 @@ description: Establish digital consulting pre-sales governance, bid/no-bid quali
 category: agency-presales
 guide-type: discipline
 platforms:
-  - sitecore-xm-cloud
+  - sitecoreai
   - optimizely
   - shopify
   - commercetools

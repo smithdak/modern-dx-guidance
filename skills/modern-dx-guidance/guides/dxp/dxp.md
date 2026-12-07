@@ -5,7 +5,7 @@ Modern composable Digital Experience Platforms decouple editorial authoring and 
 ## When to Use
 
 - Establishing content modeling standards, component mapping contracts, and caching tiers on a greenfield DXP engagement.
-- Evaluating or integrating Sitecore XM Cloud, Optimizely CMS (SaaS), Contentful, Sanity, or Adobe Experience Manager Edge Delivery Services (EDS).
+- Evaluating or integrating SitecoreAI, Optimizely CMS (SaaS), Contentful, Sanity, or Adobe Experience Manager Edge Delivery Services (EDS).
 - Migrating a coupled monolith (traditional Sitecore XP MVC, on-prem AEM Sightly/HTL, Optimizely PaaS MVC) toward headless edge delivery.
 - Standardizing visual editing boundaries across multi-brand and multi-locale editorial teams.
 
@@ -67,7 +67,7 @@ export function DxpBlockSlot({
 ### 2. Platform Selection & SDK Alignment
 
 Select the platform guide matching the client stack:
-- **Sitecore XM Cloud**: `sitecore-xm-cloud-content-sdk` (via `npx -y modern-dx-guidance@latest retrieve "sitecore-xm-cloud-content-sdk"`) (`@sitecore-content-sdk/nextjs`, `SitecoreClient`, `defineMiddleware`, Experience Edge).
+- **SitecoreAI**: `sitecore-xm-cloud-content-sdk` (via `npx -y modern-dx-guidance@latest retrieve "sitecore-xm-cloud-content-sdk"`) (`@sitecore-content-sdk/nextjs`, `SitecoreClient`, `defineMiddleware`, Experience Edge).
 - **Optimizely CMS (SaaS) & Graph**: `optimizely-cms-saas-graph` (via `npx -y modern-dx-guidance@latest retrieve "optimizely-cms-saas-graph"`) (`@optimizely/cms-sdk`, `GraphClient`, Visual Builder).
 - **Contentful & Sanity**: `contentful-sanity-headless-patterns` (via `npx -y modern-dx-guidance@latest retrieve "contentful-sanity-headless-patterns"`) (`@contentful/live-preview`, `next-sanity` `defineLive` + `<VisualEditing />`, TypeGen).
 - **AEM Edge Delivery Services**: `aem-edge-delivery-services` (via `npx -y modern-dx-guidance@latest retrieve "aem-edge-delivery-services"`) (`decorate`, `loadEager`/`loadLazy`/`loadDelayed`, Universal Editor).

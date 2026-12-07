@@ -17,7 +17,7 @@ npx -y modern-dx-guidance@latest install
 Run corpus discovery, retrieval, stack detection, and deterministic legacy scanning offline:
 
 ```sh
-npx -y modern-dx-guidance@latest search "sitecore xm cloud content sdk"
+npx -y modern-dx-guidance@latest search "sitecoreai content sdk"
 npx -y modern-dx-guidance@latest list -c agency-delivery
 npx -y modern-dx-guidance@latest retrieve "google-consent-mode-v2"
 npx -y modern-dx-guidance@latest doctor . --json
@@ -34,7 +34,7 @@ npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output modern-dx
 
 - `modern-dx-guidance` (`guides/modern-dx-guidance/SKILL.md`): Primary monoskill with offline hybrid search (`BM25 + TF-IDF + RRF k=60`), `.mdgrc`-aware guide retrieval, catalog browser, `doctor`, and `legacy-scan` across all 56 DX guides.
 - `modern-web-guidance` (`vendor/modern-web-guidance/skill/SKILL.md`): Vendored GoogleChrome `modern-web-guidance` skill across 214 modern HTML, CSS, browser API, accessibility, and Core Web Vitals guides.
-- `dxp-platform-architecture` (`skills-src/dxp-platform-architecture/SKILL.md`): Multi-team governance, composable BFF/preview/revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM Edge Delivery Services.
+- `dxp-platform-architecture` (`skills-src/dxp-platform-architecture/SKILL.md`): Multi-team governance, composable BFF/preview/revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM Edge Delivery Services.
 - `composable-commerce-checkout` (`skills-src/composable-commerce-checkout/SKILL.md`): Shopify Hydrogen & Functions, commercetools Composable Commerce & Checkout SDK, Adobe Commerce Drop-ins/API Mesh/App Builder, OrderCloud & Configured Commerce.
 - `martech-privacy-telemetry` (`skills-src/martech-privacy-telemetry/SKILL.md`): Consent Mode v2, TCF/GPP/`Sec-GPC`, GA4 Measurement Protocol v2, server-side GTM, RudderStack/Snowplow/OTel, Segment/Sitecore CDP/AEP/ODP, Edge flags, HubSpot/Marketo/SFMC, JSON-LD & Merchant API v1.
 - `agency-consulting-operations` (`skills-src/agency-consulting-operations/SKILL.md`): Pre-sales/RFPs/discovery/SOWs/ARB, delivery operations/QA/release/managed services, agentic tool boundaries/evals, and practice ops/accelerators/partner co-sell.
@@ -71,7 +71,7 @@ npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output modern-dx
 
 - [dxp](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/dxp.md): Composable Digital Experience Platforms (`guides/dxp/dxp.md`)
 - [dxp-preview-and-revalidation](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/dxp-preview-and-revalidation.md): DXP Preview Sessions & On-Demand Cache Revalidation (`guides/dxp/dxp-preview-and-revalidation.md`)
-- [sitecore-xm-cloud-content-sdk](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/sitecore-xm-cloud-content-sdk.md): Sitecore XM Cloud with Content SDK (`guides/dxp/sitecore-xm-cloud-content-sdk.md`)
+- [sitecore-xm-cloud-content-sdk](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/sitecore-xm-cloud-content-sdk.md): SitecoreAI with Content SDK (`guides/dxp/sitecore-xm-cloud-content-sdk.md`)
 - [optimizely-cms-saas-graph](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/optimizely-cms-saas-graph.md): Optimizely CMS (SaaS) & Optimizely Graph (`guides/dxp/optimizely-cms-saas-graph.md`)
 - [contentful-sanity-headless-patterns](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/contentful-sanity-headless-patterns.md): Contentful & Sanity Headless DXP Patterns (`guides/dxp/contentful-sanity-headless-patterns.md`)
 - [aem-edge-delivery-services](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/aem-edge-delivery-services.md): AEM Edge Delivery Services (`guides/dxp/aem-edge-delivery-services.md`)

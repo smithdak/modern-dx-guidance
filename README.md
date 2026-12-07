@@ -46,7 +46,7 @@ Installs both **`modern-dx-guidance`** (modern digital experience, commerce, Mar
 
 ```sh
 # Search the offline corpus for relevant guides (returns up to 10 JSON matches)
-npx -y modern-dx-guidance@latest search "sitecore xm cloud content sdk"
+npx -y modern-dx-guidance@latest search "sitecoreai content sdk"
 
 # Retrieve a full guide by ID
 npx -y modern-dx-guidance@latest retrieve "google-consent-mode-v2"
@@ -84,7 +84,7 @@ npx -y modern-dx-guidance@latest legacy-scan . --format markdown
 
 ## Why
 
-Coding agents frequently default to legacy digital experience and Martech patterns because model training data is saturated with older integrations—generating `@sitecore-jss/*` and Experience Editor chromes on greenfield XM Cloud builds, deprecated Shopify `checkoutCreate` mutations, Adobe `AppMeasurement.js` / `at.js`, sunsetted Universal Analytics `UA-*` snippets, Consent Mode v1, HubSpot `hapikey` query auth, or render-blocking anti-flicker scripts.
+Coding agents frequently default to legacy digital experience and Martech patterns because model training data is saturated with older integrations—generating `@sitecore-jss/*` and Experience Editor chromes on greenfield SitecoreAI builds, deprecated Shopify `checkoutCreate` mutations, Adobe `AppMeasurement.js` / `at.js`, sunsetted Universal Analytics `UA-*` snippets, Consent Mode v1, HubSpot `hapikey` query auth, or render-blocking anti-flicker scripts.
 
 **Modern DX Guidance** puts verified, current engineering patterns directly into your agent's context window:
 
@@ -117,7 +117,7 @@ Coding agents frequently default to legacy digital experience and Martech patter
   <tr style="border: none;">
     <td width="33%" valign="top" style="border: none; padding: 6px;">
       <h4>🧩 Composable DXP (6)</h4>
-      <p style="font-size: 0.9em; line-height: 1.4;">Headless DXP architecture, preview &amp; on-demand revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS.</p>
+      <p style="font-size: 0.9em; line-height: 1.4;">Headless DXP architecture, preview &amp; on-demand revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;">
       <h4>🛒 Composable Commerce (5)</h4>
@@ -155,7 +155,7 @@ Coding agents frequently default to legacy digital experience and Martech patter
   </tr>
 </table>
 
-_Explore an example guide:_ [GA4 → Ads & sGTM 2027 IP Consent Governance (Featured)](guides/privacy/google-analytics-ads-ip-consent-governance.md) · [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-xm-cloud-content-sdk.md) · [Google Consent Mode v2](guides/privacy/google-consent-mode-v2.md) · [commercetools Composable Checkout](guides/commerce/commercetools-composable-checkout.md)
+_Explore an example guide:_ [GA4 → Ads & sGTM 2027 IP Consent Governance (Featured)](guides/privacy/google-analytics-ads-ip-consent-governance.md) · [SitecoreAI Content SDK](guides/dxp/sitecore-xm-cloud-content-sdk.md) · [Google Consent Mode v2](guides/privacy/google-consent-mode-v2.md) · [commercetools Composable Checkout](guides/commerce/commercetools-composable-checkout.md)
 
 <details>
 <summary><strong>Browse all 56 guides across 11 categories</strong></summary>
@@ -186,7 +186,7 @@ _Explore an example guide:_ [GA4 → Ads & sGTM 2027 IP Consent Governance (Feat
 ### `dxp` (6)
 - **[dxp](guides/dxp/dxp.md)** — Composable Digital Experience Platforms (DXP)
 - **[dxp-preview-and-revalidation](guides/dxp/dxp-preview-and-revalidation.md)** — DXP Preview Sessions & On-Demand Cache Revalidation
-- **[sitecore-xm-cloud-content-sdk](guides/dxp/sitecore-xm-cloud-content-sdk.md)** — Sitecore XM Cloud with Content SDK (`@sitecore-content-sdk/nextjs`)
+- **[sitecore-xm-cloud-content-sdk](guides/dxp/sitecore-xm-cloud-content-sdk.md)** — SitecoreAI with Content SDK (`@sitecore-content-sdk/nextjs`)
 - **[optimizely-cms-saas-graph](guides/dxp/optimizely-cms-saas-graph.md)** — Optimizely CMS (SaaS) & Optimizely Graph
 - **[contentful-sanity-headless-patterns](guides/dxp/contentful-sanity-headless-patterns.md)** — Contentful & Sanity Headless DXP Patterns
 - **[aem-edge-delivery-services](guides/dxp/aem-edge-delivery-services.md)** — AEM Edge Delivery Services (EDS)
@@ -348,7 +348,7 @@ Install the unified default (`modern-dx-guidance` + `modern-web-guidance`), opt 
 | :--- | :--- | :--- |
 | `modern-dx-guidance` | Primary monoskill with offline hybrid search, `.mdgrc`-aware guide retrieval, catalog browser, and `legacy-scan` across all 56 DX guides | [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
 | `modern-web-guidance` | Vendored Google Chrome/Edge/Firefox/MDN skill with offline semantic + BM25 search and `legacy-scan` across 214 modern web platform guides | [`SKILL.md`](vendor/modern-web-guidance/skill/SKILL.md) |
-| `dxp-platform-architecture` | Multi-team governance, composable BFF/preview/revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS | [`SKILL.md`](skills-src/dxp-platform-architecture/SKILL.md) |
+| `dxp-platform-architecture` | Multi-team governance, composable BFF/preview/revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS | [`SKILL.md`](skills-src/dxp-platform-architecture/SKILL.md) |
 | `composable-commerce-checkout` | Shopify Hydrogen & Functions, commercetools Composable Commerce & Checkout SDK, Adobe Commerce Drop-ins/API Mesh/App Builder, OrderCloud & Configured Commerce | [`SKILL.md`](skills-src/composable-commerce-checkout/SKILL.md) |
 | `martech-privacy-telemetry` | Consent Mode v2, TCF/GPP/`Sec-GPC`, GA4 MP v2, sGTM, RudderStack/Snowplow/OTel, Segment/Sitecore CDP/AEP/ODP, Edge flags, HubSpot/Marketo/SFMC, JSON-LD & Merchant API v1 | [`SKILL.md`](skills-src/martech-privacy-telemetry/SKILL.md) |
 | `agency-consulting-operations` | Internal & client-facing consulting lifecycle roles across pre-sales/RFPs/discovery/SOWs/ARB, delivery ops/QA/release/managed services, and practice ops/accelerators/partner co-sell | [`SKILL.md`](skills-src/agency-consulting-operations/SKILL.md) |

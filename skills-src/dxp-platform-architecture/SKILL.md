@@ -1,6 +1,6 @@
 ---
 name: dxp-platform-architecture
-description: Composable and headless DXP architecture skill for multi-team agency delivery covering structured content modeling, Draft Mode/preview sessions, webhook-driven ISR/cache-tag invalidation, multi-brand/multi-locale edge routing, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful Live Preview, Sanity GROQ/Visual Editing, and AEM Edge Delivery Services. Trigger when designing or implementing headless CMS/DXP code. DO NOT trigger for paid media buying, campaign operations, email creative workflows, or social media tooling.
+description: Composable and headless DXP architecture skill for multi-team agency delivery covering structured content modeling, Draft Mode/preview sessions, webhook-driven ISR/cache-tag invalidation, multi-brand/multi-locale edge routing, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful Live Preview, Sanity GROQ/Visual Editing, and AEM Edge Delivery Services. Trigger when designing or implementing headless CMS/DXP code. DO NOT trigger for paid media buying, campaign operations, email creative workflows, or social media tooling.
 ---
 
 # DXP Platform Architecture
@@ -19,7 +19,7 @@ Use this skill when designing, scaffolding, or refactoring composable Digital Ex
 Read the relevant reference file in full before implementing platform-specific code:
 
 - [Headless DXP Architecture, Preview & Revalidation](references/headless-dxp-architecture.md) — Multi-team governance, composable BFF boundaries, secure Draft Mode, webhook ISR/cache-tag invalidation, and multi-brand/multi-locale edge routing.
-- [Sitecore XM Cloud Content SDK](references/sitecore-xm-cloud-content-sdk.md) — `@sitecore-content-sdk/nextjs`, `sitecore.config.ts` (`defineConfig`), `SitecoreClient`, `defineMiddleware`, `.sitecore/component-map.ts`, Experience Edge GraphQL, and Pages Builder (replacing legacy JSS and Experience Editor chromes).
+- [SitecoreAI Content SDK](references/sitecore-xm-cloud-content-sdk.md) — `@sitecore-content-sdk/nextjs`, `sitecore.config.ts` (`defineConfig`), `SitecoreClient`, `defineMiddleware`, `.sitecore/component-map.ts`, Experience Edge GraphQL, and Page builder (replacing legacy JSS and Experience Editor chromes).
 - [Optimizely CMS SaaS, Contentful, Sanity & AEM Edge Delivery](references/optimizely-contentful-sanity-aem.md) — `@optimizely/cms-sdk` `GraphClient` (`cg.optimizely.com/content/v2`), Contentful GraphQL + `@contentful/live-preview`, Sanity GROQ + TypeGen + `next-sanity` `<VisualEditing />` (Stega/Content Source Maps), and AEM Edge Delivery Services (`decorate` block lifecycle & LCP budgets).
 
 ## Companion Full-Corpus CLI
@@ -27,7 +27,7 @@ Read the relevant reference file in full before implementing platform-specific c
 If `modern-dx-guidance` is installed, retrieve deeper platform or companion guides via:
 
 ```sh
-npx -y modern-dx-guidance@latest search "sitecore xm cloud content sdk"
+npx -y modern-dx-guidance@latest search "sitecoreai content sdk"
 npx -y modern-dx-guidance@latest retrieve "dxp-preview-and-revalidation"
 ```
 

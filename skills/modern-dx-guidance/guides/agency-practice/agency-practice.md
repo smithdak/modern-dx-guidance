@@ -112,7 +112,7 @@ export function evaluatePracticeHealth(metrics: PracticeQuarterlyHealth): Practi
 
 - **Cross-Practice Pod Governance:** Enterprise clients rarely buy isolated CMS or isolated analytics; structure joint operating cadences across DXP, Commerce, Martech Engineering, and QA guilds so staffing, standards, and accelerators compose cleanly without conflicting dependencies.
 - **Contractor & Partner Sub-Vendor Integration:** When surge demand requires vetted third-party specialists, bind contractors to the same coding standards, security training, and IP assignment agreements as full-time staff before granting client repo access.
-- **Annual Practice Planning Linked to Vendor Roadmaps:** Synchronize practice R&D investments with major vendor platform transitions (e.g., Sitecore XP-to-XM Cloud, Shopify Checkout Extensibility/Functions, Google Merchant API v1, Consent Mode v2 enforcement) so consulting staff are certified ahead of market demand.
+- **Annual Practice Planning Linked to Vendor Roadmaps:** Synchronize practice R&D investments with major vendor platform transitions (e.g., Sitecore XP-to-SitecoreAI (formerly XM Cloud), Shopify Checkout Extensibility/Functions, Google Merchant API v1, Consent Mode v2 enforcement) so consulting staff are certified ahead of market demand.
 - **Compliance & Security Baseline Across Internal Repos:** Apply SOC 2 access controls, branch protections, and automated secret scanning across internal practice starter kits and knowledge repositories just as strictly as client production repos.
 
 ## Verification Checklist

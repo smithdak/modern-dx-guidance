@@ -16,7 +16,7 @@ Responding to enterprise DXP, composable commerce, and Martech RFPs requires tra
 - **Proposal / Pursuit Manager:** Parses the RFP submission instructions, builds the section-by-section Master Outline and Compliance Matrix tracker, enforces daily standups, and runs Pink Team (outline/solution fit) and Red Team (competitive scoring & risk) reviews.
 - **Lead Proposal Solution Architect:** Owns the end-to-end technical narrative, maps every functional and non-functional requirement to specific platform capabilities vs. custom BFF/middleware extensions, and enforces architectural consistency with `composable-architecture-boundaries` (via `npx -y modern-dx-guidance@latest retrieve "composable-architecture-boundaries"`).
 - **Domain SMEs (DXP, Commerce, Martech/Privacy, Cloud/DevOps, QA):** Score individual requirement rows using strict response codes (`NATIVE`, `CONFIGURABLE`, `CUSTOM_BUILD`, `THIRD_PARTY_PARTNER`, `OUT_OF_SCOPE`), supply realistic effort estimates, and validate Core Web Vitals, WCAG 2.2 AA, and privacy claims against `privacy` (via `npx -y modern-dx-guidance@latest retrieve "privacy"`).
-- **PoC / Demo Engineer:** Builds working, tenant-isolated prototypes (e.g., Sitecore XM Cloud + Next.js preview, commercetools checkout flow, or Edge Middleware personalization) in a clean demo repository rather than relying solely on static slides.
+- **PoC / Demo Engineer:** Builds working, tenant-isolated prototypes (e.g., SitecoreAI + Next.js preview, commercetools checkout flow, or Edge Middleware personalization) in a clean demo repository rather than relying solely on static slides.
 - **Commercial & Legal Reviewer:** Audits all proposal prose for unintended warranty language ("guarantees 100% uptime", "zero defects") and ensures every `CUSTOM_BUILD` or `THIRD_PARTY_PARTNER` compliance row links to an explicit SOW assumption.
 
 ### Client-Facing Role Responsibilities
@@ -58,7 +58,7 @@ export interface RfpRequirementTrace {
   priority: "MUST_HAVE" | "SHOULD_HAVE" | "NICE_TO_HAVE";
   summary: string;
   disposition: ComplianceDisposition;
-  targetComponent: string; // e.g., "Sitecore XM Cloud Pages", "Commerce BFF Adapter", "sGTM Proxy"
+  targetComponent: string; // e.g., "SitecoreAI Page builder", "Commerce BFF Adapter", "sGTM Proxy"
   wbsTaskId: string | null; // Mandatory when disposition is CONFIGURABLE or CUSTOM_BUILD
   sowAssumptionRef: string | null;
   smeOwner: string;
@@ -95,7 +95,7 @@ export function validateTraceabilityMatrix(rows: readonly RfpRequirementTrace[])
 
 ## Enterprise & Multi-Team Delivery Considerations
 
-- **Vendor-Agnostic Objectivity vs. Partner Alignment:** When an RFP asks for platform selection guidance (e.g., Sitecore XM Cloud vs. Optimizely SaaS CMS vs. Contentful; commercetools vs. Shopify Plus vs. Adobe Commerce), present an explicit weighted decision matrix grounded in editorial workflow, B2B/B2C pricing complexity, multi-brand governance (`multi-brand-multi-locale-governance` (via `npx -y modern-dx-guidance@latest retrieve "multi-brand-multi-locale-governance"`)), and TCO rather than undisclosed partner bias.
+- **Vendor-Agnostic Objectivity vs. Partner Alignment:** When an RFP asks for platform selection guidance (e.g., SitecoreAI vs. Optimizely SaaS CMS vs. Contentful; commercetools vs. Shopify Plus vs. Adobe Commerce), present an explicit weighted decision matrix grounded in editorial workflow, B2B/B2C pricing complexity, multi-brand governance (`multi-brand-multi-locale-governance` (via `npx -y modern-dx-guidance@latest retrieve "multi-brand-multi-locale-governance"`)), and TCO rather than undisclosed partner bias.
 - **Security, Accessibility & Privacy Proof Points:** Enterprise procurement routinely scores WCAG 2.2 AA, GDPR/CCPA consent gating (`google-consent-mode-v2` (via `npx -y modern-dx-guidance@latest retrieve "google-consent-mode-v2"`)), and SOC 2 controls as pass/fail gates. Embed concrete CI verification mechanisms (`axe-core`, Lighthouse budgets, secret scanning) in the proposal to differentiate engineering rigor from slide-only competitors.
 - **Phased Migration & Strangler-Fig Storytelling:** For clients migrating off legacy monoliths (Sitecore XP, Magento 1/2, Salesforce Commerce Cloud SFRA), propose a phased Edge-routing / strangler-fig rollout rather than an all-or-nothing big-bang cutover.
 - **Bid-Team Knowledge Capture:** Archive sanitized RFP compliance responses and architecture diagrams back into the practice knowledge base per `knowledge-management-and-partner-cosell` (via `npx -y modern-dx-guidance@latest retrieve "knowledge-management-and-partner-cosell"`) within one week of submission.

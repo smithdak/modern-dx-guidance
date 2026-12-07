@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Modern DX Guidance",
     "shortDescription": "Offline guidance and skills for modern digital experience, agentic engineering, and modern web.",
-    "longDescription": "Offline engineering guidance and AI coding-agent skills for delivering modern digital and agentic experiences across small-to-large multi-team engagements—covering composable DXP (Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, AEM Edge Delivery Services), composable commerce (Shopify Hydrogen/Functions, commercetools Checkout SDK, Adobe Commerce Drop-ins/API Mesh, OrderCloud, Configured Commerce), analytics/sGTM, CDPs (Segment, Sitecore CDP, Adobe AEP, ODP), edge experimentation, Consent Mode v2/TCF/GPP/GPC, CRM/webhook integrations, technical SEO/Merchant API v1, plus bundled Google modern-web-guidance for modern HTML/CSS/browser APIs.",
+    "longDescription": "Offline engineering guidance and AI coding-agent skills for delivering modern digital and agentic experiences across small-to-large multi-team engagements—covering composable DXP (SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, AEM Edge Delivery Services), composable commerce (Shopify Hydrogen/Functions, commercetools Checkout SDK, Adobe Commerce Drop-ins/API Mesh, OrderCloud, Configured Commerce), analytics/sGTM, CDPs (Segment, Sitecore CDP, Adobe AEP, ODP), edge experimentation, Consent Mode v2/TCF/GPP/GPC, CRM/webhook integrations, technical SEO/Merchant API v1, plus bundled Google modern-web-guidance for modern HTML/CSS/browser APIs.",
     "developerName": "Modern DX Guidance Contributors",
     "category": "Developer Tools",
     "composerIcon": "./assets/logo.png",

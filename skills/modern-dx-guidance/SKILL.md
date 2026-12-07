@@ -1,6 +1,6 @@
 ---
 name: modern-dx-guidance
-description: Engineering and consulting guidance for modern digital and agentic experiences across small-to-large multi-team engagements: DXP/CMS (Sitecore XM Cloud, Optimizely, Contentful, Sanity, AEM Edge Delivery), composable commerce (Shopify Hydrogen/Functions, commercetools, Adobe Commerce, OrderCloud), analytics/sGTM, CDPs, edge flags, Consent Mode v2/TCF/GPP/GPC, CRM webhooks, technical SEO/llms.txt, MCP/agent guardrails, and delivery/SOW/ARB operations. Trigger when building, auditing, migrating, or governing DXP, commerce, Martech, agentic, or client engagements. DO NOT trigger for paid media buying, campaign calendars, email creative/copywriting, or social media management.
+description: Engineering and consulting guidance for modern digital and agentic experiences across small-to-large multi-team engagements: DXP/CMS (SitecoreAI, Optimizely, Contentful, Sanity, AEM Edge Delivery), composable commerce (Shopify Hydrogen/Functions, commercetools, Adobe Commerce, OrderCloud), analytics/sGTM, CDPs, edge flags, Consent Mode v2/TCF/GPP/GPC, CRM webhooks, technical SEO/llms.txt, MCP/agent guardrails, and delivery/SOW/ARB operations. Trigger when building, auditing, migrating, or governing DXP, commerce, Martech, agentic, or client engagements. DO NOT trigger for paid media buying, campaign calendars, email creative/copywriting, or social media management.
 ---
 
 # Modern DX Guidance
@@ -75,7 +75,7 @@ Apply this skill only to **software engineering deliverables**: DXP/CMS renderin
 | Pre-sales, RFPs, discovery, SOWs & ARB | `"rfp discovery sow architecture review"` |
 | Delivery ops, QA, cutover & managed services | `"delivery operations qa release managed services"` |
 | Practice staffing, accelerators & partner co-sell | `"practice staffing accelerators partner cosell"` |
-| Sitecore XM Cloud app setup | `"sitecore xm cloud content sdk"` |
+| SitecoreAI app setup | `"sitecoreai content sdk"` |
 | Optimizely CMS SaaS / Graph | `"optimizely cms saas graph"` |
 | Shopify Hydrogen & Functions | `"shopify hydrogen storefront functions"` |
 | commercetools Checkout & BFF | `"commercetools composable checkout"` |

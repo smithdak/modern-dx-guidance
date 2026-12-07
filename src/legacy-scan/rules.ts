@@ -30,11 +30,11 @@ export const LEGACY_RULES: readonly LegacyRuleDefinition[] = [
     guideId: "sitecore-xm-cloud-content-sdk",
     severity: "error",
     message:
-      "Detected legacy Sitecore JSS / Experience Editor pattern; migrate to @sitecore-content-sdk/nextjs and XM Cloud Pages Builder.",
+      "Detected legacy Sitecore JSS / Experience Editor pattern; migrate to @sitecore-content-sdk/nextjs and SitecoreAI Page builder.",
     keepWhen:
-      "Active XM Cloud project using legacy @sitecore-jss/*, scjssconfig.json, or ExperienceEditor/withSitecoreContext patterns.",
+      "Active SitecoreAI project using legacy @sitecore-jss/*, scjssconfig.json, or ExperienceEditor/withSitecoreContext patterns.",
     dropWhen:
-      "Legacy on-prem Sitecore XP 9/10 monoliths not migrating to XM Cloud, or explicit migration adapter comments.",
+      "Legacy on-prem Sitecore XP 9/10 monoliths not migrating to SitecoreAI, or explicit migration adapter comments.",
   },
   {
     ruleId: "google-content-api-shopping",
@@ -118,11 +118,11 @@ export const LEGACY_RULES: readonly LegacyRuleDefinition[] = [
     guideId: "sitecore-cdp-cloud-sdk",
     severity: "warning",
     message:
-      "Detected @sitecore/engage used alongside @sitecore-content-sdk/*; migrate to @sitecore-cloudsdk/core and @sitecore-cloudsdk/events for XM Cloud.",
+      "Detected @sitecore/engage used alongside @sitecore-content-sdk/*; migrate to @sitecore-cloudsdk/core and @sitecore-cloudsdk/events for SitecoreAI.",
     keepWhen:
-      "Greenfield XM Cloud Content SDK app using standalone @sitecore/engage instead of @sitecore-cloudsdk/*.",
+      "Greenfield SitecoreAI Content SDK app using standalone @sitecore/engage instead of @sitecore-cloudsdk/*.",
     dropWhen:
-      "Non-XM-Cloud or legacy XP/non-Sitecore storefront using @sitecore/engage intentionally.",
+      "Non-SitecoreAI or legacy XP/non-Sitecore storefront using @sitecore/engage intentionally.",
   },
   {
     ruleId: "sync-ab-antiflicker-snippet",
@@ -140,9 +140,9 @@ export const LEGACY_RULES: readonly LegacyRuleDefinition[] = [
     guideId: "sitecore-xm-cloud-content-sdk",
     severity: "warning",
     message:
-      "Detected legacy Sitecore XP MVC / Glass Mapper pattern (@Html.Sitecore / Sitecore.Context.Item / Glass.Mapper.Sc); plan headless migration to XM Cloud Content SDK.",
+      "Detected legacy Sitecore XP MVC / Glass Mapper pattern (@Html.Sitecore / Sitecore.Context.Item / Glass.Mapper.Sc); plan headless migration to SitecoreAI Content SDK.",
     keepWhen:
-      "Razor views or C# controllers tightly coupled to Sitecore.Context.Item or Glass.Mapper.Sc in projects modernizing to XM Cloud.",
+      "Razor views or C# controllers tightly coupled to Sitecore.Context.Item or Glass.Mapper.Sc in projects modernizing to SitecoreAI.",
     dropWhen:
       "Maintained on-prem XP monoliths with explicit @legacy-xp-adapter boundary comments.",
   },

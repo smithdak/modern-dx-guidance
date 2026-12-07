@@ -1,13 +1,13 @@
 # Sitecore Personalize Decision Models and Cloud SDK Integration
 
-Sitecore Personalize executes real-time **Decision Models** combining **Programmables** (server-side sandboxed JavaScript over Guest Context), **Decision Tables**, and external **Data Systems** to return tailored offers or variant payloads via **Interactive / Full-Stack** and **Triggered Experiences**. In modern Sitecore XM Cloud Next.js architectures, developers invoke these flows cleanly using `@sitecore-cloudsdk/personalize` on the server (Next.js middleware / Server Components) or browser without shipping heavy DOM-patching scripts.
+Sitecore Personalize executes real-time **Decision Models** combining **Programmables** (server-side sandboxed JavaScript over Guest Context), **Decision Tables**, and external **Data Systems** to return tailored offers or variant payloads via **Interactive / Full-Stack** and **Triggered Experiences**. In modern SitecoreAI Next.js architectures, developers invoke these flows cleanly using `@sitecore-cloudsdk/personalize` on the server (Next.js middleware / Server Components) or browser without shipping heavy DOM-patching scripts.
 
 ## When to Use
 
 - Executing Sitecore Personalize Interactive/Full-Stack Experiences or Decision Models from Next.js Middleware or Server Components via `@sitecore-cloudsdk/personalize/server`.
 - Authoring **Programmable** JavaScript nodes and **Decision Tables** that evaluate Sitecore CDP `guest` context, `sessions`, and `dataExtensions`.
 - Triggering downstream **Triggered Experiences** when behavioral or order milestones occur in Sitecore CDP.
-- Pairing XM Cloud component personalization with `sitecore-xm-cloud-content-sdk` (via `npx -y modern-dx-guidance@latest retrieve "sitecore-xm-cloud-content-sdk"`) and `sitecore-cdp-cloud-sdk` (via `npx -y modern-dx-guidance@latest retrieve "sitecore-cdp-cloud-sdk"`).
+- Pairing SitecoreAI component personalization with `sitecore-xm-cloud-content-sdk` (via `npx -y modern-dx-guidance@latest retrieve "sitecore-xm-cloud-content-sdk"`) and `sitecore-cdp-cloud-sdk` (via `npx -y modern-dx-guidance@latest retrieve "sitecore-cdp-cloud-sdk"`).
 
 ## Recommended Architecture & Implementation
 
@@ -16,7 +16,7 @@ Sitecore Personalize executes real-time **Decision Models** combining **Programm
 Execute `personalize(request, ...)` on the server/middleware using `@sitecore-cloudsdk/core/server` and `@sitecore-cloudsdk/personalize/server` so personalized variants resolve before HTML renders and cookies (`sc_{edgeContextId}`) stay consistent across SSR and browser events:
 
 ```typescript
-// src/middleware.ts (XM Cloud Next.js server-side personalization)
+// src/middleware.ts (SitecoreAI Next.js server-side personalization)
 import { NextResponse, type NextRequest } from 'next/server';
 import { CloudSDK } from '@sitecore-cloudsdk/core/server';
 import { personalize } from '@sitecore-cloudsdk/personalize/server';
@@ -130,7 +130,7 @@ Keep Sitecore Personalize Decision Models modular, strictly typed, and defensive
 ## Anti-Patterns & Deprecated Approaches
 
 - **Relying on Sitecore Personalize Web Experiences that inject jQuery/DOM-replacement HTML overlays**: Causes severe layout flicker, breaks React hydration, and hurts LCP/CLS; prefer Interactive/Full-Stack JSON responses rendered natively by Next.js components.
-- **Using legacy `@sitecore/engage` `engage.personalize()` in XM Cloud projects**: XM Cloud apps must standardize on `@sitecore-cloudsdk/personalize` paired with `sitecoreEdgeContextId`.
+- **Using legacy `@sitecore/engage` `engage.personalize()` in SitecoreAI projects**: SitecoreAI apps must standardize on `@sitecore-cloudsdk/personalize` (or Content SDK 2.0+ `@sitecore-content-sdk/personalize`) paired with `sitecoreEdgeContextId`.
 - **Omitting null guards or `return` statements in Decision Model Programmables**: Unhandled `TypeError`s in Programmable nodes silently fail the Decision Model and return empty responses.
 - **Chaining slow un-cached external Connections inside synchronous Web/SSR Decision Models**: Keep external REST Connections strictly cached or bounded below `100ms`, or synchronize external attributes into Sitecore CDP Guest Data Extensions asynchronously.
 - **Unescaped strings in Freemarker JSON templates**: Always escape or constrain outputs in Freemarker (`?json_string`) so special characters in product names or guest attributes cannot corrupt JSON parsing.
@@ -144,7 +144,7 @@ Keep Sitecore Personalize Decision Models modular, strictly typed, and defensive
 
 ## Verification Checklist
 
-- [ ] XM Cloud applications invoke `@sitecore-cloudsdk/personalize` (`server` or `browser`) using `friendlyId` and `sitecoreEdgeContextId`.
+- [ ] SitecoreAI applications invoke `@sitecore-cloudsdk/personalize` (`server` or `browser`, or `@sitecore-content-sdk/personalize` in Content SDK 2.0+) using `friendlyId` and `sitecoreEdgeContextId`.
 - [ ] All Decision Model Programmables check for null/missing `guest` and `dataExtensions` arrays and explicitly `return` typed outputs.
 - [ ] Decision Tables include a default fallback row and Freemarker API responses output valid escaped JSON.
 - [ ] Server-side `personalize()` calls enforce a `<= 200ms` timeout and degrade cleanly to `control`.

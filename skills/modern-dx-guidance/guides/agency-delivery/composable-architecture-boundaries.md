@@ -4,7 +4,7 @@ In composable DXP and commerce architectures, storefronts aggregate content from
 
 ## When to Use
 
-- Designing the runtime topology for a multi-vendor stack (e.g., Sitecore XM Cloud or Contentful + commercetools or OrderCloud + ERP + CDP).
+- Designing the runtime topology for a multi-vendor stack (e.g., SitecoreAI or Contentful + commercetools or OrderCloud + ERP + CDP).
 - Replacing chatty client-side multi-API fetches with a unified BFF or GraphQL API Mesh layer.
 - Isolating UI components from vendor-specific JSON shapes before a phased migration from a legacy monolith.
 - Implementing timeout budgets and circuit-breaker fallbacks for non-critical enrichment services (recommendations, loyalty balances, live ERP stock).

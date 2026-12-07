@@ -6,7 +6,7 @@ guide-type: pattern
 platforms:
   - nextjs
   - vercel
-  - sitecore-xm-cloud
+  - sitecoreai
   - optimizely
   - shopify
   - commercetools
@@ -38,7 +38,7 @@ Operationalize onboarding, enablement, and managed services using explicit role 
 ### Internal Role Responsibilities
 
 - **Delivery Manager / Onboarding Lead:** Owns the Sprint 0 Client Onboarding Checklist (provisioning Jira, Slack/Teams channels, SSO access, vendor portals, and sandbox credentials), coordinates enablement workshop logistics, and tracks KT sign-off milestones.
-- **Enablement & Training Lead / Senior Functional Consultant:** Authors role-specific author/admin playbooks, records training walkthroughs, leads hands-on CMS (Sitecore XM Cloud Pages, Optimizely Visual Builder, Contentful/Sanity) and commerce admin workshops, and validates editor proficiency prior to UAT.
+- **Enablement & Training Lead / Senior Functional Consultant:** Authors role-specific author/admin playbooks, records training walkthroughs, leads hands-on CMS (SitecoreAI Page builder, Optimizely Visual Builder, Contentful/Sanity) and commerce admin workshops, and validates editor proficiency prior to UAT.
 - **Principal Engineer / Build Tech Lead:** Produces architecture diagrams, deployment runbooks, secret-rotation procedures, and telemetry alert playbooks, and conducts technical KT deep-dives with receiving engineers.
 - **Managed Services Lead / Technical Account Manager (TAM):** Owns post-hypercare AMS operations, L1/L2/L3 escalation routing, monthly SLA/SLO compliance reporting, proactive dependency/security patching sprints, and quarterly optimization roadmap reviews.
 - **AMS Support Engineers (L1/L2/L3):** Execute daily synthetic monitoring triage, first-response incident containment, CMS/commerce configuration troubleshooting (L1/L2), and hotfix engineering or SDK upgrades (L3) under ITIL v4 incident/change workflows.

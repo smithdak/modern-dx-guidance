@@ -31,7 +31,7 @@ Connect pipeline demand, active delivery learnings, and partner programs in a cl
    - *Entry*: Opportunity reaches `>= 50%` win probability in CRM with target pod roles from Pre-Sales WBS.
    - *Exit*: Resource Manager soft-books named Principal/Tech Lead + core pod or schedules bench upskilling/certifications; hiring requisitions triggered if gap `> 30` days.
 2. **Active Delivery -> Accelerator Harvest & Inner-Source Contribution**:
-   - *Entry*: Engagement solves a repeatable platform pattern (e.g., Sitecore XM Cloud Content SDK middleware, commercetools Checkout BFF, Consent Mode v2 test harness).
+   - *Entry*: Engagement solves a repeatable platform pattern (e.g., SitecoreAI Content SDK middleware, commercetools Checkout BFF, Consent Mode v2 test harness).
    - *Exit*: Tech Lead strips all client-specific branding/logic, submits PR to internal accelerator repo; Accelerator Maintainer reviews tests/licenses and cuts a `semver` release.
 3. **Engagement Closeout -> Sanitized Knowledge Capture**:
    - *Entry*: Launch + Hypercare complete; delivery team conducts internal retrospective.
