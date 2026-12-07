@@ -8,7 +8,22 @@ import {
 import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 import { VALID_CATEGORIES } from "../core/categories.ts";
-import { LEGACY_RULES, scanFileContent, type RuleSeverity } from "../legacy-scan/rules.ts";
+import {
+  getRuleSuite,
+  LEGACY_RULES,
+  scanFileContent,
+  SECURITY_SUITE_RULE_IDS,
+  SITEIMPROVE_SUITE_RULE_IDS,
+  type RuleSeverity,
+  type RuleSuite,
+  type SecurityCategory,
+} from "../legacy-scan/rules.ts";
+import {
+  WCAG_RULES,
+  type WcagLevel,
+  type WcagPrinciple,
+  type WcagSeverity,
+} from "../wcag-scan/rules.ts";
 
 export interface DocsCodeSnippet {
   language: string;
@@ -54,7 +69,27 @@ export interface DocsRuleEntry {
   ruleId: string;
   guideId: string;
   severity: RuleSeverity;
+  suite: RuleSuite;
+  cwe?: string;
+  owasp?: string;
+  securityCategory?: SecurityCategory;
   message: string;
+  keepWhen: string;
+  dropWhen: string;
+}
+
+export interface DocsWcagRuleEntry {
+  ruleId: string;
+  criterion: string;
+  criterionName: string;
+  level: WcagLevel;
+  principle: WcagPrinciple;
+  severity: WcagSeverity;
+  supportsStatic: boolean;
+  supportsRendered: boolean;
+  guideId: string;
+  message: string;
+  remediation: string;
   keepWhen: string;
   dropWhen: string;
 }
@@ -101,6 +136,9 @@ export interface DocsData {
     categoryCount: number;
     webGuideCount: number;
     legacyRuleCount: number;
+    securityRuleCount: number;
+    siteQualityRuleCount: number;
+    wcagRuleCount: number;
     evalTaskCount: number;
     skillPackCount: number;
   };
@@ -117,6 +155,7 @@ export interface DocsData {
   categories: DocsCategoryEntry[];
   guides: DocsGuideEntry[];
   rules: DocsRuleEntry[];
+  wcagRules: DocsWcagRuleEntry[];
   evals: {
     schemaVersion: string;
     generatedAt: string;
@@ -544,7 +583,27 @@ export function buildDocsData(repoRoot: string): DocsData {
     ruleId: rule.ruleId,
     guideId: rule.guideId,
     severity: rule.severity,
+    suite: getRuleSuite(rule),
+    ...(rule.cwe ? { cwe: rule.cwe } : {}),
+    ...(rule.owasp ? { owasp: rule.owasp } : {}),
+    ...(rule.securityCategory ? { securityCategory: rule.securityCategory } : {}),
     message: rule.message,
+    keepWhen: rule.keepWhen,
+    dropWhen: rule.dropWhen,
+  }));
+
+  const wcagRules: DocsWcagRuleEntry[] = WCAG_RULES.map((rule) => ({
+    ruleId: rule.ruleId,
+    criterion: rule.criterion,
+    criterionName: rule.criterionName,
+    level: rule.level,
+    principle: rule.principle,
+    severity: rule.severity,
+    supportsStatic: rule.supportsStatic,
+    supportsRendered: rule.supportsRendered,
+    guideId: rule.guideId,
+    message: rule.message,
+    remediation: rule.remediation,
     keepWhen: rule.keepWhen,
     dropWhen: rule.dropWhen,
   }));
@@ -611,6 +670,9 @@ export function buildDocsData(repoRoot: string): DocsData {
       categoryCount: categories.length,
       webGuideCount: upstream.guideCount ?? 0,
       legacyRuleCount: rules.length,
+      securityRuleCount: SECURITY_SUITE_RULE_IDS.size,
+      siteQualityRuleCount: SITEIMPROVE_SUITE_RULE_IDS.size,
+      wcagRuleCount: wcagRules.length,
       evalTaskCount: evalResults.taskCount ?? tasks.length,
       skillPackCount,
     },
@@ -628,6 +690,7 @@ export function buildDocsData(repoRoot: string): DocsData {
     categories,
     guides,
     rules,
+    wcagRules,
     evals: {
       schemaVersion: evalResults.schemaVersion ?? "1.0.0",
       generatedAt: evalGenAt,
@@ -645,20 +708,111 @@ export function buildDocsData(repoRoot: string): DocsData {
   };
 }
 
-export function buildDocsLegacyRulesModule(repoRoot: string): string {
-  const rulesSrcPath = path.join(repoRoot, "src", "legacy-scan", "rules.ts");
-  if (!existsSync(rulesSrcPath)) {
-    throw new Error(`Missing required source file for docs build: ${rulesSrcPath}`);
+function stripBrowserModule(
+  repoRoot: string,
+  srcRelPosix: string,
+  importMap: Readonly<Record<string, string>>,
+): string {
+  const absPath = path.join(repoRoot, srcRelPosix);
+  if (!existsSync(absPath)) {
+    throw new Error(`Missing required source file for docs build: ${absPath}`);
   }
-  const sourceTs = readFileSync(rulesSrcPath, "utf8").replace(/\r\n/g, "\n");
-  const strippedJs = stripTypeScriptTypes(sourceTs, { mode: "strip" })
+  const sourceTs = readFileSync(absPath, "utf8").replace(/\r\n/g, "\n");
+  let strippedJs = stripTypeScriptTypes(sourceTs, { mode: "strip" })
     .replace(/\r\n/g, "\n")
     .trimEnd();
+
+  const rewriteSpec = (spec: string): string => {
+    if (Object.prototype.hasOwnProperty.call(importMap, spec)) {
+      return importMap[spec];
+    }
+    if (spec.startsWith("./") && spec.endsWith(".ts")) {
+      return `${spec.slice(0, -3)}.js`;
+    }
+    return spec;
+  };
+
+  strippedJs = strippedJs
+    .replace(
+      /(from\s+)(["'])(\.[^"']+\.ts)\2/g,
+      (_full, prefix: string, quote: string, spec: string) =>
+        `${prefix}${quote}${rewriteSpec(spec)}${quote}`,
+    )
+    .replace(
+      /(import\s*\(\s*)(["'])(\.[^"']+\.ts)\2(\s*\))/g,
+      (_full, prefix: string, quote: string, spec: string, suffix: string) =>
+        `${prefix}${quote}${rewriteSpec(spec)}${quote}${suffix}`,
+    )
+    .replace(
+      /(import\s+)(["'])(\.[^"']+\.ts)\2/g,
+      (_full, prefix: string, quote: string, spec: string) =>
+        `${prefix}${quote}${rewriteSpec(spec)}${quote}`,
+    );
+
+  if (/(?:from\s+|import\s*\(?\s*)["']node:[^"']+["']/.test(strippedJs)) {
+    throw new Error(
+      `Browser module ${srcRelPosix} must not contain node: imports`,
+    );
+  }
+  if (/(?:from\s+|import\s*\(?\s*)["']\.[^"']+\.ts["']/.test(strippedJs)) {
+    throw new Error(
+      `Browser module ${srcRelPosix} still contains unrewritten .ts import`,
+    );
+  }
+
   return (
-    "// Generated by npm run build:docs from src/legacy-scan/rules.ts — do not hand-edit.\n" +
+    `// Generated by npm run build:docs from ${srcRelPosix} — do not hand-edit.\n` +
     strippedJs +
     "\n"
   );
+}
+
+const WCAG_BROWSER_IMPORT_MAP: Readonly<Record<string, string>> = {
+  "./rules.ts": "./wcag-rules.js",
+  "./contrast.ts": "./wcag-contrast.js",
+  "./dom-parser.ts": "./wcag-dom-parser.js",
+  "./analyzer.ts": "./wcag-analyzer.js",
+};
+
+export function buildDocsLegacyRulesModule(repoRoot: string): string {
+  return stripBrowserModule(repoRoot, "src/legacy-scan/rules.ts", {
+    "./security-siteimprove-rules.ts": "./security-siteimprove-rules.js",
+  });
+}
+
+export function buildDocsSecurityRulesModule(repoRoot: string): string {
+  return stripBrowserModule(
+    repoRoot,
+    "src/legacy-scan/security-siteimprove-rules.ts",
+    {
+      "./rules.ts": "./legacy-rules.js",
+    },
+  );
+}
+
+export function buildDocsWcagModules(repoRoot: string): Record<string, string> {
+  return {
+    "wcag-rules.js": stripBrowserModule(
+      repoRoot,
+      "src/wcag-scan/rules.ts",
+      WCAG_BROWSER_IMPORT_MAP,
+    ),
+    "wcag-contrast.js": stripBrowserModule(
+      repoRoot,
+      "src/wcag-scan/contrast.ts",
+      WCAG_BROWSER_IMPORT_MAP,
+    ),
+    "wcag-dom-parser.js": stripBrowserModule(
+      repoRoot,
+      "src/wcag-scan/dom-parser.ts",
+      WCAG_BROWSER_IMPORT_MAP,
+    ),
+    "wcag-analyzer.js": stripBrowserModule(
+      repoRoot,
+      "src/wcag-scan/analyzer.ts",
+      WCAG_BROWSER_IMPORT_MAP,
+    ),
+  };
 }
 
 export function buildDocs(repoRoot: string): DocsData {
@@ -675,6 +829,15 @@ export function buildDocs(repoRoot: string): DocsData {
     buildDocsLegacyRulesModule(repoRoot),
     "utf8",
   );
+  writeFileSync(
+    path.join(docsDir, "security-siteimprove-rules.js"),
+    buildDocsSecurityRulesModule(repoRoot),
+    "utf8",
+  );
+  const wcagModules = buildDocsWcagModules(repoRoot);
+  for (const [filename, content] of Object.entries(wcagModules)) {
+    writeFileSync(path.join(docsDir, filename), content, "utf8");
+  }
   return data;
 }
 
@@ -685,6 +848,6 @@ if (
   const repoRoot = path.resolve(import.meta.dirname, "../..");
   const data = buildDocs(repoRoot);
   process.stdout.write(
-    `Docs data built: ${data.stats.dxGuideCount} DX guides, ${data.stats.legacyRuleCount} legacy rules, ${data.stats.evalTaskCount} eval tasks -> docs/data.json + docs/legacy-rules.js\n`,
+    `Docs data built: ${data.stats.dxGuideCount} DX guides, ${data.stats.legacyRuleCount} legacy rules, ${data.stats.wcagRuleCount} WCAG rules, ${data.stats.evalTaskCount} eval tasks -> docs/data.json + browser modules\n`,
   );
 }

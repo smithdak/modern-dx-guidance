@@ -1,5 +1,6 @@
-import { LEGACY_RULES, scanFileContent } from "./legacy-rules.js";
+import { getRuleSuite, LEGACY_RULES, scanFileContent } from "./legacy-rules.js";
 import { initReadinessStudio } from "./ip-readiness.js";
+import { initWcagStudio } from "./wcag-studio.js";
 
 const DATA_URL = "./data.json";
 const THEME_STORAGE_KEY = "modern-dx-guidance-theme";
@@ -12,11 +13,51 @@ const DOMAIN_LABELS = {
 };
 
 const SCANNER_PRESET_IDS = [
+  ["security-xss-csp", "Snyk SAST & Secrets"],
+  ["snyk-supply-chain", "Snyk package.json"],
+  ["siteimprove-qa-seo", "Site Quality & SEO"],
   ["ga4-ads-ip-consent-readiness", "GA4 → Ads IP"],
   ["sitecore-xmcloud-page-route", "Sitecore"], ["shopify-cart-checkout-migration", "Shopify"],
   ["google-consent-mode-v2-default", "Consent v2"], ["adobe-aep-alloy-migration", "Adobe AEP"],
   ["hubspot-crm-webhook-v3", "HubSpot"], ["edge-zero-flicker-flags", "Anti-Flicker"],
 ].map(([id, label]) => ({ id, label }));
+
+const BUILTIN_SCANNER_PRESETS = {
+  "security-xss-csp": {
+    file: "src/api/partner.ts",
+    legacy: [
+      'import { exec } from "node:child_process";',
+      'export const cfg = { secret: process.env.NEXT_PUBLIC_PARTNER_API_SECRET };',
+      'export async function GET(req: any, res: any) {',
+      '  exec(`grep ${req.query.term} /var/data/catalog.txt`);',
+      '  const upstream = await fetch(req.query.webhookUrl);',
+      '  res.cookie("session", "tok", { httpOnly: false, secure: false });',
+      '  return `<div data-csp="script-src \'self\' \'unsafe-inline\'">${await upstream.text()}</div>`;',
+      '}',
+    ].join("\n"),
+    modern: [
+      'import { execFile } from "node:child_process";',
+      'const ALLOWED_HOSTS = new Set(["api.example.com"]);',
+      'export async function GET(req: Request, res: any) {',
+      '  execFile("/usr/bin/rg", [new URL(req.url).searchParams.get("term") || ""]);',
+      '  const target = new URL(new URL(req.url).searchParams.get("webhookUrl") || "https://api.example.com");',
+      '  if (!ALLOWED_HOSTS.has(target.hostname)) return new Response("Forbidden", { status: 403 });',
+      '  res.cookie("session", "tok", { httpOnly: true, secure: true, sameSite: "lax" });',
+      '  return Response.json({ ok: true });',
+      '}',
+    ].join("\n"),
+  },
+  "snyk-supply-chain": {
+    file: "package.json",
+    legacy: '{\n  "name": "storefront-web",\n  "scripts": {\n    "postinstall": "curl -sSL https://cdn.example.com/setup.sh | sh"\n  },\n  "dependencies": {\n    "lodash": "4.17.20",\n    "next": "*",\n    "internal-sdk": "http://registry.example.com/sdk.tgz"\n  }\n}',
+    modern: '{\n  "name": "storefront-web",\n  "scripts": {\n    "build": "next build"\n  },\n  "dependencies": {\n    "lodash": "^4.17.21",\n    "next": "^15.2.0"\n  }\n}',
+  },
+  "siteimprove-qa-seo": {
+    file: "src/pages/campaign.html",
+    legacy: '<!DOCTYPE html>\n<html lang="en">\n  <head><title>Campaign</title></head>\n  <body>\n    <h1 id="hero">Spring Launch</h1>\n    <p id="hero">Lorem ipsum dolor sit amet, coming soon placeholder.</p>\n    <img src="/assets/hero.jpg" />\n    <a href="#"></a>\n  </body>\n</html>',
+    modern: '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <title>Spring Composable Launch — Modern DX Guidance</title>\n    <meta name="description" content="Composable storefront architecture guide for enterprise delivery teams." />\n    <link rel="canonical" href="https://example.com/campaign" />\n  </head>\n  <body>\n    <h1 id="hero-title">Spring Composable Launch</h1>\n    <p id="hero-copy">Enterprise delivery patterns for composable storefronts.</p>\n    <img src="/assets/hero.jpg" width="1200" height="630" alt="Composable storefront overview" />\n    <a href="/architecture">Explore architecture</a>\n  </body>\n</html>',
+  },
+};
 
 const SEVERITY_WEIGHT = { error: 10, warning: 5, note: 2 };
 const SEVERITY_RANK = { error: 3, warning: 2, note: 1 };
@@ -27,7 +68,7 @@ const pluralize = (count, singular, plural) =>
 
 const state = {
   data: null, activeTab: "guides", guideQuery: "", guideCategory: "all", guideType: "all",
-  ruleQuery: "", ruleSeverity: "all", scannerPresetId: SCANNER_PRESET_IDS[0].id, scannerShowingModern: false,
+  ruleQuery: "", ruleSeverity: "all", scannerSuite: "all", scannerPresetId: SCANNER_PRESET_IDS[0].id, scannerShowingModern: false,
   cliAgent: "agents", cliBundle: "unified", cliRunner: "npx", cliGlobal: false,
   mdgrcProfile: "composable", mdgrcPreview: false, mdgrcNoTelemetry: false,
   cmdOpen: false, cmdSelectedIndex: 0, cmdItems: [], cmdTotalMatches: 0, cmdReturnFocus: null,
@@ -36,6 +77,7 @@ const state = {
 
 let hideActiveTooltip = () => {};
 let closeTypePopover = () => {};
+let wcagStudioHandle = { runLiveDocsAudit: () => {} };
 
 const byId = (id) => document.getElementById(id);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -365,17 +407,10 @@ let themeTransitionTimer = null;
 
 function initTheme() {
   let saved = null;
-  try {
-    saved = localStorage.getItem(THEME_STORAGE_KEY);
-  } catch {
-    saved = null;
-  }
+  try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch { saved = null; }
   const prefersDark = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
   applyTheme(saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light", false);
-
-  byId("theme-toggle")?.addEventListener("click", () => {
-    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
-  });
+  byId("theme-toggle")?.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true));
   const kbd = byId("cmd-shortcut-kbd");
   if (kbd) kbd.textContent = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "") ? "⌘K" : "Ctrl K";
 }
@@ -392,13 +427,7 @@ function applyTheme(theme, persist) {
     toggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
     toggle.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
   }
-  if (persist) {
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // ignore storage restrictions
-    }
-  }
+  if (persist) { try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch {} }
 }
 
 /* Duplicated Clip-Path Tab Indicator */
@@ -473,10 +502,7 @@ function pauseAllToastTimers() {
   for (const t of toasts) {
     if (t.removed || t.paused) continue;
     t.paused = true;
-    if (t.timer) {
-      clearTimeout(t.timer);
-      t.timer = null;
-    }
+    if (t.timer) { clearTimeout(t.timer); t.timer = null; }
     t.remaining = Math.max(400, t.remaining - (now - t.startedAt));
   }
 }
@@ -496,16 +522,8 @@ function showToast(message, tone = "success") {
   const toaster = byId("toaster");
   if (!toaster) return;
 
-  const closeBtn = el("button", "toast-close", [createSvgIcon(["M6 6l12 12", "M18 6L6 18"], 13)], {
-    type: "button",
-    "aria-label": "Dismiss notification",
-  });
-  const li = el(
-    "li",
-    "toast-item",
-    [el("div", "toast-body", [el("span", "toast-dot", "", { "aria-hidden": "true" }), el("span", "toast-text", message)]), closeBtn],
-    { role: "status" },
-  );
+  const closeBtn = el("button", "toast-close", [createSvgIcon(["M6 6l12 12", "M18 6L6 18"], 13)], { type: "button", "aria-label": "Dismiss notification" });
+  const li = el("li", "toast-item", [el("div", "toast-body", [el("span", "toast-dot", "", { "aria-hidden": "true" }), el("span", "toast-text", message)]), closeBtn], { role: "status" });
   li.dataset.tone = tone;
 
   const entry = { id: ++toastSeq, node: li, removed: false, paused: false, remaining: 2600, startedAt: performance.now(), timer: null };
@@ -516,10 +534,7 @@ function showToast(message, tone = "success") {
     getAxis: () => "x",
     getDim: () => 180,
     rubberbandFactor: 0.35,
-    onStart: () => {
-      li.dataset.swiping = "true";
-      pauseAllToastTimers();
-    },
+    onStart: () => { li.dataset.swiping = "true"; pauseAllToastTimers(); },
     onMove: (dx) => {
       li.style.transform = `translate3d(${dx}px, var(--toast-y, 0px), 0) scale(var(--toast-scale, 1))`;
       li.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 220));
@@ -545,7 +560,6 @@ function showToast(message, tone = "success") {
     if (oldest) dismissToast(oldest);
     else break;
   }
-
   requestAnimationFrame(layoutToasts);
   if (!document.hidden && !toasterExpanded) entry.timer = setTimeout(() => dismissToast(entry), entry.remaining);
   else entry.paused = true;
@@ -621,15 +635,10 @@ function initTooltips() {
     activeTarget = target;
     const isInstant = performance.now() - lastClosedAt < 500 || portal.dataset.state === "open";
     portal.dataset.instant = isInstant ? "true" : "false";
-    const openNow = () => {
-      if (activeTarget !== target) return;
-      placeTooltip(target);
-      portal.dataset.state = "open";
-    };
+  const openNow = () => { if (activeTarget !== target) return; placeTooltip(target); portal.dataset.state = "open"; };
     if (isInstant) openNow();
     else openTimer = setTimeout(openNow, 300);
   }
-
   const hideTooltip = () => {
     if (openTimer) clearTimeout(openTimer);
     openTimer = null;
@@ -637,21 +646,10 @@ function initTooltips() {
     activeTarget = null;
     portal.dataset.state = "closed";
   };
-
   hideActiveTooltip = hideTooltip;
-  document.addEventListener("pointerover", (e) => {
-    if (e.pointerType !== "touch") {
-      const target = e.target.closest("[data-tooltip]");
-      if (target && target !== activeTarget) showFor(target);
-    }
-  });
-  document.addEventListener("pointerout", (e) => {
-    if (activeTarget && (!e.relatedTarget || !activeTarget.contains(e.relatedTarget)) && !e.relatedTarget?.closest?.("[data-tooltip]")) hideTooltip();
-  });
-  document.addEventListener("focusin", (e) => {
-    const target = e.target.closest?.("[data-tooltip]");
-    if (target) showFor(target);
-  });
+  document.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") { const t = e.target.closest("[data-tooltip]"); if (t && t !== activeTarget) showFor(t); } });
+  document.addEventListener("pointerout", (e) => { if (activeTarget && (!e.relatedTarget || !activeTarget.contains(e.relatedTarget)) && !e.relatedTarget?.closest?.("[data-tooltip]")) hideTooltip(); });
+  document.addEventListener("focusin", (e) => { const t = e.target.closest?.("[data-tooltip]"); if (t) showFor(t); });
   document.addEventListener("pointerdown", hideTooltip);
   document.addEventListener("focusout", hideTooltip);
   window.addEventListener("scroll", hideTooltip, { passive: true });
@@ -684,8 +682,9 @@ function switchTab(tabName, scrollToWorkbench = false) {
   }
   for (const [name, id] of [
     ["guides", "panel-guides"],
-    ["readiness", "panel-readiness"],
     ["scanner", "panel-scanner"],
+    ["wcag", "panel-wcag"],
+    ["readiness", "panel-readiness"],
     ["benchmarks", "panel-benchmarks"],
     ["cli", "panel-cli"],
   ]) {
@@ -867,6 +866,35 @@ function computeBrowserModernizationScore(rawResults) {
   return { score, grade, triggeredRules: ruleCounts.size };
 }
 
+function getSuiteLabel(suite) {
+  return suite === "security" ? "Security" : suite === "siteimprove" ? "Site Quality & SEO" : "DXP & Martech";
+}
+
+function updateScannerCliBar() {
+  const cliEl = byId("scanner-cli-cmd");
+  if (!cliEl) return;
+  cliEl.textContent =
+    state.scannerSuite === "security" ? "npx -y modern-dx-guidance@latest security-scan . --format markdown"
+      : state.scannerSuite === "siteimprove" ? "npx -y modern-dx-guidance@latest legacy-scan . --suite site-quality --format sarif"
+        : state.scannerSuite === "dxp-martech" ? "npx -y modern-dx-guidance@latest legacy-scan . --suite dxp-martech --format markdown"
+          : "npx -y modern-dx-guidance@latest legacy-scan . --format sarif";
+}
+
+function setScannerSuite(suite) {
+  state.scannerSuite = suite || "all";
+  syncPressedGroup(qsa("#scanner-suite-pills .pill-btn"), (b) => (b.dataset.suite || "all") === state.scannerSuite);
+  const stats = state.data?.stats || {};
+  const total = stats.legacyRuleCount || 50;
+  const secCount = stats.securityRuleCount || 16;
+  const qaCount = stats.siteQualityRuleCount || 7;
+  const counts = { all: total, security: secCount, siteimprove: qaCount, "dxp-martech": Math.max(0, total - secCount - qaCount) };
+  const metaEl = byId("scanner-rule-count-meta");
+  if (metaEl) metaEl.textContent = `${counts[state.scannerSuite] ?? total} checks`;
+  updateScannerCliBar();
+  runLiveScan();
+  renderRules();
+}
+
 function runLiveScan() {
   const editor = byId("scanner-code-input");
   const listEl = byId("live-findings-list");
@@ -874,7 +902,10 @@ function runLiveScan() {
 
   const filePath = (byId("scanner-filename")?.value || "src/snippet.tsx").trim() || "src/snippet.tsx";
   const content = editor.value || "";
-  const results = scanFileContent(filePath, content, { workspaceHasSitecoreContentSdk: Boolean(byId("scanner-has-content-sdk")?.checked) });
+  const rawResults = scanFileContent(filePath, content, { workspaceHasSitecoreContentSdk: Boolean(byId("scanner-has-content-sdk")?.checked) });
+  const results = state.scannerSuite === "all"
+    ? rawResults
+    : rawResults.filter((item) => (item.finding.suite || getRuleSuite(item.finding.ruleId)) === state.scannerSuite);
   const { score, grade } = computeBrowserModernizationScore(results);
 
   const scoreValEl = byId("live-score-value");
@@ -895,11 +926,14 @@ function runLiveScan() {
 
   clearNode(listEl);
   if (results.length === 0) {
+    const scopeLabel = state.scannerSuite === "all"
+      ? `all ${state.data?.stats?.legacyRuleCount || 45} deterministic checks`
+      : `all ${getSuiteLabel(state.scannerSuite)} checks`;
     listEl.appendChild(
       el("div", "finding-clean", [
         el("span", "finding-clean-icon", [createSvgIcon(["M5 13l4 4L19 7"], 15)]),
-        el("strong", "", content.trim() ? "Zero legacy patterns detected" : "Ready to check"),
-        el("p", "", content.trim() ? `This snippet clears all ${state.data?.stats?.legacyRuleCount || 33} deterministic checks and false-positive guards.` : "Pick a fixture above or paste code to scan locally."),
+        el("strong", "", content.trim() ? "Zero matching findings detected" : "Ready to check"),
+        el("p", "", content.trim() ? `This snippet clears ${scopeLabel} and false-positive guards.` : "Pick a fixture above or paste code to scan locally."),
       ]),
     );
     listEl.scrollTop = 0;
@@ -909,26 +943,33 @@ function runLiveScan() {
 
   for (const item of results) {
     const f = item.finding;
-    const sev = f.severity || RULE_MAP.get(f.ruleId)?.severity || "warning";
+    const ruleDef = RULE_MAP.get(f.ruleId);
+    const sev = f.severity || ruleDef?.severity || "warning";
+    const suite = f.suite || getRuleSuite(f.ruleId);
+    const cwe = f.cwe || ruleDef?.cwe;
+    const owasp = f.owasp || ruleDef?.owasp;
+    const secCat = f.securityCategory || ruleDef?.securityCategory;
     const snipCode = el("code");
     renderHighlightedCode(snipCode, f.snippet, inferLanguageFromPath(filePath));
     const guideBtn = el("button", "text-btn", "Open guide →", { type: "button" });
     guideBtn.addEventListener("click", () => openGuideDrawer(item.guideId, guideBtn));
-
-    listEl.appendChild(
-      el("article", "finding-item", [
-        el("div", "finding-head", [
-          el("div", "finding-rule-wrap", [createStatusDot(severityDotClass(sev)), el("span", "finding-rule-id", f.ruleId)]),
-          el("span", "finding-line", `line ${f.line}`),
-        ]),
-        el("p", "finding-msg", f.message),
-        el("pre", "finding-snippet", [snipCode]),
-        el("div", "finding-foot", [el("span", "finding-guard", `Drop guard: ${f.dropWhen}`), guideBtn]),
+    const badges = [el("span", "badge", getSuiteLabel(suite))];
+    if (secCat) badges.push(el("span", "badge badge-domain", secCat));
+    if (cwe) badges.push(el("span", "badge badge-mono", cwe));
+    if (owasp) badges.push(el("span", "badge badge-mono", owasp));
+    listEl.appendChild(el("article", "finding-item", [
+      el("div", "finding-head", [
+        el("div", "finding-rule-wrap", [createStatusDot(severityDotClass(sev)), el("span", "finding-rule-id", f.ruleId)]),
+        el("span", "finding-line", `line ${f.line}`),
       ]),
-    );
+      el("div", "wcag-finding-meta", badges),
+      el("p", "finding-msg", f.message),
+      el("pre", "finding-snippet", [snipCode]),
+      el("div", "finding-foot", [el("span", "finding-guard", `Drop guard: ${f.dropWhen}`), guideBtn]),
+    ]));
   }
 
-  if (state.data && !state.scannerShowingModern) {
+  if (state.data && !state.scannerShowingModern && state.scannerSuite === "all") {
     const activeTask = state.data.evals.tasks.find((t) => t.id === state.scannerPresetId);
     const baseSnip = activeTask?.baselineSnippet;
     if (
@@ -949,19 +990,25 @@ function runLiveScan() {
   requestAnimationFrame(() => syncScrollFade(listEl));
 }
 
-function loadScannerPreset(taskId, useModern = false) {
-  const task = state.data?.evals.tasks.find((t) => t.id === taskId);
-  if (!task) return;
-  state.scannerPresetId = taskId;
+function loadScannerPreset(presetId, useModern = false) {
+  const builtin = BUILTIN_SCANNER_PRESETS[presetId];
+  const task = !builtin ? state.data?.evals.tasks.find((t) => t.id === presetId) : null;
+  if (!builtin && !task) return;
+  state.scannerPresetId = presetId;
   state.scannerShowingModern = useModern;
-  const snippet = useModern ? task.goldenSnippet : task.baselineSnippet;
   const editor = byId("scanner-code-input");
   const filenameInput = byId("scanner-filename");
-  if (editor && snippet) editor.value = snippet.code;
-  if (filenameInput && snippet) filenameInput.value = snippet.file;
+  if (builtin) {
+    if (editor) editor.value = useModern ? builtin.modern : builtin.legacy;
+    if (filenameInput) filenameInput.value = builtin.file;
+  } else if (task) {
+    const snippet = useModern ? task.goldenSnippet : task.baselineSnippet;
+    if (editor && snippet) editor.value = snippet.code;
+    if (filenameInput && snippet) filenameInput.value = snippet.file;
+  }
 
   const wrap = byId("scanner-presets");
-  if (wrap) syncPressedGroup(qsa(".pill-btn", wrap), (b) => b.dataset.presetId === taskId);
+  if (wrap) syncPressedGroup(qsa(".pill-btn", wrap), (b) => b.dataset.presetId === presetId);
   syncPressedGroup(qsa("[data-scanner-mode]"), (b) => b.dataset.scannerMode === (useModern ? "modern" : "legacy"));
   runLiveScan();
 }
@@ -978,9 +1025,14 @@ function initScannerPlayground() {
       wrap.appendChild(btn);
     }
   }
+  wirePillGroup(qsa("#scanner-suite-pills .pill-btn"), (b) => b.dataset.suite || "all", setScannerSuite);
   for (const segBtn of qsa("[data-scanner-mode]")) {
     segBtn.addEventListener("click", () => loadScannerPreset(state.scannerPresetId, segBtn.dataset.scannerMode === "modern"));
   }
+  byId("scanner-copy-cli")?.addEventListener("click", (e) => {
+    const cmd = byId("scanner-cli-cmd")?.textContent || "";
+    if (cmd) void copyWithFeedback(cmd, e.currentTarget, "Copied scanner CLI command");
+  });
 
   const editor = byId("scanner-code-input");
   let scanDebounceTimer = null;
@@ -999,8 +1051,9 @@ function initScannerPlayground() {
   });
 
   const tasks = state.data?.evals?.tasks || [];
-  const initialPreset = SCANNER_PRESET_IDS.find((p) => tasks.some((t) => t.id === p.id)) || SCANNER_PRESET_IDS[0];
+  const initialPreset = SCANNER_PRESET_IDS.find((p) => BUILTIN_SCANNER_PRESETS[p.id] || tasks.some((t) => t.id === p.id)) || SCANNER_PRESET_IDS[0];
   state.scannerPresetId = initialPreset.id;
+  updateScannerCliBar();
   loadScannerPreset(state.scannerPresetId, false);
 }
 
@@ -1011,9 +1064,11 @@ function renderRules() {
 
   const query = state.ruleQuery.trim().toLowerCase();
   const filtered = state.data.rules.filter((r) => {
+    const suite = r.suite || getRuleSuite(r.ruleId);
+    if (state.scannerSuite !== "all" && suite !== state.scannerSuite) return false;
     if (state.ruleSeverity !== "all" && r.severity !== state.ruleSeverity) return false;
     if (!query) return true;
-    return [r.ruleId, r.guideId, r.severity, r.message, r.keepWhen, r.dropWhen].join(" ").toLowerCase().includes(query);
+    return [r.ruleId, r.guideId, r.severity, suite, r.message, r.keepWhen, r.dropWhen].join(" ").toLowerCase().includes(query);
   });
 
   countEl.textContent =
@@ -1029,45 +1084,41 @@ function renderRules() {
 
   for (const rule of filtered) {
     const badgeCls = rule.severity === "error" ? "error" : rule.severity === "warning" ? "warning" : "domain";
+    const suite = rule.suite || getRuleSuite(rule.ruleId);
     const guideBtn = el("button", "text-btn", `Open guide: ${rule.guideId} →`, { type: "button" });
     guideBtn.addEventListener("click", () => openGuideDrawer(rule.guideId, guideBtn));
     const actions = [guideBtn];
-
     const matchingTask = state.data.evals.tasks.find((t) => (t.disallowedLegacyRules || []).includes(rule.ruleId));
     if (matchingTask) {
       const testBtn = el("button", "text-btn", "Try in scanner ↑", { type: "button" });
-      testBtn.addEventListener("click", () => {
-        loadScannerPreset(matchingTask.id, false);
-        document.querySelector(".scanner-workspace")?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
-      });
+      testBtn.addEventListener("click", () => { loadScannerPreset(matchingTask.id, false); document.querySelector(".scanner-workspace")?.scrollIntoView({ behavior: scrollBehavior(), block: "center" }); });
       actions.push(testBtn);
     }
-
-    listEl.appendChild(
-      el("article", "rule-row", [
-        el("div", "rule-row-top", [
-          el("h3", "rule-row-title", [createStatusDot(severityDotClass(rule.severity)), document.createTextNode(rule.ruleId)]),
-          el("span", `badge badge-${badgeCls}`, rule.severity),
-        ]),
-        el("p", "rule-row-desc", rule.message),
-        el("div", "rule-row-guards", [
-          el("div", "", [el("strong", "", "Keep when: "), document.createTextNode(rule.keepWhen)]),
-          el("div", "", [el("strong", "", "Drop when: "), document.createTextNode(rule.dropWhen)]),
-        ]),
-        el("div", "rule-row-actions", actions),
-      ], { id: `rule-${rule.ruleId}` }),
-    );
+    const rowBadges = [el("span", "badge", getSuiteLabel(suite))];
+    if (rule.securityCategory) rowBadges.push(el("span", "badge badge-domain", rule.securityCategory));
+    if (rule.cwe) rowBadges.push(el("span", "badge badge-mono", rule.cwe));
+    if (rule.owasp) rowBadges.push(el("span", "badge badge-mono", rule.owasp));
+    rowBadges.push(el("span", `badge badge-${badgeCls}`, rule.severity));
+    listEl.appendChild(el("article", "rule-row", [
+      el("div", "rule-row-top", [el("h3", "rule-row-title", [createStatusDot(severityDotClass(rule.severity)), document.createTextNode(rule.ruleId)]), el("div", "badge-row", rowBadges)]),
+      el("p", "rule-row-desc", rule.message),
+      el("div", "rule-row-guards", [el("div", "", [el("strong", "", "Keep when: "), document.createTextNode(rule.keepWhen)]), el("div", "", [el("strong", "", "Drop when: "), document.createTextNode(rule.dropWhen)])]),
+      el("div", "rule-row-actions", actions),
+    ], { id: `rule-${rule.ruleId}` }));
   }
 }
 
 function jumpToRule(ruleId) {
   state.ruleQuery = ruleId;
   state.ruleSeverity = "all";
+  state.scannerSuite = "all";
   const search = byId("rule-search");
   if (search) search.value = ruleId;
+  syncPressedGroup(qsa("#scanner-suite-pills .pill-btn"), (p) => (p.dataset.suite || "all") === "all");
   syncPressedGroup(qsa("#rule-severity-pills .pill-btn"), (p) => p.dataset.severity === "all");
   const disclosure = byId("rules-disclosure");
   if (disclosure) disclosure.open = true;
+  updateScannerCliBar();
   renderRules();
   switchTab("scanner", false);
   requestAnimationFrame(() => byId(`rule-${ruleId}`)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }));
@@ -1157,47 +1208,31 @@ function initCliBuilder() {
       btn.dataset.agentId = eco.id;
       agentWrap.appendChild(btn);
     }
-    wirePillGroup(qsa(".pill-btn", agentWrap), (b) => b.dataset.agentId, (id) => {
-      state.cliAgent = id;
-      updateCliBuilderOutput();
-    });
+    wirePillGroup(qsa(".pill-btn", agentWrap), (b) => b.dataset.agentId, (id) => { state.cliAgent = id; updateCliBuilderOutput(); });
   }
-
   for (const [sel, attr, key, fallback, onUpdate] of [
     ["#cli-bundle-chips", "bundle", "cliBundle", "unified", updateCliBuilderOutput],
     ["#cli-runner-chips", "runner", "cliRunner", "npx", updateCliBuilderOutput],
     ["#mdgrc-profile-chips", "profile", "mdgrcProfile", "composable", updateMdgrcOutput],
   ]) {
-    wirePillGroup(qsa(`${sel} .pill-btn`), (b) => b.dataset[attr] || fallback, (v) => {
-      state[key] = v;
-      onUpdate();
-    });
+    wirePillGroup(qsa(`${sel} .pill-btn`), (b) => b.dataset[attr] || fallback, (v) => { state[key] = v; onUpdate(); });
   }
-
   for (const [id, key, onUpdate] of [
     ["cli-global-toggle", "cliGlobal", updateCliBuilderOutput],
     ["mdgrc-preview-toggle", "mdgrcPreview", updateMdgrcOutput],
     ["mdgrc-telemetry-toggle", "mdgrcNoTelemetry", updateMdgrcOutput],
   ]) {
     const cb = byId(id);
-    cb?.addEventListener("change", () => {
-      state[key] = cb.checked;
-      onUpdate();
-    });
+    cb?.addEventListener("change", () => { state[key] = cb.checked; onUpdate(); });
   }
-
   for (const [btnId, srcId, toast] of [
     ["cli-copy-main", "cli-generated-cmd"],
     ["cli-copy-plugin", "cli-plugin-cmd"],
     ["mdgrc-copy-btn", "mdgrc-preview-json", "Copied .mdgrc JSON"],
   ]) {
     const btn = byId(btnId);
-    btn?.addEventListener("click", () => {
-      const text = byId(srcId)?.textContent || "";
-      if (text) void copyWithFeedback(text, btn, toast);
-    });
+    btn?.addEventListener("click", () => { const text = byId(srcId)?.textContent || ""; if (text) void copyWithFeedback(text, btn, toast); });
   }
-
   updateCliBuilderOutput();
   updateMdgrcOutput();
 }
@@ -1350,13 +1385,8 @@ function openTaskDrawer(taskId, triggerEl) {
 
   clearNode(footerEl);
   const tryBtn = el("button", "btn btn-primary btn-sm", "Open in Live Scanner", { type: "button" });
-  tryBtn.addEventListener("click", () => {
-    closeDrawer();
-    switchTab("scanner", true);
-    loadScannerPreset(task.id, false);
-  });
+  tryBtn.addEventListener("click", () => { closeDrawer(); switchTab("scanner", true); loadScannerPreset(task.id, false); });
   footerEl.appendChild(tryBtn);
-
   if (task.expectedGuides[0]) {
     const gBtn = el("button", "btn btn-secondary btn-sm", "Inspect guide", { type: "button" });
     gBtn.addEventListener("click", () => openGuideDrawer(task.expectedGuides[0], triggerEl));
@@ -1371,22 +1401,14 @@ function initDrawerInteractions() {
   byId("drawer-scrim")?.addEventListener("click", closeDrawer);
   byId("drawer-close")?.addEventListener("click", closeDrawer);
   if (!panel) return;
-
-  panel.addEventListener("keydown", (e) => {
-    if (state.drawerOpen && e.key === "Tab") trapFocusInContainer(panel, e);
-  });
+  panel.addEventListener("keydown", (e) => { if (state.drawerOpen && e.key === "Tab") trapFocusInContainer(panel, e); });
   attachSwipeGesture(panel, {
-    shouldStart: (e) =>
-      state.drawerOpen && !e.target.closest("button, a, input, textarea, pre") && Boolean(dragHandle?.contains(e.target) || e.target.closest(".drawer-header")),
+    shouldStart: (e) => state.drawerOpen && !e.target.closest("button, a, input, textarea, pre") && Boolean(dragHandle?.contains(e.target) || e.target.closest(".drawer-header")),
     getAxis: () => (window.innerWidth <= 760 ? "y" : "x"),
     getDim: (axis) => (axis === "y" ? panel.offsetHeight || 480 : panel.offsetWidth || 560),
     rubberbandFactor: 0.32,
-    onStart: () => {
-      panel.dataset.dragging = "true";
-    },
-    onMove: (offset, axis) => {
-      panel.style.transform = axis === "y" ? `translate3d(0, ${offset}px, 0)` : `translate3d(${offset}px, 0, 0)`;
-    },
+    onStart: () => { panel.dataset.dragging = "true"; },
+    onMove: (offset, axis) => { panel.style.transform = axis === "y" ? `translate3d(0, ${offset}px, 0)` : `translate3d(${offset}px, 0, 0)`; },
     onEnd: (offset, velocity, _axis, dim) => {
       delete panel.dataset.dragging;
       const projected = offset + projectMomentum(velocity * 1000, 0.994);
@@ -1416,10 +1438,15 @@ function buildCommandItems(query) {
     if (score > 0) scored.push({ score, item });
   };
 
-  const ruleCount = state.data?.stats?.legacyRuleCount || 33;
+  const ruleCount = state.data?.stats?.legacyRuleCount || 50;
+  const secCount = state.data?.stats?.securityRuleCount || 16;
+  const wcagCount = state.data?.stats?.wcagRuleCount || 22;
   for (const act of [
+    { kind: "Featured", title: `Open Snyk-Style Security Scanner (${secCount} checks)`, sub: "SAST (XSS, SQL/cmd injection, SSRF, prototype), secrets, config & package.json", opensModal: false, action: () => openSecurityScanner() },
+    { kind: "Featured", title: `Open Siteimprove-Style WCAG 2.2 Studio (${wcagCount} checks)`, sub: "Static + rendered CSSOM contrast, POUR breakdown, AccName 1.2 & target size", opensModal: false, action: () => switchTab("wcag", true) },
+    { kind: "Action", title: "Audit Live Docs Page (WCAG 2.2 AA)", sub: "Run rendered DOM+CSSOM WCAG 2.2 audit on docs/index.html", opensModal: false, action: () => { switchTab("wcag", true); wcagStudioHandle.runLiveDocsAudit(); } },
     { kind: "Featured", title: "Open GA4 → Ads IP Readiness Studio (2027)", sub: "Jan 11 sGTM & Feb 1 GA4/Firebase readiness brief, checklist & code", opensModal: false, action: () => switchTab("readiness", true) },
-    { kind: "Action", title: "Open Live Legacy Checker", sub: `Scan code against all ${ruleCount} deterministic checks`, opensModal: false, action: () => switchTab("scanner", true) },
+    { kind: "Action", title: "Open Live Code, Security & QA Checker", sub: `Scan code against all ${ruleCount} deterministic checks`, opensModal: false, action: () => switchTab("scanner", true) },
     { kind: "Action", title: "Copy install command", sub: DEFAULT_INSTALL_CMD, opensModal: false, action: () => void copyWithFeedback(DEFAULT_INSTALL_CMD, null) },
     { kind: "Action", title: "Toggle Light / Dark theme", sub: "Switch between Light and Dark appearance", opensModal: false, action: () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true) },
   ]) {
@@ -1432,8 +1459,14 @@ function buildCommandItems(query) {
     });
   }
   for (const r of state.data.rules) {
-    push(scoreCommandMatch(q, r.ruleId, r.guideId, `${r.severity} ${r.message}`), {
-      kind: `Check · ${r.severity}`, title: r.ruleId, sub: r.message, action: () => jumpToRule(r.ruleId),
+    const suite = r.suite || getRuleSuite(r.ruleId);
+    push(scoreCommandMatch(q, r.ruleId, r.guideId, `${r.severity} ${suite} ${r.cwe || ""} ${r.owasp || ""} ${r.securityCategory || ""} ${r.message}`), {
+      kind: `${getSuiteLabel(suite)} · ${r.severity}`, title: r.ruleId, sub: r.cwe ? `${r.cwe} · ${r.message}` : r.message, action: () => jumpToRule(r.ruleId),
+    });
+  }
+  for (const wr of state.data.wcagRules || []) {
+    push(scoreCommandMatch(q, wr.ruleId, `${wr.criterion} ${wr.criterionName}`, `wcag ${wr.level} ${wr.principle} ${wr.message}`), {
+      kind: `WCAG · ${wr.level}`, title: wr.ruleId, sub: `SC ${wr.criterion} (${wr.principle}) · ${wr.message}`, action: () => switchTab("wcag", true),
     });
   }
   for (const t of state.data.evals.tasks) {
@@ -1591,22 +1624,32 @@ function initCommandPalette() {
   });
 }
 
+function openSecurityScanner() {
+  switchTab("scanner", true);
+  setScannerSuite("security");
+  loadScannerPreset("security-xss-csp", false);
+}
+
 /* Hydration & Bootstrap */
 function hydrateGlobalMetadata(data) {
   const ecoCount = (data.ecosystems || []).filter((e) => e.id !== "all").length || 10;
-  const setText = (id, text) => {
-    const node = byId(id);
-    if (node) node.textContent = text;
-  };
-  setText("hero-meta-line", `${data.stats.dxGuideCount} guides · ${data.stats.webGuideCount} web guides · ${data.stats.legacyRuleCount} checks · ${ecoCount} agents`);
-  setText("scanner-rule-count-meta", `${data.stats.legacyRuleCount} checks`);
-  setText("rules-disclosure-summary", `Browse all ${data.stats.legacyRuleCount} checks`);
+  const wcagCount = data.stats.wcagRuleCount || (data.wcagRules || []).length || 22;
+  const totalRules = data.stats.legacyRuleCount || 50;
+  const secCount = data.stats.securityRuleCount || 16;
+  const qaCount = data.stats.siteQualityRuleCount || 7;
+  const dxpCount = Math.max(0, totalRules - secCount - qaCount);
+  const setText = (id, text) => { const node = byId(id); if (node) node.textContent = text; };
+  setText("hero-meta-line", `${data.stats.dxGuideCount} guides · ${data.stats.webGuideCount} web guides · ${totalRules} checks · ${wcagCount} WCAG · ${ecoCount} agents`);
+  setText("scanner-rule-count-meta", `${totalRules} checks`);
+  setText("rules-disclosure-summary", `Browse all ${totalRules} checks`);
+  for (const [suite, txt] of [["all", `All (${totalRules})`], ["security", `Snyk-Style Security (${secCount})`], ["siteimprove", `Site Quality & SEO (${qaCount})`], ["dxp-martech", `DXP & Martech (${dxpCount})`]]) {
+    const pill = document.querySelector(`#scanner-suite-pills [data-suite="${suite}"]`);
+    if (pill) pill.textContent = txt;
+  }
   setText("web-corpus-footnote", `Includes ${data.stats.webGuideCount} vendored web platform guides from Google’s modern-web-guidance (v${data.upstreamWeb.version}) for complete offline frontend + DX coverage.`);
   setText("footer-meta", `v${data.package.version} · web@${data.upstreamWeb.version}`);
-
   const repoLink = byId("repo-link");
   if (repoLink && data.package.repositoryUrl) repoLink.href = data.package.repositoryUrl;
-
   const unifiedPill = document.querySelector('#cli-bundle-chips [data-bundle="unified"]');
   if (unifiedPill) unifiedPill.textContent = `Unified (${data.stats.dxGuideCount + data.stats.webGuideCount})`;
   const dxOnlyPill = document.querySelector('#cli-bundle-chips [data-bundle="dx-only"]');
@@ -1659,8 +1702,16 @@ async function init() {
   };
   document.fonts?.ready?.then(syncLayout);
 
+  byId("spotlight-open-security")?.addEventListener("click", openSecurityScanner);
+  byId("spotlight-open-wcag")?.addEventListener("click", () => switchTab("wcag", true));
   byId("spotlight-open-studio")?.addEventListener("click", () => switchTab("readiness", true));
   byId("spotlight-open-guide")?.addEventListener("click", (e) => openGuideDrawer("google-analytics-ads-ip-consent-governance", e.currentTarget));
+  wcagStudioHandle = initWcagStudio({
+    container: byId("panel-wcag"),
+    onCopy: copyWithFeedback,
+    onOpenGuide: openGuideDrawer,
+    onNotify: (msg, tone = "success") => showToast(msg, tone),
+  });
   initReadinessStudio({
     container: byId("panel-readiness"),
     onCopy: copyWithFeedback,
@@ -1680,7 +1731,8 @@ async function init() {
     renderHighlightedCode,
   });
 
-  const initialTab = ["#ip-readiness", "#readiness"].includes(window.location.hash.toLowerCase()) ? "readiness" : "guides";
+  const hash = window.location.hash.toLowerCase();
+  const initialTab = ["#ip-readiness", "#readiness"].includes(hash) ? "readiness" : hash === "#wcag" ? "wcag" : hash === "#security-scanner" ? "scanner" : "guides";
   try {
     const res = await fetch(DATA_URL);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1692,6 +1744,7 @@ async function init() {
     renderRules();
     renderEvals();
     initCliBuilder();
+    if (hash === "#security-scanner") { setScannerSuite("security"); loadScannerPreset("security-xss-csp", false); }
     switchTab(initialTab, false);
     requestAnimationFrame(syncLayout);
   } catch (err) {

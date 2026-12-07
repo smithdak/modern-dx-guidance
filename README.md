@@ -13,7 +13,8 @@
 <p align="center">
   <code>Node.js &gt;= 22</code> &middot;
   <code>Zero Runtime Dependencies</code> &middot;
-  <code>56 DX + 214 Web Guides</code> &middot;
+  <code>59 DX + 214 Web Guides</code> &middot;
+  <code>50 Code/Security/QA + 22 WCAG Rules</code> &middot;
   <code>6 Skill Packs</code> &middot;
   <code>10 Agent Ecosystems</code> &middot;
   <code>Apache-2.0 &amp; CC-BY-4.0</code>
@@ -23,8 +24,9 @@
   <a href="#quickstart">Quickstart</a> &middot;
   <a href="#why">Why</a> &middot;
   <a href="#whats-included">What's Included</a> &middot;
-  <a href="#how-it-works">How It Works</a> &middot;
-  <a href="#legacy-pattern-scanner">Legacy Scanner (33 Rules)</a> &middot;
+  <a href="#security-scanner-snyk-style">Security Scanner (16)</a> &middot;
+  <a href="#frontier-wcag-22-scanner-siteimprove-style">WCAG 2.2 Scanner (22)</a> &middot;
+  <a href="#legacy-pattern-scanner">All 50 Rules</a> &middot;
   <a href="#stack-detector-doctor">Doctor</a> &middot;
   <a href="#reproducible-eval-suite--docs-explorer">Evals &amp; Explorer</a> &middot;
   <a href="#available-skill-packs">Skill Packs</a> &middot;
@@ -54,8 +56,15 @@ npx -y modern-dx-guidance@latest retrieve "google-consent-mode-v2"
 # Detect workspace stack, recommend a delivery profile, and list priority guides
 npx -y modern-dx-guidance@latest doctor .
 
-# Scan a codebase for deprecated DXP, commerce, or Martech patterns (SARIF / Markdown / JSON / text)
-npx -y modern-dx-guidance@latest legacy-scan . --format markdown
+# Snyk-style SAST, secrets, config & package.json supply-chain security scan (16 CWE/OWASP rules)
+npx -y modern-dx-guidance@latest security-scan . --format markdown
+
+# Siteimprove-style WCAG 2.2 Level A/AA/AAA accessibility scan on static source & rendered pages (22 rules)
+npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format markdown
+
+# Scan a codebase for deprecated DXP/Martech, security, or site-quality/SEO patterns
+npx -y modern-dx-guidance@latest legacy-scan . --suite all --format sarif --output modern-dx-results.sarif
+npx -y modern-dx-guidance@latest legacy-scan . --suite site-quality --format markdown
 ```
 
 <details>
@@ -97,7 +106,7 @@ Coding agents frequently default to legacy digital experience and Martech patter
 
 ## What's Included
 
-**56 authoritative DX guides across 11 domains** plus a vendored copy of Google's **`modern-web-guidance`** (**214 modern web platform guides**) for one cohesive, air-gapped install—built to be token-efficient, action-oriented, and aligned with current official documentation.
+**59 authoritative DX guides across 11 domains**, **50 deterministic code/security/quality rules**, **22 Siteimprove-style WCAG 2.2 rules**, and a vendored copy of Google's **`modern-web-guidance`** (**214 modern web platform guides**) for one cohesive, air-gapped install—built to be token-efficient, action-oriented, and aligned with current official documentation.
 
 <table width="100%" style="border-collapse: collapse; border: none;">
   <tr style="border: none;">
@@ -116,8 +125,8 @@ Coding agents frequently default to legacy digital experience and Martech patter
   </tr>
   <tr style="border: none;">
     <td width="33%" valign="top" style="border: none; padding: 6px;">
-      <h4>🧩 Composable DXP (6)</h4>
-      <p style="font-size: 0.9em; line-height: 1.4;">Headless DXP architecture, preview &amp; on-demand revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS.</p>
+      <h4>🧩 Composable DXP &amp; Security (7)</h4>
+      <p style="font-size: 0.9em; line-height: 1.4;">Headless DXP architecture, preview &amp; revalidation, frontend security/CSP/SAST, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;">
       <h4>🛒 Composable Commerce (5)</h4>
@@ -148,17 +157,17 @@ Coding agents frequently default to legacy digital experience and Martech patter
       <p style="font-size: 0.9em; line-height: 1.4;">HMAC verification, transactional outbox &amp; idempotency, HubSpot v3/date-versioned APIs &amp; Forms, Marketo Engage REST, and SFMC APIs.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;">
-      <h4>🔍 Technical SEO &amp; Feeds (5)</h4>
-      <p style="font-size: 0.9em; line-height: 1.4;">Crawl budget &amp; SSR metadata, Schema.org JSON-LD, sharded sitemaps, edge <code>robots.txt</code>, <code>llms.txt</code> agentic discovery, <code>hreflang</code>, and Google Merchant API v1.</p>
+      <h4>🔍 Technical SEO, Quality &amp; WCAG (7)</h4>
+      <p style="font-size: 0.9em; line-height: 1.4;">Crawl budget, Schema.org JSON-LD, sharded sitemaps, <code>llms.txt</code>, Merchant API v1, site quality/broken-link QA, and WCAG 2.2 accessibility engineering.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;"></td>
   </tr>
 </table>
 
-_Explore an example guide:_ [GA4 → Ads & sGTM 2027 IP Consent Governance (Featured)](guides/privacy/google-analytics-ads-ip-consent-governance.md) · [SitecoreAI Content SDK](guides/dxp/sitecore-xm-cloud-content-sdk.md) · [Google Consent Mode v2](guides/privacy/google-consent-mode-v2.md) · [commercetools Composable Checkout](guides/commerce/commercetools-composable-checkout.md)
+_Explore an example guide:_ [Frontend Security, SAST & CSP](guides/dxp/frontend-security-and-csp.md) · [WCAG 2.2 Accessibility Engineering](guides/technical-seo/wcag-accessibility-engineering.md) · [Site Quality, Links & SEO QA](guides/technical-seo/site-quality-links-and-seo-qa.md) · [GA4 → Ads & sGTM 2027 IP Consent Governance (Featured)](guides/privacy/google-analytics-ads-ip-consent-governance.md)
 
 <details>
-<summary><strong>Browse all 56 guides across 11 categories</strong></summary>
+<summary><strong>Browse all 59 guides across 11 categories</strong></summary>
 
 ### `agency-presales` (4)
 - **[agency-presales](guides/agency-presales/agency-presales.md)** — Agency Pre-Sales, Discovery & Solution Architecture
@@ -183,9 +192,10 @@ _Explore an example guide:_ [GA4 → Ads & sGTM 2027 IP Consent Governance (Feat
 - **[reusable-accelerators-and-ip-governance](guides/agency-practice/reusable-accelerators-and-ip-governance.md)** — Reusable Accelerators & IP Governance
 - **[knowledge-management-and-partner-cosell](guides/agency-practice/knowledge-management-and-partner-cosell.md)** — Knowledge Management & Partner Co-Sell Programs
 
-### `dxp` (6)
+### `dxp` (7)
 - **[dxp](guides/dxp/dxp.md)** — Composable Digital Experience Platforms (DXP)
 - **[dxp-preview-and-revalidation](guides/dxp/dxp-preview-and-revalidation.md)** — DXP Preview Sessions & On-Demand Cache Revalidation
+- **[frontend-security-and-csp](guides/dxp/frontend-security-and-csp.md)** — Frontend Security, SAST, Secrets, CSP, Cookies & Supply-Chain Hygiene
 - **[sitecore-xm-cloud-content-sdk](guides/dxp/sitecore-xm-cloud-content-sdk.md)** — SitecoreAI with Content SDK (`@sitecore-content-sdk/nextjs`)
 - **[optimizely-cms-saas-graph](guides/dxp/optimizely-cms-saas-graph.md)** — Optimizely CMS (SaaS) & Optimizely Graph
 - **[contentful-sanity-headless-patterns](guides/dxp/contentful-sanity-headless-patterns.md)** — Contentful & Sanity Headless DXP Patterns
@@ -231,12 +241,14 @@ _Explore an example guide:_ [GA4 → Ads & sGTM 2027 IP Consent Governance (Feat
 - **[marketo-engage-rest-integrations](guides/crm-integrations/marketo-engage-rest-integrations.md)** — Adobe Marketo Engage REST Integrations
 - **[salesforce-marketing-cloud-apis](guides/crm-integrations/salesforce-marketing-cloud-apis.md)** — Salesforce Marketing Cloud Engagement APIs
 
-### `technical-seo` (5)
+### `technical-seo` (7)
 - **[technical-seo](guides/technical-seo/technical-seo.md)** — Technical SEO & Core Web Vitals Engineering
 - **[structured-data-json-ld](guides/technical-seo/structured-data-json-ld.md)** — Server-Rendered Schema.org JSON-LD Structured Data
 - **[sitemaps-robots-hreflang-canonicals](guides/technical-seo/sitemaps-robots-hreflang-canonicals.md)** — Dynamic Sharded Sitemaps, Edge `robots.txt`, `hreflang` & Canonicals
 - **[first-party-attribution-google-merchant-api](guides/technical-seo/first-party-attribution-google-merchant-api.md)** — First-Party Attribution Capture & Google Merchant API v1
 - **[agentic-discovery-and-llms-txt](guides/technical-seo/agentic-discovery-and-llms-txt.md)** — Agentic Discovery, `llms.txt` & Structured Metadata
+- **[site-quality-links-and-seo-qa](guides/technical-seo/site-quality-links-and-seo-qa.md)** — Site Quality, Broken Links, Media Dimensions & SEO QA
+- **[wcag-accessibility-engineering](guides/technical-seo/wcag-accessibility-engineering.md)** — WCAG 2.2 Accessibility Engineering (POUR, AccName 1.2 & Target Size)
 
 </details>
 
@@ -255,74 +267,164 @@ _Explore an example guide:_ [GA4 → Ads & sGTM 2027 IP Consent Governance (Feat
 > [!TIP]
 > **Offline & Privacy First**: Once installed or cached by `npx`, the CLI works completely offline (`npx --offline` or `node .../modern-dx.mjs`). To disable any telemetry flag across invocations, set `DISABLE_TELEMETRY=1`, pass `--telemetry=false`, or set `"telemetry": false` in `.mdgrc`.
 
-## Legacy Pattern Scanner
+## Security Scanner (Snyk-Style)
 
-Audit existing client codebases for deprecated DXP, commerce, and Martech APIs across **33 deterministic rules** using `legacy-scan` (or its `analyze` alias), with `keepWhen` / `dropWhen` false-positive guards and a computed **0–100 Modernization Score** (`A+`–`F`):
+Audit codebases offline for application security, secrets, configuration hardening, and `package.json` dependency/supply-chain hygiene across **16 deterministic rules mapped to CWE & OWASP** using `security-scan` (or `legacy-scan --suite security`):
 
 ```sh
-# Human-readable text or Markdown audit report
+# Snyk-style SAST, secrets, config & package.json supply-chain report
+npx -y modern-dx-guidance@latest security-scan . --format markdown
+
+# GitHub Code Scanning SARIF 2.1.0 CI gate
+npx -y modern-dx-guidance@latest security-scan . --format sarif --output security.sarif --fail-on-findings
+```
+
+- **SAST (`sast`)**: XSS DOM sinks (`sec-xss-unsafe-dom-sink`, `CWE-79`), dynamic `eval`/`new Function` (`sec-eval-dynamic-code`, `CWE-95`), open redirects & `javascript:` URIs (`sec-unsafe-url-or-open-redirect`, `CWE-601`), shell command & raw SQL/NoSQL injection (`sec-command-or-sql-injection`, `CWE-78`/`CWE-89`), path traversal & SSRF (`sec-path-traversal-or-ssrf`, `CWE-22`/`CWE-918`), prototype pollution & unsafe YAML/object deserialization (`sec-prototype-pollution-or-deserialization`, `CWE-1321`/`CWE-502`).
+- **Secrets (`secrets`)**: PEM private keys, cloud/API token prefixes, `NEXT_PUBLIC_*`/`VITE_*`/`REACT_APP_*` client-exposed secrets (`sec-hardcoded-secrets`, `CWE-798`), client Contentful preview tokens, OrderCloud client secrets, and unhashed `dataLayer` PII.
+- **Config (`config`)**: `target="_blank"` missing `noopener`, external `<script>` missing SRI `integrity`, mixed-content `http://` subresources, wildcard CORS+credentials, disabled TLS verification, unsafe CSP `script-src`, insecure session cookies (`sec-insecure-cookie-or-session`, `CWE-614`/`CWE-1004`), and unsigned DXP preview/revalidation endpoints.
+- **Dependencies (`dependencies`)**: `package.json` wildcard/unpinned semver (`*`, `latest`, `>=`), unpinned git or `http://` dependencies, risky `preinstall`/`install`/`postinstall` scripts, and known vulnerable package ranges (`sec-package-supply-chain-hygiene`, `CWE-1104`/`CWE-829`).
+
+## Frontier WCAG 2.2 Scanner (Siteimprove-Style)
+
+Audit **both static project source files (HTML, JSX/TSX, Vue, Svelte, Astro, CSS) and rendered pages** across **22 WCAG 2.2 Level A / AA / AAA rules**—with **zero pre-built libraries or frameworks**:
+
+```sh
+# Audit static source + rendered DOM/CSSOM across desktop (1280x800) & mobile (390x844)
+npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format markdown
+
+# Static + rendered scan with SARIF output for CI
+npx -y modern-dx-guidance@latest wcag-scan ./src ./dist/index.html --level aa --format sarif --output wcag.sarif
+```
+
+- **Mode A (Pure-TS CSSOM + DOM + AccName 1.2 Engine)**: Deterministic, offline linear `O(n)` markup/CSS parser computing cascade specificity, `var(--...)` custom properties, alpha-composited sRGB contrast (`1.4.3`/`1.4.6`/`1.4.11`), WCAG 2.2 `24x24px` target sizes (`2.5.8`), landmarks, ARIA roles/states/IDREFs, and `0–100` POUR conformance scoring (`Perceivable`, `Operable`, `Understandable`, `Robust`).
+- **Mode B (Zero-Dependency Headless Chrome/Edge CDP)**: Automatically probes live `getComputedStyle()`, `getBoundingClientRect()`, horizontal overflow (`scrollWidth > innerWidth`), `:focus-visible`, and broken images across desktop and mobile viewports when a local Chrome/Edge binary is available (with automatic Mode A fallback).
+- **Site Quality & Technical SEO (`--suite site-quality`)**: Pairs with 7 Siteimprove-style quality/SEO checks (`seo-missing-meta-basics`, `seo-canonical-or-noindex-risk`, `qa-broken-or-empty-links`, `qa-placeholder-or-todo-content`, `qa-image-dimensions-or-broken-src`, `qa-duplicate-dom-ids`, `client-only-json-ld-injection`).
+
+<details>
+<summary><strong>Browse all 22 Siteimprove-style WCAG 2.2 rules (POUR Matrix)</strong></summary>
+
+| Rule ID | SC | Level | Principle | Severity | Detects |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `wcag-img-alt` | `1.1.1` | `A` | Perceivable | `error` | Missing `alt` / filename `alt` on `<img>`, `<input type="image">`, `[role="img"]`, or broken images |
+| `wcag-svg-accessible-name` | `1.1.1` | `A` | Perceivable | `warning` | Non-hidden inline `<svg>` missing `<title>`, `aria-label`, or `aria-labelledby` |
+| `wcag-media-captions` | `1.2.2` | `A` | Perceivable | `warning` | `<video>` missing `<track kind="captions\|subtitles">` |
+| `wcag-color-contrast` | `1.4.3` | `AA` | Perceivable | `error` | Foreground/background text contrast below `4.5:1` (`3.0:1` large) or AAA `7.0:1`/`4.5:1` |
+| `wcag-non-text-contrast` | `1.4.11` | `AA` | Perceivable | `warning` | Interactive control border/surface contrast `< 3.0:1` against adjacent surface |
+| `wcag-text-spacing-zoom` | `1.4.4` | `AA` | Perceivable | `error` | `user-scalable=no`/`maximum-scale=1`, sub-10px text, clipped boxes, or horizontal overflow |
+| `wcag-autoplay-audio` | `1.4.2` | `A` | Perceivable | `error` | `<audio autoplay>` or `<video autoplay>` without `muted` or `controls` |
+| `wcag-keyboard-interactive` | `2.1.1` | `A` | Operable | `error` | Clickable `div`/`span`/`li` or href-less `<a>` missing role, `tabindex`, and key handlers |
+| `wcag-positive-tabindex` | `2.4.3` | `A` | Operable | `warning` | Positive `tabindex > 0` disrupting natural DOM focus order |
+| `wcag-bypass-blocks` | `2.4.1` | `A` | Operable | `warning` | Full document missing skip link (`<a href="#...">`) or `<main>` landmark |
+| `wcag-document-title-lang` | `2.4.2` | `A` | Operable | `error` | Full document missing `<html lang="...">` or non-empty `<title>` |
+| `wcag-focus-visible-suppressed` | `2.4.7` | `AA` | Operable | `error` | `:focus`/`:focus-visible` suppressing `outline` without visible replacement indicator |
+| `wcag-target-size-minimum` | `2.5.8` | `AA` | Operable | `warning` | Standalone interactive controls `< 24x24` CSS px (enclosing `<label>` measured for checkboxes) |
+| `wcag-reduced-motion-guard` | `2.3.3` | `AAA` | Operable | `note` | CSS `@keyframes`/`animation`/`scroll-behavior: smooth` lacking `prefers-reduced-motion: reduce` |
+| `wcag-form-labels` | `3.3.2` | `A` | Understandable | `error` | Form controls lacking `<label for>`, ancestor `<label>`, `aria-label`, `aria-labelledby`, or `title` |
+| `wcag-heading-hierarchy` | `1.3.1` | `A` | Understandable | `warning` | Skipped heading levels (`h1` -> `h3`), empty headings, or `0`/`>1` `<h1>` in full documents |
+| `wcag-link-button-name` | `4.1.2` | `A` | Understandable | `error` | `<button>` or `<a href>` with empty AccName 1.2 or generic text (`click here`, `learn more`) |
+| `wcag-autocomplete-purpose` | `1.3.5` | `AA` | Understandable | `note` | Personal inputs (`email`, `tel`, name, postal code) missing `autocomplete` |
+| `wcag-landmarks-and-regions` | `1.3.1` | `A` | Robust | `warning` | Missing `<main>`, unlabeled multiple `<main>`, or unlabeled multiple `<nav>` landmarks |
+| `wcag-aria-valid-roles-and-attrs` | `4.1.2` | `A` | Robust | `error` | Invalid ARIA roles/`aria-*` attrs, missing required states, broken IDREFs, or `aria-hidden` focusables |
+| `wcag-duplicate-ids` | `4.1.1` | `A` | Robust | `error` | Duplicate static `id` attributes within the same document |
+| `wcag-table-semantics` | `1.3.1` | `A` | Robust | `warning` | Data `<table>` missing `<th>` / `columnheader` / `rowheader` cells |
+
+</details>
+
+## R1 Security & Siteimprove-Style Scanner Coverage Audit
+
+| Coverage Area | Before (33 Rules) | After (50 Code/Security/QA Rules + 22 WCAG 2.2 Rules) |
+| :--- | :--- | :--- |
+| **Snyk-Style Security** | **5 DXP/Martech-scoped rules** (`contentful-legacy-preview-token-client`, `dxp-insecure-preview-bypass`, `dxp-unverified-revalidation-webhook`, `ordercloud-legacy-sdk-or-secret`, `datalayer-unhashed-pii`); **0** general SAST, secrets, headers/cookies, or `package.json` checks | **16 CWE & OWASP-mapped rules (`security-scan` / `--suite security`)**: **11 new** SAST (XSS sinks, `eval`/dynamic code, open redirects/`javascript:` URIs, command/SQL/NoSQL injection, path traversal/SSRF, prototype pollution/deserialization), hardcoded secrets, `target="_blank"`/SRI/http/CORS/TLS/CSP/session cookies, and `package.json` supply-chain hygiene + **5 enriched existing rules** |
+| **Siteimprove-Style Accessibility & Digital Quality** | **1 rule** (`client-only-json-ld-injection`); **0** WCAG accessibility, broken link, meta/canonical, media CLS, or duplicate-ID checks | **22 WCAG 2.2 A/AA/AAA rules (`wcag-scan`)** across Perceivable, Operable, Understandable & Robust (Mode A static+CSSOM + Mode B headless Chrome/Edge CDP) + **7 Site Quality & SEO rules (`--suite site-quality`)** covering meta/title/`h1`, canonical/`noindex`, broken/empty links, placeholder copy, image dimensions/broken `src`, duplicate IDs & JSON-LD |
+| **DXP / Commerce / Martech** | **27 rules** across Sitecore, Optimizely, AEM, Shopify, commercetools, Adobe Commerce, GA4, Consent Mode v2, sGTM, Segment, AEP, LaunchDarkly, HubSpot, Marketo, SFMC, Merchant API | **27 rules (`--suite dxp-martech`)** preserved with zero regressions (`0%` baseline -> `100%` golden calibration) |
+
+## Legacy Pattern Scanner
+
+Audit existing client codebases for deprecated DXP/Martech APIs, Snyk-style security vulnerabilities, and site-quality/SEO defects across **50 deterministic rules** using `legacy-scan` (or its `analyze` alias, `--suite all|security|site-quality|siteimprove|dxp-martech`), with `keepWhen` / `dropWhen` false-positive guards and a computed **0–100 Score** (`A+`–`F`):
+
+```sh
+# Human-readable text or Markdown audit report across all 50 rules
 npx -y modern-dx-guidance@latest legacy-scan ./src --format markdown
+
+# Filter by suite: security | site-quality | dxp-martech | all
+npx -y modern-dx-guidance@latest legacy-scan ./src --suite site-quality --format markdown
 
 # GitHub Code Scanning SARIF 2.1.0 output written to disk, failing CI on findings
 npx -y modern-dx-guidance@latest legacy-scan ./src --format sarif --output modern-dx-results.sarif --fail-on-findings
-
-# Machine-readable JSON output
-npx -y modern-dx-guidance@latest legacy-scan ./src --json
 ```
 
-Every finding returns the file, line number, severity (`error`, `warning`, `note`), matched rule ID, target `guideId`, and explicit `keepWhen` / `dropWhen` context rules so agents and engineers filter false positives before migrating.
+Every finding returns the file, line number, severity (`error`, `warning`, `note`), suite (`security`, `siteimprove`, `dxp-martech`), CWE/OWASP metadata on security rules, matched rule ID, target `guideId`, and explicit `keepWhen` / `dropWhen` context rules so agents and engineers filter false positives before migrating.
 
 ### Reusable GitHub Action
 
-Run `legacy-scan` directly in pull requests or upload SARIF results to GitHub Code Scanning using [`action.yml`](action.yml):
+Run `legacy-scan`, `security-scan`, or `wcag-scan` (static CSSOM+DOM mode) directly in pull requests or upload SARIF results to GitHub Code Scanning using [`action.yml`](action.yml):
 
 ```yaml
 - uses: smithdak/modern-dx-guidance@v1
   with:
     path: "."
-    format: "sarif"
+    command: "security-scan" # legacy-scan | security-scan | wcag-scan
+    suite: "all" # optional legacy-scan filter: all | security | site-quality | siteimprove | dxp-martech
+    format: "sarif" # sarif | markdown | json | text
     output-file: "modern-dx-results.sarif"
     fail-on-findings: "false"
 ```
 
 <details>
-<summary><strong>Browse all 33 deterministic legacy-scan rules</strong></summary>
+<summary><strong>Browse all 50 deterministic legacy-scan / security-scan rules</strong></summary>
 
-| Rule ID | Severity | Detects | Recommended Guide |
-| :--- | :--- | :--- | :--- |
-| `sitecore-legacy-jss` | `error` | `@sitecore-jss/*`, `scjssconfig.json`, `ExperienceEditor`, `withSitecoreContext` | [`sitecore-xm-cloud-content-sdk`](guides/dxp/sitecore-xm-cloud-content-sdk.md) |
-| `sitecore-legacy-xp-mvc` | `warning` | `@Html.Sitecore()`, `Sitecore.Context.Item`, `Glass.Mapper.Sc` | [`sitecore-xm-cloud-content-sdk`](guides/dxp/sitecore-xm-cloud-content-sdk.md) |
-| `optimizely-cms11-legacy-api` | `warning` | `EPiServer.Core`, `IContentLoader`, `ContentAreaFor`, `@episerver/*` | [`optimizely-cms-saas-graph`](guides/dxp/optimizely-cms-saas-graph.md) |
-| `aem-legacy-clientlibs-sightly` | `warning` | `cq:includeClientLib`, `data-sly-use`, `/etc.clientlibs/`, `granite.jquery` | [`aem-edge-delivery-services`](guides/dxp/aem-edge-delivery-services.md) |
-| `contentful-legacy-preview-token-client` | `error` | Client-exposed Contentful preview tokens or `preview.contentful.com` | [`contentful-sanity-headless-patterns`](guides/dxp/contentful-sanity-headless-patterns.md) |
-| `dxp-insecure-preview-bypass` | `error` | `res.setPreviewData(` or `draftMode().enable()` without secret/HMAC validation | [`dxp-preview-and-revalidation`](guides/dxp/dxp-preview-and-revalidation.md) |
-| `dxp-unverified-revalidation-webhook` | `error` | `revalidateTag`/`revalidatePath` in route handlers missing HMAC verification | [`dxp-preview-and-revalidation`](guides/dxp/dxp-preview-and-revalidation.md) |
-| `shopify-deprecated-checkout-api` | `error` | `checkoutCreate`, `checkoutLineItemsAdd` mutations | [`shopify-hydrogen-storefront-functions`](guides/commerce/shopify-hydrogen-storefront-functions.md) |
-| `shopify-legacy-ajax-cart` | `warning` | `/cart/add.js`, `/cart/update.js`, `@shopify/buy-button-js` | [`shopify-hydrogen-storefront-functions`](guides/commerce/shopify-hydrogen-storefront-functions.md) |
-| `commercetools-legacy-v1-sdk` | `error` | `@commercetools/sdk-client`, `@commercetools/api-request-builder` | [`commercetools-composable-checkout`](guides/commerce/commercetools-composable-checkout.md) |
-| `adobe-commerce-legacy-rest-checkout` | `warning` | `/V1/guest-carts`, `/V1/carts/mine`, `Magento_Checkout/js/` | [`adobe-commerce-dropins-mesh`](guides/commerce/adobe-commerce-dropins-mesh.md) |
-| `ordercloud-legacy-sdk-or-secret` | `error` | `OrderCloudSDK.Config` or client-side `Auth.Anonymous(` with `clientSecret` | [`ordercloud-configured-commerce`](guides/commerce/ordercloud-configured-commerce.md) |
-| `universal-analytics-ua` | `error` | `UA-*` measurement IDs, `ga('create')`, `analytics.js` | [`ga4-datalayer-measurement-protocol`](guides/analytics/ga4-datalayer-measurement-protocol.md) |
-| `datalayer-unhashed-pii` | `error` | `dataLayer.push(` / `gtag('event')` with unhashed `email`/`phone`/name keys | [`ga4-datalayer-measurement-protocol`](guides/analytics/ga4-datalayer-measurement-protocol.md) |
-| `segment-legacy-v1-snippet` | `warning` | Unproxied Segment v1 `analytics.js` snippet | [`segment-protocols-unify-edge`](guides/cdp/segment-protocols-unify-edge.md) |
-| `sitecore-engage-with-xmcloud-cloudsdk` | `warning` | `@sitecore/engage` used alongside `@sitecore-content-sdk/*` | [`sitecore-cdp-cloud-sdk`](guides/cdp/sitecore-cdp-cloud-sdk.md) |
-| `sitecore-cdp-legacy-boxever` | `error` | `_boxeverq`, `boxever.min.js`, `api.boxever.com` | [`sitecore-cdp-cloud-sdk`](guides/cdp/sitecore-cdp-cloud-sdk.md) |
-| `adobe-legacy-analytics` | `error` | `AppMeasurement`, `Visitor.getInstance`, `adobe.target`, `mboxCreate`, `at.js` | [`adobe-aep-alloy-xdm`](guides/cdp/adobe-aep-alloy-xdm.md) |
-| `optimizely-odp-legacy-zaius` | `warning` | `zaius.event`, `zaius.customer`, `cloudfront.net/v2/zaius` | [`optimizely-odp-identity`](guides/cdp/optimizely-odp-identity.md) |
-| `sync-ab-antiflicker-snippet` | `warning` | Render-blocking `async-hide` or `opacity: 0` timeout scripts | [`edge-zero-flicker-experimentation`](guides/personalization/edge-zero-flicker-experimentation.md) |
-| `optimizely-legacy-web-sync-snippet` | `warning` | Synchronous `cdn.optimizely.com/js/` `<script>` missing `async`/`defer` | [`optimizely-feature-experimentation`](guides/personalization/optimizely-feature-experimentation.md) |
-| `launchdarkly-legacy-v1-sdk` | `warning` | `launchdarkly-node-server-sdk`, `ldclient-node`, or context objects missing `kind:` | [`launchdarkly-feature-flags`](guides/personalization/launchdarkly-feature-flags.md) |
-| `gtag-missing-consent-v2` | `error` | `gtag('consent'|'config')` missing `ad_user_data` / `ad_personalization` | [`google-consent-mode-v2`](guides/privacy/google-consent-mode-v2.md) |
-| `unconsented-third-party-pixel` | `error` | Eager `fbq('init'`, `fbevents.js`, `snaptr('init'`, `ttq.load(` without CMP gating | [`cmp-tcf-gpp-implementation`](guides/privacy/cmp-tcf-gpp-implementation.md) |
-| `legacy-dnt-without-sec-gpc` | `warning` | `navigator.doNotTrack` / `dnt` header checks missing `Sec-GPC` / `globalPrivacyControl` | [`gpc-ccpa-gdpr-technical-enforcement`](guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md) |
-| `ga4-legacy-ip-or-signals-backstop` | `error` | Legacy `anonymize_ip` / Google Signals backstops without Consent Mode v2, or unmasked MP `ip_override` | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
-| `sgtm-unredacted-ads-ip-forwarding` | `error` | sGTM edge proxies forwarding raw IP headers or Google Ads / Floodlight tags missing `ip_override` redaction | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
-| `ga4-ads-missing-redaction-or-tcf` | `warning` | `ads_data_redaction: false`, default-denied `gtag` missing redaction, or Firebase missing `setConsent` | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
-| `hubspot-legacy-hapikey` | `error` | `hapikey=` query auth or HubSpot Contacts v1 endpoints | [`hubspot-crm-forms-webhooks`](guides/crm-integrations/hubspot-crm-forms-webhooks.md) |
-| `marketo-legacy-soap-or-unbounded` | `warning` | `MktowsClient` SOAP calls or unbounded `Promise.all` Marketo REST loops | [`marketo-engage-rest-integrations`](guides/crm-integrations/marketo-engage-rest-integrations.md) |
-| `sfmc-legacy-v1-auth-or-soap` | `error` | `auth.exacttargetapis.com/v1/requestToken` or `Service.asmx` SOAP endpoints | [`salesforce-marketing-cloud-apis`](guides/crm-integrations/salesforce-marketing-cloud-apis.md) |
-| `google-content-api-shopping` | `error` | Deprecated Google Content API for Shopping (`shoppingcontent`) | [`first-party-attribution-google-merchant-api`](guides/technical-seo/first-party-attribution-google-merchant-api.md) |
-| `client-only-json-ld-injection` | `note` | Client-side `document.createElement('script')` injection for `application/ld+json` | [`structured-data-json-ld`](guides/technical-seo/structured-data-json-ld.md) |
+| Rule ID | Suite | Severity | Detects | Recommended Guide |
+| :--- | :--- | :--- | :--- | :--- |
+| `sitecore-legacy-jss` | `dxp-martech` | `error` | `@sitecore-jss/*`, `scjssconfig.json`, `ExperienceEditor`, `withSitecoreContext` | [`sitecore-xm-cloud-content-sdk`](guides/dxp/sitecore-xm-cloud-content-sdk.md) |
+| `sitecore-legacy-xp-mvc` | `dxp-martech` | `warning` | `@Html.Sitecore()`, `Sitecore.Context.Item`, `Glass.Mapper.Sc` | [`sitecore-xm-cloud-content-sdk`](guides/dxp/sitecore-xm-cloud-content-sdk.md) |
+| `optimizely-cms11-legacy-api` | `dxp-martech` | `warning` | `EPiServer.Core`, `IContentLoader`, `ContentAreaFor`, `@episerver/*` | [`optimizely-cms-saas-graph`](guides/dxp/optimizely-cms-saas-graph.md) |
+| `aem-legacy-clientlibs-sightly` | `dxp-martech` | `warning` | `cq:includeClientLib`, `data-sly-use`, `/etc.clientlibs/`, `granite.jquery` | [`aem-edge-delivery-services`](guides/dxp/aem-edge-delivery-services.md) |
+| `contentful-legacy-preview-token-client` | `security` | `error` | Client-exposed Contentful preview tokens or `preview.contentful.com` (`CWE-798`) | [`contentful-sanity-headless-patterns`](guides/dxp/contentful-sanity-headless-patterns.md) |
+| `dxp-insecure-preview-bypass` | `security` | `error` | `res.setPreviewData(` or `draftMode().enable()` without secret/HMAC (`CWE-287`) | [`dxp-preview-and-revalidation`](guides/dxp/dxp-preview-and-revalidation.md) |
+| `dxp-unverified-revalidation-webhook` | `security` | `error` | `revalidateTag`/`revalidatePath` in route handlers missing HMAC (`CWE-345`) | [`dxp-preview-and-revalidation`](guides/dxp/dxp-preview-and-revalidation.md) |
+| `shopify-deprecated-checkout-api` | `dxp-martech` | `error` | `checkoutCreate`, `checkoutLineItemsAdd` mutations | [`shopify-hydrogen-storefront-functions`](guides/commerce/shopify-hydrogen-storefront-functions.md) |
+| `shopify-legacy-ajax-cart` | `dxp-martech` | `warning` | `/cart/add.js`, `/cart/update.js`, `@shopify/buy-button-js` | [`shopify-hydrogen-storefront-functions`](guides/commerce/shopify-hydrogen-storefront-functions.md) |
+| `commercetools-legacy-v1-sdk` | `dxp-martech` | `error` | `@commercetools/sdk-client`, `@commercetools/api-request-builder` | [`commercetools-composable-checkout`](guides/commerce/commercetools-composable-checkout.md) |
+| `adobe-commerce-legacy-rest-checkout` | `dxp-martech` | `warning` | `/V1/guest-carts`, `/V1/carts/mine`, `Magento_Checkout/js/` | [`adobe-commerce-dropins-mesh`](guides/commerce/adobe-commerce-dropins-mesh.md) |
+| `ordercloud-legacy-sdk-or-secret` | `security` | `error` | `OrderCloudSDK.Config` or client-side `Auth.Anonymous(` with `clientSecret` (`CWE-798`) | [`ordercloud-configured-commerce`](guides/commerce/ordercloud-configured-commerce.md) |
+| `universal-analytics-ua` | `dxp-martech` | `error` | `UA-*` measurement IDs, `ga('create')`, `analytics.js` | [`ga4-datalayer-measurement-protocol`](guides/analytics/ga4-datalayer-measurement-protocol.md) |
+| `datalayer-unhashed-pii` | `security` | `error` | `dataLayer.push(` / `gtag('event')` with unhashed `email`/`phone`/name keys (`CWE-359`) | [`ga4-datalayer-measurement-protocol`](guides/analytics/ga4-datalayer-measurement-protocol.md) |
+| `segment-legacy-v1-snippet` | `dxp-martech` | `warning` | Unproxied Segment v1 `analytics.js` snippet | [`segment-protocols-unify-edge`](guides/cdp/segment-protocols-unify-edge.md) |
+| `sitecore-engage-with-xmcloud-cloudsdk` | `dxp-martech` | `warning` | `@sitecore/engage` used alongside `@sitecore-content-sdk/*` | [`sitecore-cdp-cloud-sdk`](guides/cdp/sitecore-cdp-cloud-sdk.md) |
+| `sitecore-cdp-legacy-boxever` | `dxp-martech` | `error` | `_boxeverq`, `boxever.min.js`, `api.boxever.com` | [`sitecore-cdp-cloud-sdk`](guides/cdp/sitecore-cdp-cloud-sdk.md) |
+| `adobe-legacy-analytics` | `dxp-martech` | `error` | `AppMeasurement`, `Visitor.getInstance`, `adobe.target`, `mboxCreate`, `at.js` | [`adobe-aep-alloy-xdm`](guides/cdp/adobe-aep-alloy-xdm.md) |
+| `optimizely-odp-legacy-zaius` | `dxp-martech` | `warning` | `zaius.event`, `zaius.customer`, `cloudfront.net/v2/zaius` | [`optimizely-odp-identity`](guides/cdp/optimizely-odp-identity.md) |
+| `sync-ab-antiflicker-snippet` | `dxp-martech` | `warning` | Render-blocking `async-hide` or `opacity: 0` timeout scripts | [`edge-zero-flicker-experimentation`](guides/personalization/edge-zero-flicker-experimentation.md) |
+| `optimizely-legacy-web-sync-snippet` | `dxp-martech` | `warning` | Synchronous `cdn.optimizely.com/js/` `<script>` missing `async`/`defer` | [`optimizely-feature-experimentation`](guides/personalization/optimizely-feature-experimentation.md) |
+| `launchdarkly-legacy-v1-sdk` | `dxp-martech` | `warning` | `launchdarkly-node-server-sdk`, `ldclient-node`, or context objects missing `kind:` | [`launchdarkly-feature-flags`](guides/personalization/launchdarkly-feature-flags.md) |
+| `gtag-missing-consent-v2` | `dxp-martech` | `error` | `gtag('consent'\|'config')` missing `ad_user_data` / `ad_personalization` | [`google-consent-mode-v2`](guides/privacy/google-consent-mode-v2.md) |
+| `unconsented-third-party-pixel` | `dxp-martech` | `error` | Eager `fbq('init'`, `fbevents.js`, `snaptr('init'`, `ttq.load(` without CMP gating | [`cmp-tcf-gpp-implementation`](guides/privacy/cmp-tcf-gpp-implementation.md) |
+| `legacy-dnt-without-sec-gpc` | `dxp-martech` | `warning` | `navigator.doNotTrack` / `dnt` header checks missing `Sec-GPC` / `globalPrivacyControl` | [`gpc-ccpa-gdpr-technical-enforcement`](guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md) |
+| `ga4-legacy-ip-or-signals-backstop` | `dxp-martech` | `error` | Legacy `anonymize_ip` / Google Signals backstops without Consent Mode v2, or unmasked MP `ip_override` | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
+| `sgtm-unredacted-ads-ip-forwarding` | `dxp-martech` | `error` | sGTM edge proxies forwarding raw IP headers or Google Ads / Floodlight tags missing `ip_override` redaction | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
+| `ga4-ads-missing-redaction-or-tcf` | `dxp-martech` | `warning` | `ads_data_redaction: false`, default-denied `gtag` missing redaction, or Firebase missing `setConsent` | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
+| `hubspot-legacy-hapikey` | `dxp-martech` | `error` | `hapikey=` query auth or HubSpot Contacts v1 endpoints | [`hubspot-crm-forms-webhooks`](guides/crm-integrations/hubspot-crm-forms-webhooks.md) |
+| `marketo-legacy-soap-or-unbounded` | `dxp-martech` | `warning` | `MktowsClient` SOAP calls or unbounded `Promise.all` Marketo REST loops | [`marketo-engage-rest-integrations`](guides/crm-integrations/marketo-engage-rest-integrations.md) |
+| `sfmc-legacy-v1-auth-or-soap` | `dxp-martech` | `error` | `auth.exacttargetapis.com/v1/requestToken` or `Service.asmx` SOAP endpoints | [`salesforce-marketing-cloud-apis`](guides/crm-integrations/salesforce-marketing-cloud-apis.md) |
+| `google-content-api-shopping` | `dxp-martech` | `error` | Deprecated Google Content API for Shopping (`shoppingcontent`) | [`first-party-attribution-google-merchant-api`](guides/technical-seo/first-party-attribution-google-merchant-api.md) |
+| `client-only-json-ld-injection` | `siteimprove` | `note` | Client-side `document.createElement('script')` injection for `application/ld+json` | [`structured-data-json-ld`](guides/technical-seo/structured-data-json-ld.md) |
+| `sec-xss-unsafe-dom-sink` | `security` | `error` | Unsafe DOM HTML sinks / `dangerouslySetInnerHTML` without sanitizer (`CWE-79`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-eval-dynamic-code` | `security` | `error` | `eval()`, `new Function()`, or string `setTimeout`/`setInterval` (`CWE-95`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-hardcoded-secrets` | `security` | `error` | PEM private keys, live token prefixes, or `NEXT_PUBLIC_*_SECRET` client env vars (`CWE-798`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-unsafe-url-or-open-redirect` | `security` | `error` | `javascript:` URIs or unvalidated redirects from `req.query`/`searchParams` (`CWE-601`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-external-link-or-subresource` | `security` | `warning` | `target="_blank"` missing `noopener`, external script missing SRI, `http://` subresource (`CWE-353`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-cors-tls-or-csp-weakness` | `security` | `error` | Wildcard CORS+credentials, `rejectUnauthorized: false`, or `'unsafe-inline'` CSP (`CWE-942`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-command-or-sql-injection` | `security` | `error` | Interpolated `exec`/`spawn(shell:true)` or raw SQL/NoSQL `$queryRawUnsafe`/`$where` (`CWE-78`/`CWE-89`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-path-traversal-or-ssrf` | `security` | `error` | Unvalidated `fs`/`path.join` traversal or server `fetch`/`axios` SSRF (`CWE-22`/`CWE-918`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-prototype-pollution-or-deserialization` | `security` | `error` | `__proto__`/unguarded dynamic merge or unsafe `yaml.load`/`unserialize` (`CWE-1321`/`CWE-502`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-insecure-cookie-or-session` | `security` | `warning` | Session cookie with `httpOnly: false`, `secure: false`, or missing flags (`CWE-614`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `sec-package-supply-chain-hygiene` | `security` | `error` | `package.json` `*`/`latest`/`http://`/unpinned git deps, install scripts, or vulnerable ranges (`CWE-1104`) | [`frontend-security-and-csp`](guides/dxp/frontend-security-and-csp.md) |
+| `seo-missing-meta-basics` | `siteimprove` | `warning` | Full HTML doc missing `<title>`, `<meta name="description">`, or single `<h1>` | [`site-quality-links-and-seo-qa`](guides/technical-seo/site-quality-links-and-seo-qa.md) |
+| `seo-canonical-or-noindex-risk` | `siteimprove` | `warning` | Full HTML doc missing `<link rel="canonical">` or unguarded `noindex` leak | [`site-quality-links-and-seo-qa`](guides/technical-seo/site-quality-links-and-seo-qa.md) |
+| `qa-broken-or-empty-links` | `siteimprove` | `warning` | Broken `href="#"`/`""`/`javascript:void(0)`, empty `<a>`, or hardcoded `localhost` links | [`site-quality-links-and-seo-qa`](guides/technical-seo/site-quality-links-and-seo-qa.md) |
+| `qa-placeholder-or-todo-content` | `siteimprove` | `note` | `Lorem ipsum`, placeholder copy, or visible `TODO:`/`FIXME:`/`TBD:` text in markup | [`site-quality-links-and-seo-qa`](guides/technical-seo/site-quality-links-and-seo-qa.md) |
+| `qa-image-dimensions-or-broken-src` | `siteimprove` | `warning` | Empty `<img src>`, `<img>` missing `width`/`height` (CLS), or unmuted `<video autoplay>` | [`site-quality-links-and-seo-qa`](guides/technical-seo/site-quality-links-and-seo-qa.md) |
+| `qa-duplicate-dom-ids` | `siteimprove` | `error` | Duplicate static `id="..."` attributes in the same HTML/JSX/Vue/Svelte/Astro file | [`site-quality-links-and-seo-qa`](guides/technical-seo/site-quality-links-and-seo-qa.md) |
 
 </details>
 
@@ -338,7 +440,7 @@ npx -y modern-dx-guidance@latest doctor ./apps/storefront --json
 ## Reproducible Eval Suite & `docs/` Explorer
 
 - **Reproducible Evaluation Harness ([`evals/`](evals/README.md))**: Deterministic 13-task benchmark comparing legacy `baseline/` fixtures (`0%` pass rate) against compliant `golden/` implementations (`100%` pass rate) using [`evals/tasks.json`](evals/tasks.json) and `npm run eval:calibrate -- --check`.
-- **Static Docs Explorer ([`docs/`](docs/index.html))**: Zero-dependency vanilla HTML5/CSS3/JS explorer backed by `docs/data.json` (generated via `npm run build:docs`) and [`docs/llms.txt`](docs/llms.txt) for searching all 56 guides, inspecting all 33 legacy rules, and reviewing eval calibration results.
+- **Static Docs Explorer ([`docs/`](docs/index.html))**: Zero-dependency vanilla HTML5/CSS3/JS explorer backed by `docs/data.json` (generated via `npm run build:docs`) and [`docs/llms.txt`](docs/llms.txt) for searching all 59 guides, testing the Snyk-style Security Scanner (16 rules), running the Siteimprove-style WCAG 2.2 Studio (22 rules) with sandboxed DOM inspection, and reviewing eval calibration results.
 
 ## Available Skill Packs
 
@@ -346,7 +448,7 @@ Install the unified default (`modern-dx-guidance` + `modern-web-guidance`), opt 
 
 | Skill Pack | Purpose | Source |
 | :--- | :--- | :--- |
-| `modern-dx-guidance` | Primary monoskill with offline hybrid search, `.mdgrc`-aware guide retrieval, catalog browser, and `legacy-scan` across all 56 DX guides | [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
+| `modern-dx-guidance` | Primary monoskill with offline hybrid search, `.mdgrc`-aware guide retrieval, catalog browser, `security-scan`, `wcag-scan`, and `legacy-scan` across all 59 DX guides | [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
 | `modern-web-guidance` | Vendored Google Chrome/Edge/Firefox/MDN skill with offline semantic + BM25 search and `legacy-scan` across 214 modern web platform guides | [`SKILL.md`](vendor/modern-web-guidance/skill/SKILL.md) |
 | `dxp-platform-architecture` | Multi-team governance, composable BFF/preview/revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS | [`SKILL.md`](skills-src/dxp-platform-architecture/SKILL.md) |
 | `composable-commerce-checkout` | Shopify Hydrogen & Functions, commercetools Composable Commerce & Checkout SDK, Adobe Commerce Drop-ins/API Mesh/App Builder, OrderCloud & Configured Commerce | [`SKILL.md`](skills-src/composable-commerce-checkout/SKILL.md) |
@@ -509,7 +611,7 @@ npx -y modern-dx-guidance@latest install --all --via-skills-cli
 
 | Directory | Role |
 | :--- | :--- |
-| [`guides/`](guides) | Authoritative Markdown guides (`11` categories, `56` guides) and primary [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
+| [`guides/`](guides) | Authoritative Markdown guides (`11` categories, `59` guides) and primary [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
 | [`skills-src/`](skills-src) | Source definitions and reference docs for the 4 standalone DX skill packs |
 | [`vendor/modern-web-guidance/`](vendor/modern-web-guidance) | Vendored Google `modern-web-guidance` bundle (synced via `npm run sync:web`, tracked in [`UPSTREAM.json`](vendor/modern-web-guidance/UPSTREAM.json)) |
 | [`src/`](src) | Zero-dependency TypeScript source (Node `>= 22` type stripping, `erasableSyntaxOnly: true`) |

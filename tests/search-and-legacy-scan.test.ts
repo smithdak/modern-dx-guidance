@@ -380,9 +380,9 @@ describe("Deterministic legacy-scan across all 10 rules, dropWhen guards, path n
   });
 });
 
-describe("Expanded 33-rule legacy-scan, dropWhen guards, reporters, and CLI flags", () => {
-  it("defines 33 rules with valid guideIds and static parseLegacyRules double-quoted literal formatting", () => {
-    assert.equal(LEGACY_RULES.length, 33, `Expected 33 legacy rules, got ${LEGACY_RULES.length}`);
+describe("Expanded 50-rule legacy-scan, dropWhen guards, reporters, and CLI flags", () => {
+  it("defines 50 rules with valid guideIds and static parseLegacyRules double-quoted literal formatting", () => {
+    assert.equal(LEGACY_RULES.length, 50, `Expected 50 legacy rules, got ${LEGACY_RULES.length}`);
 
     const ruleIds = new Set<string>();
     for (const rule of LEGACY_RULES) {
@@ -415,8 +415,8 @@ describe("Expanded 33-rule legacy-scan, dropWhen guards, reporters, and CLI flag
     const parsedEntries = Array.from(rulesSource.matchAll(literalEntryPattern));
     assert.equal(
       parsedEntries.length,
-      33,
-      `Static parseLegacyRules regex must match all 33 entries cleanly, matched ${parsedEntries.length}`,
+      50,
+      `Static parseLegacyRules regex must match all 50 entries cleanly, matched ${parsedEntries.length}`,
     );
   });
 
@@ -691,7 +691,7 @@ describe("Expanded 33-rule legacy-scan, dropWhen guards, reporters, and CLI flag
       assert.equal(sarif.version, "2.1.0");
       assert.equal(sarif.runs[0].tool.driver.name, "modern-dx-guidance");
       assert.equal(sarif.runs[0].tool.driver.semanticVersion, "1.0.0");
-      assert.equal(sarif.runs[0].tool.driver.rules.length, 33);
+      assert.equal(sarif.runs[0].tool.driver.rules.length, 50);
       assert.ok(sarif.runs[0].results.length >= 4);
       assert.equal(sarif.runs[0].properties.modernizationScore, 78);
       assert.equal(sarif.runs[0].properties.modernizationGrade, "C");

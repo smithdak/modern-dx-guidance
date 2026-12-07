@@ -429,6 +429,28 @@
     "tokenCount": 1812
   },
   {
+    "id": "frontend-security-and-csp",
+    "description": "Harden apps and packages with Snyk-style SAST, secret hygiene, secure cookies, strict CSP/CORS/TLS, and package.json supply-chain controls mapped to CWE and OWASP.",
+    "category": "dxp",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "react",
+      "vercel",
+      "cloudflare-workers"
+    ],
+    "standards": [
+      "owasp-asvs",
+      "owasp-top-10",
+      "cwe-top-25",
+      "w3c-csp-3",
+      "w3c-trusted-types",
+      "sri"
+    ],
+    "previewFeature": false,
+    "tokenCount": 5326
+  },
+  {
     "id": "optimizely-cms-saas-graph",
     "description": "Architect headless experiences on Optimizely CMS SaaS with @optimizely/cms-sdk, GraphClient, Optimizely Graph, and Visual Builder compositions.",
     "category": "dxp",
@@ -1014,6 +1036,25 @@
     "tokenCount": 2437
   },
   {
+    "id": "site-quality-links-and-seo-qa",
+    "description": "Enforce pre-release site quality and technical SEO QA across metadata, canonicals, environment noindex guards, link integrity, placeholder copy, image CLS attributes, and unique DOM IDs.",
+    "category": "technical-seo",
+    "guideType": "discipline",
+    "platforms": [
+      "nextjs",
+      "html",
+      "vercel",
+      "cloudflare"
+    ],
+    "standards": [
+      "html-living-standard",
+      "core-web-vitals",
+      "google-search-central"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2478
+  },
+  {
     "id": "sitemaps-robots-hreflang-canonicals",
     "description": "Build dynamic sharded XML sitemaps (<=50k URLs) with webhook lastmod, edge robots.txt rules blocking faceted params, bidirectional hreflang, and normalized self-referencing canonicals.",
     "category": "technical-seo",
@@ -1065,5 +1106,24 @@
     ],
     "previewFeature": false,
     "tokenCount": 1914
+  },
+  {
+    "id": "wcag-accessibility-engineering",
+    "description": "Engineer Siteimprove-style WCAG 2.2 Level A, AA, and AAA accessibility and digital quality across static source and rendered pages with POUR scoring, broken-link checks, and ARIA.",
+    "category": "technical-seo",
+    "guideType": "discipline",
+    "platforms": [
+      "nextjs",
+      "react",
+      "html",
+      "css"
+    ],
+    "standards": [
+      "wcag-2-2",
+      "wai-aria-1-2",
+      "accname-1-2"
+    ],
+    "previewFeature": false,
+    "tokenCount": 3298
   }
 ]

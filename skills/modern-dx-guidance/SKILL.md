@@ -1,6 +1,6 @@
 ---
 name: modern-dx-guidance
-description: Engineering and consulting guidance for modern digital and agentic experiences across small-to-large multi-team engagements: DXP/CMS (SitecoreAI, Optimizely, Contentful, Sanity, AEM Edge Delivery), composable commerce (Shopify Hydrogen/Functions, commercetools, Adobe Commerce, OrderCloud), analytics/sGTM, CDPs, edge flags, Consent Mode v2/TCF/GPP/GPC, CRM webhooks, technical SEO/llms.txt, MCP/agent guardrails, and delivery/SOW/ARB operations. Trigger when building, auditing, migrating, or governing DXP, commerce, Martech, agentic, or client engagements. DO NOT trigger for paid media buying, campaign calendars, email creative/copywriting, or social media management.
+description: Engineering and consulting guidance for modern digital and agentic experiences across small-to-large multi-team engagements: DXP/CMS (SitecoreAI, Optimizely, Contentful, Sanity, AEM Edge Delivery), composable commerce (Shopify Hydrogen/Functions, commercetools, Adobe Commerce, OrderCloud), SAST/secrets/CSP security, WCAG 2.2 accessibility & site quality, analytics/sGTM, CDPs, edge flags, Consent Mode v2/TCF/GPP/GPC, CRM webhooks, technical SEO/llms.txt, MCP/agent guardrails, and delivery/SOW/ARB ops. Trigger when building, scanning, auditing, or governing DXP, commerce, Martech, security, WCAG, or agentic engagements. DO NOT trigger for paid media buying, campaign calendars, email creative/copywriting, or social media management.
 ---
 
 # Modern DX Guidance
@@ -34,13 +34,16 @@ Use this skill whenever implementing, refactoring, or auditing modern digital ex
    ```
    Detects frameworks, DXP/commerce/CDP/privacy/CRM packages, workspace `.mdgrc`, recommended delivery profile, and prioritized guides.
 
-5. **Scan for deprecated patterns** in existing repositories:
+5. **Scan for deprecated patterns, security risks & WCAG 2.2 accessibility**:
    ```sh
-   npx -y modern-dx-guidance@latest legacy-scan . --format json --skill-version 1.0.0
-   npx -y modern-dx-guidance@latest legacy-scan . --format markdown --output audit.md --skill-version 1.0.0
-   npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output results.sarif --skill-version 1.0.0
+   npx -y modern-dx-guidance@latest legacy-scan . --suite all --format json --skill-version 1.0.0
+   npx -y modern-dx-guidance@latest security-scan . --format markdown --skill-version 1.0.0
+   npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format markdown --skill-version 1.0.0
+   npx -y modern-dx-guidance@latest legacy-scan . --suite site-quality --format sarif --output results.sarif --skill-version 1.0.0
    ```
-   Supported formats: `text`, `json`, `markdown`, `sarif` (add `--fail-on-findings` in CI gates). Inspect `keepWhen` and `dropWhen` criteria on every finding before scheduling a migration, then `retrieve` the recommended `guideId` for each confirmed finding.
+   - `security-scan` runs 16 Snyk-style SAST, secrets, CSP/CORS/cookie, `package.json` supply-chain, and DXP/Martech security rules (with CWE & OWASP metadata).
+   - `wcag-scan` runs 22 Siteimprove-style WCAG 2.2 A/AA/AAA rules across static source and rendered pages (`--mode static|rendered|all`, `--level a|aa|aaa`).
+   - `legacy-scan --suite <all|security|site-quality|siteimprove|dxp-martech>` supports `text`, `json`, `markdown`, `sarif` (`--fail-on-findings`). Inspect `keepWhen`/`dropWhen` before fixing and `retrieve` the target `guideId`.
 
 ## Using npx / pnpx / Offline Installed CLI
 
@@ -53,6 +56,8 @@ Use this skill whenever implementing, refactoring, or auditing modern digital ex
   node <installed-skill-dir>/modern-dx.mjs search "google consent mode v2"
   node <installed-skill-dir>/modern-dx.mjs retrieve "google-consent-mode-v2"
   node <installed-skill-dir>/modern-dx.mjs legacy-scan ./src --format sarif
+  node <installed-skill-dir>/modern-dx.mjs security-scan . --json
+  node <installed-skill-dir>/modern-dx.mjs wcag-scan ./src --mode rendered --level aa --json
   ```
   (Standard install paths include `.agents/skills/modern-dx-guidance/modern-dx.mjs`, `.claude/skills/modern-dx-guidance/modern-dx.mjs`, `.cursor/skills/modern-dx-guidance/modern-dx.mjs`, `.codex/skills/modern-dx-guidance/modern-dx.mjs`, `.github/skills/modern-dx-guidance/modern-dx.mjs`, and `.gemini/skills/modern-dx-guidance/modern-dx.mjs`.)
 
@@ -91,3 +96,6 @@ Apply this skill only to **software engineering deliverables**: DXP/CMS renderin
 | MCP tool boundaries & approval gates | `"mcp agentic tool boundaries"` |
 | Coding-agent evals & multi-agent guardrails | `"agent evals multi agent guardrails"` |
 | AI crawler governance & `llms.txt` | `"agentic discovery llms txt"` |
+| Frontend security, SAST, secrets & CSP | `"frontend security csp sast secrets"` |
+| Site quality, broken links & SEO QA | `"site quality links seo qa"` |
+| WCAG 2.2 accessibility & rendered contrast | `"wcag accessibility engineering contrast"` |

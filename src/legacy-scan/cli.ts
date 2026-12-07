@@ -12,6 +12,7 @@ import {
   formatMarkdownReport,
   formatSarifReport,
 } from "./reporters.ts";
+import type { RuleSuite } from "./rules.ts";
 import {
   getKnownScanGuideIds,
   scanTargets,
@@ -21,6 +22,16 @@ import {
 export type LegacyScanFormat = "text" | "json" | "markdown" | "sarif";
 
 const VALID_FORMATS = new Set<string>(["text", "json", "markdown", "sarif"]);
+const VALID_SUITES = new Set<string>([
+  "all",
+  "security",
+  "siteimprove",
+  "dxp-martech",
+]);
+
+export interface LegacyScanCliRunOptions {
+  defaultSuite?: RuleSuite;
+}
 
 export interface LegacyScanCliOutput {
   exitCode: number;
@@ -28,14 +39,21 @@ export interface LegacyScanCliOutput {
   stderr: string;
   data?: {
     totalFindings: number;
+    suiteFilter?: RuleSuite;
     guides: Array<{ guideId: string; count: number }>;
   };
 }
 
 function formatTextReport(result: LegacyScanResult): string {
   const lines: string[] = [];
+  const label =
+    result.suiteFilter === "security"
+      ? "Snyk-style Security scan"
+      : result.suiteFilter === "siteimprove"
+        ? "Site Quality & Technical SEO scan"
+        : "Legacy scan";
   lines.push(
-    `Legacy scan complete: ${result.totalFindings} finding(s) across ${result.scannedFileCount} scanned file(s) (${result.eligibleFileCount} eligible).`,
+    `${label} complete: ${result.totalFindings} finding(s) across ${result.scannedFileCount} scanned file(s) (${result.eligibleFileCount} eligible).`,
   );
   if (result.note) {
     lines.push(`Note: ${result.note}`);
@@ -47,7 +65,14 @@ function formatTextReport(result: LegacyScanResult): string {
     );
     for (const f of group.findings) {
       const sevLabel = f.severity ? ` (${f.severity})` : "";
-      lines.push(`  - ${f.file}:${f.line} [${f.ruleId}]${sevLabel} ${f.message}`);
+      const secMeta = [
+        f.cwe ? `[${f.cwe}]` : "",
+        f.owasp ? `[OWASP ${f.owasp}]` : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const secSuffix = secMeta ? ` ${secMeta}` : "";
+      lines.push(`  - ${f.file}:${f.line} [${f.ruleId}]${sevLabel}${secSuffix} ${f.message}`);
       if (f.snippet) {
         lines.push(`    snippet: ${f.snippet}`);
       }
@@ -95,17 +120,40 @@ function validateOutputPath(rawPath: string): { ok: true; resolved: string } | {
   return { ok: true, resolved };
 }
 
+function parseSuiteValue(
+  raw: string,
+): { ok: true; suite: RuleSuite | undefined } | { ok: false; error: string } {
+  const normalized = raw.trim().toLowerCase();
+  const mapped = normalized === "site-quality" ? "siteimprove" : normalized;
+  if (!VALID_SUITES.has(mapped)) {
+    return {
+      ok: false,
+      error: `Error: Invalid suite "${raw}". Valid suites: all, security, site-quality, siteimprove, dxp-martech.\n`,
+    };
+  }
+  return {
+    ok: true,
+    suite: mapped === "all" ? undefined : (mapped as RuleSuite),
+  };
+}
+
 export async function runLegacyScanCli(
   args: string[],
+  options?: LegacyScanCliRunOptions,
 ): Promise<LegacyScanCliOutput> {
   let jsonFlag = false;
   let explicitFormat: LegacyScanFormat | undefined;
   let outputPath: string | undefined;
   let failOnFindings = false;
   let guideFilter: string | undefined;
+  let suiteFilter: RuleSuite | undefined = options?.defaultSuite;
   let maxFiles = 0;
   let includeSkills = false;
   const targets: string[] = [];
+
+  const isSecuritySubcommand = options?.defaultSuite === "security";
+  const commandName = isSecuritySubcommand ? "security-scan" : "legacy-scan";
+  const defaultSuiteLabel = options?.defaultSuite ?? "all";
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -113,8 +161,13 @@ export async function runLegacyScanCli(
       return {
         exitCode: 0,
         stdout:
-          `Usage: modern-dx-guidance legacy-scan [paths...] [options]\n\n` +
+          `Usage: modern-dx-guidance ${commandName} [paths...] [options]\n\n` +
+          (isSecuritySubcommand
+            ? `Snyk-style SAST, Secrets, Config & Dependency/Supply-Chain Security Audit (16 rules) covering XSS, eval, command/SQL/NoSQL injection, path traversal, SSRF, prototype pollution, secrets, open redirects, SRI/CORS/CSP/cookies, package.json supply-chain, and DXP/Martech security risks.\n\n`
+            : "") +
           `Options:\n` +
+          `  --suite <name>       Rule suite: all | security | site-quality | siteimprove | dxp-martech (default: ${defaultSuiteLabel})\n` +
+          `  --category <name>    Alias for --suite\n` +
           `  --format <fmt>       Output format: text | json | markdown | sarif (default: text)\n` +
           `  --json               Alias for --format json\n` +
           `  --output <path>      Write formatted report to file instead of stdout\n` +
@@ -129,6 +182,35 @@ export async function runLegacyScanCli(
       jsonFlag = true;
     } else if (arg === "--fail-on-findings") {
       failOnFindings = true;
+    } else if (arg === "--suite" || arg === "--category") {
+      const val = args[++i];
+      if (!val || val.startsWith("-")) {
+        return {
+          exitCode: 1,
+          stdout: "",
+          stderr: `Error: ${arg} requires a value. Valid suites: all, security, site-quality, siteimprove, dxp-martech.\n`,
+        };
+      }
+      const parsedSuite = parseSuiteValue(val);
+      if (!parsedSuite.ok) {
+        return {
+          exitCode: 1,
+          stdout: "",
+          stderr: parsedSuite.error,
+        };
+      }
+      suiteFilter = parsedSuite.suite;
+    } else if (arg.startsWith("--suite=") || arg.startsWith("--category=")) {
+      const val = arg.slice(arg.indexOf("=") + 1);
+      const parsedSuite = parseSuiteValue(val);
+      if (!parsedSuite.ok) {
+        return {
+          exitCode: 1,
+          stdout: "",
+          stderr: parsedSuite.error,
+        };
+      }
+      suiteFilter = parsedSuite.suite;
     } else if (arg === "--format") {
       const val = args[++i];
       if (!val || val.startsWith("-")) {
@@ -273,6 +355,7 @@ export async function runLegacyScanCli(
     const result = scanTargets({
       targets,
       guideFilter,
+      suiteFilter,
       maxFiles,
       includeSkills,
     });
@@ -303,6 +386,7 @@ export async function runLegacyScanCli(
       stderr: "",
       data: {
         totalFindings: result.totalFindings,
+        ...(suiteFilter ? { suiteFilter } : {}),
         guides: result.guides.map((g) => ({
           guideId: g.guideId,
           count: g.count,

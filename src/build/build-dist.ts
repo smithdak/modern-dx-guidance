@@ -12,12 +12,13 @@ import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 import { buildGuides } from "./build-guides.ts";
 
-const RUNTIME_SOURCE_SUBDIRS = ["core", "rag", "legacy-scan", "cli"] as const;
+const RUNTIME_SOURCE_SUBDIRS = ["core", "rag", "legacy-scan", "wcag-scan", "cli"] as const;
 
 const ENTRYPOINT_MAP = new Map<string, string>([
   ["cli/modern-dx.ts", "modern-dx.mjs"],
   ["rag/search.ts", "search.mjs"],
   ["legacy-scan/cli.ts", "legacy-scan.mjs"],
+  ["wcag-scan/cli.ts", "wcag-scan.mjs"],
 ]);
 
 const NODE_VERSION_GUARD = `const __mdxNodeMajor = Number(process.versions.node.split(".")[0]);
@@ -245,7 +246,7 @@ export function buildDist(repoRoot: string): void {
     }
   }
 
-  // 5. Transpile src/{core,rag,legacy-scan,cli}/**/*.ts -> skills/modern-dx-guidance/
+  // 5. Transpile src/{core,rag,legacy-scan,wcag-scan,cli}/**/*.ts -> skills/modern-dx-guidance/
   const libOutDir = path.join(primarySkillDir, "lib");
   rmSync(libOutDir, { recursive: true, force: true });
 

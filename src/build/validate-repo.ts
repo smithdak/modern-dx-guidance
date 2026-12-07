@@ -4,7 +4,7 @@ import { isValidCategory, VALID_CATEGORIES } from "../core/categories.ts";
 import { parseFrontmatter } from "../core/frontmatter.ts";
 import { extractGuideRefs } from "../core/macros.ts";
 
-const EXPECTED_GUIDE_COUNT = 56;
+const EXPECTED_GUIDE_COUNT = 59;
 
 const REQUIRED_SECTIONS = [
   "## When to Use",
@@ -1299,7 +1299,7 @@ export function validateRepo(repoRoot: string): {
 } {
   const errors: string[] = [];
 
-  // 1. Validate all 56 guides & GUIDE_REF links & negative-scope rules
+  // 1. Validate all 59 guides & GUIDE_REF links & negative-scope rules
   const validIds = validateGuides(repoRoot, errors);
 
   // 1b. Validate agency consulting-lifecycle role-coverage subsections across all 11 new guides

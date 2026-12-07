@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { GUIDES } from "../rag/guides.ts";
 import {
+  getRuleSuite,
   LEGACY_RULES,
   type LegacyFinding,
   type RuleSeverity,
@@ -99,6 +100,9 @@ export function formatMarkdownReport(result: LegacyScanResult): string {
     `- **Modernization Score:** ${score.score}/100 (${score.grade})`,
   );
   lines.push(`- **Total Findings:** ${result.totalFindings}`);
+  if (result.suiteFilter) {
+    lines.push(`- **Suite Filter:** ${result.suiteFilter}`);
+  }
   lines.push(`- **Scanned Files:** ${result.scannedFileCount}`);
   lines.push(`- **Eligible Files:** ${result.eligibleFileCount}`);
   lines.push(`- **Triggered Rules:** ${score.triggeredRules}`);
@@ -146,8 +150,15 @@ export function formatMarkdownReport(result: LegacyScanResult): string {
     for (const f of group.findings) {
       const sev = resolveFindingSeverity(f);
       const posixFile = toPosixPath(f.file);
+      const secMeta = [
+        f.cwe ? `\`[${f.cwe}]\`` : "",
+        f.owasp ? `\`[OWASP ${f.owasp}]\`` : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const secSuffix = secMeta ? ` ${secMeta}` : "";
       lines.push(
-        `- \`${posixFile}:${f.line}\` \`[${f.ruleId}]\` **${sev}** — ${f.message}`,
+        `- \`${posixFile}:${f.line}\` \`[${f.ruleId}]\` **${sev}**${secSuffix} — ${f.message}`,
       );
       if (f.snippet) {
         lines.push(`  - snippet: ${formatInlineCode(f.snippet)}`);
@@ -168,11 +179,14 @@ export function formatSarifReport(
   const guideCategoryMap = new Map<string, string>(
     GUIDES.map((g) => [g.id, g.category]),
   );
+  const activeRules = result.suiteFilter
+    ? LEGACY_RULES.filter((r) => getRuleSuite(r) === result.suiteFilter)
+    : LEGACY_RULES;
   const ruleIndexById = new Map<string, number>(
-    LEGACY_RULES.map((r, idx) => [r.ruleId, idx]),
+    activeRules.map((r, idx) => [r.ruleId, idx]),
   );
 
-  const sarifRules = LEGACY_RULES.map((rule) => {
+  const sarifRules = activeRules.map((rule) => {
     const category = guideCategoryMap.get(rule.guideId);
     const helpUri = category
       ? `https://github.com/smithdak/modern-dx-guidance/blob/main/guides/${category}/${rule.guideId}.md`
@@ -199,6 +213,13 @@ export function formatSarifReport(
       defaultConfiguration: {
         level: rule.severity,
       },
+      properties: {
+        suite: getRuleSuite(rule),
+        guideId: rule.guideId,
+        ...(rule.cwe ? { cwe: rule.cwe } : {}),
+        ...(rule.owasp ? { owasp: rule.owasp } : {}),
+        ...(rule.securityCategory ? { securityCategory: rule.securityCategory } : {}),
+      },
     };
   });
 
@@ -208,6 +229,10 @@ export function formatSarifReport(
       const sev = resolveFindingSeverity(f);
       const posixFile = toPosixPath(f.file);
       const startLine = Math.max(1, f.line);
+      const ruleMeta = RULE_MAP.get(f.ruleId);
+      const cwe = f.cwe ?? ruleMeta?.cwe;
+      const owasp = f.owasp ?? ruleMeta?.owasp;
+      const securityCategory = f.securityCategory ?? ruleMeta?.securityCategory;
       const fingerprint = createHash("sha256")
         .update(`${f.ruleId}:${posixFile}:${startLine}:${f.snippet}`)
         .digest("hex")
@@ -241,6 +266,10 @@ export function formatSarifReport(
         },
         properties: {
           guideId: group.guideId,
+          suite: getRuleSuite(f.ruleId),
+          ...(cwe ? { cwe } : {}),
+          ...(owasp ? { owasp } : {}),
+          ...(securityCategory ? { securityCategory } : {}),
           keepWhen: f.keepWhen,
           dropWhen: f.dropWhen,
         },
@@ -268,6 +297,7 @@ export function formatSarifReport(
           scannedFileCount: result.scannedFileCount,
           eligibleFileCount: result.eligibleFileCount,
           totalFindings: result.totalFindings,
+          ...(result.suiteFilter ? { suiteFilter: result.suiteFilter } : {}),
         },
       },
     ],

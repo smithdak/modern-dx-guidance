@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1.0",
-  "generatedAt": "2026-12-07T04:45:40.809Z",
+  "generatedAt": "2026-12-07T05:51:47.187Z",
   "package": {
     "name": "modern-dx-guidance",
     "displayName": "Modern DX Guidance",
@@ -11,10 +11,13 @@
     "repositoryUrl": "https://github.com/smithdak/modern-dx-guidance"
   },
   "stats": {
-    "dxGuideCount": 56,
+    "dxGuideCount": 59,
     "categoryCount": 11,
     "webGuideCount": 214,
-    "legacyRuleCount": 33,
+    "legacyRuleCount": 50,
+    "securityRuleCount": 16,
+    "siteQualityRuleCount": 7,
+    "wcagRuleCount": 22,
     "evalTaskCount": 13,
     "skillPackCount": 6
   },
@@ -129,7 +132,7 @@
       "slug": "dxp",
       "title": "Composable & Headless DXP",
       "description": "Headless DXP modeling, preview sessions, webhook cache revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful/Sanity, and AEM Edge Delivery Services.",
-      "guideCount": 6
+      "guideCount": 7
     },
     {
       "slug": "commerce",
@@ -171,7 +174,7 @@
       "slug": "technical-seo",
       "title": "Technical SEO, Structured Data & Attribution",
       "description": "Server-rendered Schema.org JSON-LD, dynamic sharded XML sitemaps, edge robots.txt, hreflang/canonicals, first-party UTM/click-ID capture, and Google Merchant API v1.",
-      "guideCount": 5
+      "guideCount": 7
     }
   ],
   "guides": [
@@ -1093,6 +1096,63 @@
       "tokenCount": 1812,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"dxp\"",
       "sourcePath": "guides/dxp/dxp.md"
+    },
+    {
+      "id": "frontend-security-and-csp",
+      "title": "Application Security, SAST, Secret Hygiene & Supply-Chain Controls",
+      "description": "Harden apps and packages with Snyk-style SAST, secret hygiene, secure cookies, strict CSP/CORS/TLS, and package.json supply-chain controls mapped to CWE and OWASP.",
+      "overview": "Composable DXP storefronts and full-stack web applications aggregate headless CMS rich text, commerce APIs, edge middleware, third-party Martech scripts, and npm dependency graphs. A single unsanitized DOM sink, SQL or command injection path, SSRF endpoint, leaked secret, permissive cookie, 'unsafe-inline' Content Security Policy, or unpinned dependency can compromise the entire security boundary. Establishing deterministic Snyk-style guardrails across SAST (code sinks), secrets, HTTP/cookie config, and package.json supply-chain hygiene—mapped to CWE and OWASP Top 10—keeps multi-team deliveries secure by default.",
+      "whenToUse": [
+        "Auditing React, Next.js, and TypeScript/Node codebases for XSS DOM sinks, dynamic code evaluation, command/SQL/NoSQL injection, path traversal, SSRF, prototype pollution, and open redirects.",
+        "Checking environment variables, preview/revalidation handlers, and configuration files to keep private keys, tokens, and signing secrets off client bundles and source control.",
+        "Hardening external target=\"_blank\" links, Subresource Integrity (SRI), session/auth cookie attributes (HttpOnly, Secure, SameSite), CSP nonces ('strict-dynamic'), CORS allowlists, and TLS verification.",
+        "Auditing package.json manifests for wildcard/unpinned dependencies, insecure registries, risky lifecycle scripts, and known vulnerable package versions."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "tsx",
+        "code": "// Avoid: raw HTML string injection or unescaped JSON-LD in DOM sinks\nexport function UnsafeWidget({ html, ldData }: { html: string; ldData: Record<string, unknown> }) {\n  return (\n    <>\n      <div dangerouslySetInnerHTML={{ __html: html }} />\n      <script\n        type=\"application/ld+json\"\n        dangerouslySetInnerHTML={{ __html: JSON.stringify(ldData) }}\n      />\n    </>\n  );\n}\n\n// Prefer: structured DOM rendering or explicit sanitizer + escaped JSON-LD\nimport { serializeJsonLd } from \"@/lib/seo/json-ld\";\nimport { sanitizeHtml } from \"@/lib/security/sanitize\";\n\nexport function SafeWidget({ html, ldData }: { html: string; ldData: Record<string, unknown> }) {\n  const cleanHtml = sanitizeHtml(html);\n  return (\n    <>\n      <div dangerouslySetInnerHTML={{ __html: cleanHtml }} />\n      <script\n        type=\"application/ld+json\"\n        dangerouslySetInnerHTML={{ __html: serializeJsonLd(ldData) }}\n      />\n    </>\n  );"
+      },
+      "relatedRules": [
+        "sec-xss-unsafe-dom-sink",
+        "sec-eval-dynamic-code",
+        "sec-hardcoded-secrets",
+        "sec-unsafe-url-or-open-redirect",
+        "sec-external-link-or-subresource",
+        "sec-cors-tls-or-csp-weakness",
+        "sec-command-or-sql-injection",
+        "sec-path-traversal-or-ssrf",
+        "sec-prototype-pollution-or-deserialization",
+        "sec-insecure-cookie-or-session",
+        "sec-package-supply-chain-hygiene"
+      ],
+      "category": "dxp",
+      "guideType": "pattern",
+      "platforms": [
+        "nextjs",
+        "react",
+        "vercel",
+        "cloudflare-workers"
+      ],
+      "standards": [
+        "owasp-asvs",
+        "owasp-top-10",
+        "cwe-top-25",
+        "w3c-csp-3",
+        "w3c-trusted-types",
+        "sri"
+      ],
+      "previewFeature": false,
+      "featured": false,
+      "tokenCount": 5326,
+      "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"frontend-security-and-csp\"",
+      "sourcePath": "guides/dxp/frontend-security-and-csp.md"
     },
     {
       "id": "optimizely-cms-saas-graph",
@@ -2460,6 +2520,55 @@
       "sourcePath": "guides/technical-seo/first-party-attribution-google-merchant-api.md"
     },
     {
+      "id": "site-quality-links-and-seo-qa",
+      "title": "Site Quality, Link Integrity & Technical SEO QA",
+      "description": "Enforce pre-release site quality and technical SEO QA across metadata, canonicals, environment noindex guards, link integrity, placeholder copy, image CLS attributes, and unique DOM IDs.",
+      "overview": "Automated site-quality governance catches the high-frequency publishing and template regressions that quietly erode organic visibility, layout stability, and user trust: missing metadata, stray noindex directives pushed to production, dead placeholder anchors, unremoved Lorem Ipsum or TODO: copy, unsized images causing Cumulative Layout Shift (CLS), and duplicate DOM id attributes. Building deterministic static and pre-release checks into every DXP workflow prevents these defects before cutover.",
+      "whenToUse": [
+        "Auditing full HTML documents, layout shells, and component templates ahead of a DXP launch or content migration.",
+        "Automating pre-merge Siteimprove-style technical SEO, link integrity, content QA, and media-stability checks in CI.",
+        "Guarding multi-environment deployments (preview, staging, production) against accidental search-engine de-indexing.",
+        "Eliminating layout-shift regressions and broken fragment/ID references in server-rendered and hydrated templates."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "html",
+        "code": "<!-- Avoid: missing description and multiple competing <h1> elements -->\n<html lang=\"en\">\n  <head>\n    <title>Home</title>\n  </head>\n  <body>\n    <header><h1>Example Brand</h1></header>\n    <main><h1>Spring Catalog</h1></main>\n  </body>\n</html>\n\n<!-- Prefer: complete metadata and a single semantic <h1> inside <main> -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Spring Catalog | Example Brand</title>\n    <meta\n      name=\"description\"\n      content=\"Browse the Example Brand spring collection with technical specs, availability, and regional delivery options.\"\n    />\n    <link rel=\"canonical\" href=\"https://www.example.com/catalog/spring\" />\n  </head>\n  <body>\n    <header><a href=\"/\" class=\"brand-wordmark\">Example Brand</a></header>\n    <main><h1>Spring Catalog</h1></main>\n  </body>\n</html>"
+      },
+      "relatedRules": [
+        "seo-missing-meta-basics",
+        "seo-canonical-or-noindex-risk",
+        "qa-broken-or-empty-links",
+        "qa-placeholder-or-todo-content",
+        "qa-image-dimensions-or-broken-src",
+        "qa-duplicate-dom-ids"
+      ],
+      "category": "technical-seo",
+      "guideType": "discipline",
+      "platforms": [
+        "nextjs",
+        "html",
+        "vercel",
+        "cloudflare"
+      ],
+      "standards": [
+        "html-living-standard",
+        "core-web-vitals",
+        "google-search-central"
+      ],
+      "previewFeature": false,
+      "featured": false,
+      "tokenCount": 2478,
+      "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"site-quality-links-and-seo-qa\"",
+      "sourcePath": "guides/technical-seo/site-quality-links-and-seo-qa.md"
+    },
+    {
       "id": "sitemaps-robots-hreflang-canonicals",
       "title": "Dynamic Sharded Sitemaps, Edge robots.txt, hreflang & Canonicals",
       "description": "Build dynamic sharded XML sitemaps (<=50k URLs) with webhook lastmod, edge robots.txt rules blocking faceted params, bidirectional hreflang, and normalized self-referencing canonicals.",
@@ -2579,6 +2688,48 @@
       "tokenCount": 1914,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"technical-seo\"",
       "sourcePath": "guides/technical-seo/technical-seo.md"
+    },
+    {
+      "id": "wcag-accessibility-engineering",
+      "title": "Siteimprove-Style WCAG 2.2 Accessibility & Digital Quality Engineering",
+      "description": "Engineer Siteimprove-style WCAG 2.2 Level A, AA, and AAA accessibility and digital quality across static source and rendered pages with POUR scoring, broken-link checks, and ARIA.",
+      "overview": "Accessible, high-quality digital experiences require engineering rigor across all four WCAG 2.2 principles—Perceivable, Operable, Understandable, and Robust (POUR)—measured consistently across both static source templates and live rendered DOM geometry. Framing accessibility as a deterministic Siteimprove-style conformance workflow (0–100 accessibility score, Level A / AA / AAA targets, POUR issue breakdown, broken/placeholder link quality checks, and actionable code remediation) prevents keyboard traps, unreadable contrast, tiny touch targets, broken ARIA references, and mobile reflow failures before release.",
+      "whenToUse": [
+        "Auditing design systems, navigation shells, forms, modals, and data tables against WCAG 2.2 Level A, AA, and AAA with quantitative 0–100 conformance scoring.",
+        "Combining static HTML/JSX/Vue/Svelte/Astro/CSS template checks with rendered CSSOM style resolution, sRGB alpha-composited contrast math, and bounding-box hit-target geometry.",
+        "Catching Siteimprove-style accessibility and link-quality defects early—including dead placeholder links (href=\"#\", href=\"\", href=\"javascript:void(0)\"), missing accessible names, 24x24 CSS px target violations (2.5.8), obscured focus (2.4.11), and mobile reflow overflow (1.4.10).",
+        "Enforcing deterministic accessibility and digital quality gates (modern-dx-guidance wcag-scan) in CI/CD pipelines alongside {{ GUIDE_REF('site-quality-links-and-seo-qa') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "css",
+        "code": "/* Avoid: failing contrast, clipped text, and suppressed focus ring */\n.btn-bad {\n  color: #999999;\n  background: #ffffff;\n  font-size: 9px;\n  height: 20px;\n  overflow: hidden;\n}\n.btn-bad:focus {\n  outline: none;\n}\n\n/* Prefer: >= 4.5:1 sRGB contrast, >= 24px hit target, and visible focus ring */\n.btn-good {\n  color: #18181b;\n  background: #ffffff;\n  border: 1px solid #52525b; /* >= 3.0:1 UI component contrast */\n  font-size: 0.9375rem;\n  min-height: 24px;\n  min-width: 24px;\n  padding: 8px 14px;\n}\n.btn-good:focus-visible {\n  outline: 2px solid #0b5fff;\n  outline-offset: 2px;\n}"
+      },
+      "relatedRules": [],
+      "category": "technical-seo",
+      "guideType": "discipline",
+      "platforms": [
+        "nextjs",
+        "react",
+        "html",
+        "css"
+      ],
+      "standards": [
+        "wcag-2-2",
+        "wai-aria-1-2",
+        "accname-1-2"
+      ],
+      "previewFeature": false,
+      "featured": false,
+      "tokenCount": 3298,
+      "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"wcag-accessibility-engineering\"",
+      "sourcePath": "guides/technical-seo/wcag-accessibility-engineering.md"
     }
   ],
   "rules": [
@@ -2586,6 +2737,7 @@
       "ruleId": "sitecore-legacy-jss",
       "guideId": "sitecore-xm-cloud-content-sdk",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected legacy Sitecore JSS / Experience Editor pattern; migrate to @sitecore-content-sdk/nextjs and SitecoreAI Page builder.",
       "keepWhen": "Active SitecoreAI project using legacy @sitecore-jss/*, scjssconfig.json, or ExperienceEditor/withSitecoreContext patterns.",
       "dropWhen": "Legacy on-prem Sitecore XP 9/10 monoliths not migrating to SitecoreAI, or explicit migration adapter comments."
@@ -2594,6 +2746,7 @@
       "ruleId": "google-content-api-shopping",
       "guideId": "first-party-attribution-google-merchant-api",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected deprecated Google Content API for Shopping reference; migrate to Google Merchant API v1 (merchantapi.googleapis.com).",
       "keepWhen": "Active product/inventory feed calls targeting deprecated Google Content API for Shopping.",
       "dropWhen": "Documentation strings or already-migrated merchantapi.googleapis.com endpoints."
@@ -2602,6 +2755,7 @@
       "ruleId": "adobe-legacy-analytics",
       "guideId": "adobe-aep-alloy-xdm",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected legacy Adobe AppMeasurement / VisitorAPI / at.js pattern; migrate to Adobe Experience Platform Web SDK (@adobe/alloy).",
       "keepWhen": "Client-side Adobe Analytics or Target tracking using legacy AppMeasurement, Visitor.getInstance, or at.js/mboxCreate.",
       "dropWhen": "Server-side ECID migration shims (idMigrationEnabled: true) or vendor fallback documentation."
@@ -2610,6 +2764,7 @@
       "ruleId": "universal-analytics-ua",
       "guideId": "ga4-datalayer-measurement-protocol",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected sunsetted Universal Analytics (UA-*) or analytics.js ga('create') call; migrate to GA4 Data Layer and Measurement Protocol v2.",
       "keepWhen": "Active Universal Analytics UA-* measurement IDs or ga('create', ...) calls.",
       "dropWhen": "Historical archive/test fixtures or non-GA identifiers matching UA- prefixes in CSS or comments."
@@ -2618,6 +2773,7 @@
       "ruleId": "gtag-missing-consent-v2",
       "guideId": "google-consent-mode-v2",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected gtag consent/config call missing Consent Mode v2 signals (ad_user_data and ad_personalization).",
       "keepWhen": "gtag('consent', ...) omits ad_user_data/ad_personalization, or gtag('config', ...) runs without a Consent Mode v2 default call.",
       "dropWhen": "gtag('consent', 'default', ...) is initialized earlier in <head>, a CMP wrapper (OneTrust/Cookiebot/Usercentrics), or layout.tsx/_document.tsx."
@@ -2626,6 +2782,7 @@
       "ruleId": "shopify-deprecated-checkout-api",
       "guideId": "shopify-hydrogen-storefront-functions",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected deprecated Shopify Storefront Checkout API mutation (checkoutCreate / checkoutLineItemsAdd); migrate to Cart API (cartCreate) and Shopify Functions.",
       "keepWhen": "Storefront API client code calling deprecated Checkout GraphQL mutations.",
       "dropWhen": "Shopify Admin API integrations or Cart API (cartCreate) migrations."
@@ -2634,6 +2791,7 @@
       "ruleId": "hubspot-legacy-hapikey",
       "guideId": "hubspot-crm-forms-webhooks",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected deprecated HubSpot hapikey query parameter or contacts v1 endpoint; migrate to Private App / OAuth bearer tokens and CRM v3 / date-versioned APIs.",
       "keepWhen": "Active CRM or form requests using deprecated hapikey query auth or v1 endpoints.",
       "dropWhen": "Sanitized log redaction rules or migration test fixtures."
@@ -2642,6 +2800,7 @@
       "ruleId": "segment-legacy-v1-snippet",
       "guideId": "segment-protocols-unify-edge",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy unproxied Segment v1 analytics.js snippet; migrate to @segment/analytics-next with first-party edge proxy and CMP gating.",
       "keepWhen": "Legacy unproxied Segment v1 snippet without consent gating.",
       "dropWhen": "First-party edge proxy (/seg/assets) or @segment/analytics-next wrapper with CMP middleware."
@@ -2650,6 +2809,7 @@
       "ruleId": "sitecore-engage-with-xmcloud-cloudsdk",
       "guideId": "sitecore-cdp-cloud-sdk",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected @sitecore/engage used alongside @sitecore-content-sdk/*; migrate to @sitecore-cloudsdk/core and @sitecore-cloudsdk/events for SitecoreAI.",
       "keepWhen": "Greenfield SitecoreAI Content SDK app using standalone @sitecore/engage instead of @sitecore-cloudsdk/*.",
       "dropWhen": "Non-SitecoreAI or legacy XP/non-Sitecore storefront using @sitecore/engage intentionally."
@@ -2658,6 +2818,7 @@
       "ruleId": "sync-ab-antiflicker-snippet",
       "guideId": "edge-zero-flicker-experimentation",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected synchronous render-blocking anti-flicker snippet (async-hide / opacity:0 timeout); migrate to edge middleware zero-flicker bucketing.",
       "keepWhen": "Client-side style-hiding anti-flicker snippet blocking LCP.",
       "dropWhen": "Server/edge middleware bucketing or progressive enhancement fade."
@@ -2666,6 +2827,7 @@
       "ruleId": "sitecore-legacy-xp-mvc",
       "guideId": "sitecore-xm-cloud-content-sdk",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy Sitecore XP MVC / Glass Mapper pattern (@Html.Sitecore / Sitecore.Context.Item / Glass.Mapper.Sc); plan headless migration to SitecoreAI Content SDK.",
       "keepWhen": "Razor views or C# controllers tightly coupled to Sitecore.Context.Item or Glass.Mapper.Sc in projects modernizing to SitecoreAI.",
       "dropWhen": "Maintained on-prem XP monoliths with explicit @legacy-xp-adapter boundary comments."
@@ -2674,6 +2836,7 @@
       "ruleId": "optimizely-cms11-legacy-api",
       "guideId": "optimizely-cms-saas-graph",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy Optimizely CMS 11 / EPiServer API (EPiServer.Core / IContentLoader / ContentAreaFor / @episerver/*); migrate to Optimizely CMS 12+ or CMS SaaS with Optimizely Graph.",
       "keepWhen": "Legacy EPiServer namespace or @episerver/* packages targeted for headless CMS SaaS and Graph migration.",
       "dropWhen": "Intentional CMS 12 migration shims marked with @cms12-migration-shim."
@@ -2682,6 +2845,7 @@
       "ruleId": "aem-legacy-clientlibs-sightly",
       "guideId": "aem-edge-delivery-services",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy AEM Sightly / clientlibs pattern (cq:includeClientLib / data-sly-use / /etc.clientlibs/ / granite.jquery); migrate to AEM Edge Delivery Services block architecture.",
       "keepWhen": "HTL/Sightly templates or clientlib bundles targeted for AEM Edge Delivery Services modernization.",
       "dropWhen": "Explicitly retained AEM AMS/on-prem components annotated with aem-ams-legacy."
@@ -2690,6 +2854,10 @@
       "ruleId": "contentful-legacy-preview-token-client",
       "guideId": "contentful-sanity-headless-patterns",
       "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021-Auth Failures",
+      "securityCategory": "secrets",
       "message": "Detected client-exposed Contentful Preview API token (NEXT_PUBLIC_CONTENTFUL_PREVIEW_TOKEN / VITE_CONTENTFUL_PREVIEW_TOKEN / hardcoded preview.contentful.com accessToken); isolate preview tokens behind server-only draftMode routes.",
       "keepWhen": "Preview API tokens bundled into client JavaScript via NEXT_PUBLIC_/VITE_ prefixes or hardcoded preview.contentful.com credentials.",
       "dropWhen": "Server-only Route Handlers or Server Components gated by draftMode."
@@ -2698,6 +2866,10 @@
       "ruleId": "dxp-insecure-preview-bypass",
       "guideId": "dxp-preview-and-revalidation",
       "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-287 / CWE-347",
+      "owasp": "A07:2021-Auth Failures",
+      "securityCategory": "sast",
       "message": "Detected res.setPreviewData() or draftMode().enable() without constant-time secret/HMAC verification; validate preview secrets with timingSafeEqual before enabling draft mode.",
       "keepWhen": "Preview route enabling Next.js preview/draft mode without constant-time secret or HMAC verification.",
       "dropWhen": "Preview route validating secrets via timingSafeEqual, verifyPreviewSecret, or signed x-preview-secret verification."
@@ -2706,6 +2878,10 @@
       "ruleId": "dxp-unverified-revalidation-webhook",
       "guideId": "dxp-preview-and-revalidation",
       "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-345 / CWE-347",
+      "owasp": "A08:2021-Data Integrity",
+      "securityCategory": "sast",
       "message": "Detected revalidateTag/revalidatePath inside an HTTP route handler without HMAC signature verification; verify CMS/commerce webhook signatures before purging cache.",
       "keepWhen": "HTTP revalidation endpoint invoking revalidateTag or revalidatePath without createHmac, timingSafeEqual, or verifySignature.",
       "dropWhen": "Route handler verifying webhook signatures via createHmac/timingSafeEqual/verifySignature, or non-HTTP server actions."
@@ -2714,6 +2890,7 @@
       "ruleId": "shopify-legacy-ajax-cart",
       "guideId": "shopify-hydrogen-storefront-functions",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy Shopify AJAX Cart (/cart/add.js, /cart/update.js) or @shopify/buy-button-js; migrate to Hydrogen / Storefront Cart GraphQL API.",
       "keepWhen": "Headless storefront calling legacy /cart/add.js, /cart/update.js, or @shopify/buy-button-js.",
       "dropWhen": "Legacy Online Store Liquid templates (theme.liquid) not migrating to headless Hydrogen."
@@ -2722,6 +2899,7 @@
       "ruleId": "commercetools-legacy-v1-sdk",
       "guideId": "commercetools-composable-checkout",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected deprecated commercetools v1 SDK (@commercetools/sdk-client / api-request-builder / sdk-middleware-auth); migrate to @commercetools/ts-client and @commercetools/platform-sdk.",
       "keepWhen": "Direct usage of deprecated @commercetools/sdk-client, api-request-builder, or sdk-middleware-auth packages.",
       "dropWhen": "Files documenting or wrapping an active @commercetools/ts-client migration."
@@ -2730,6 +2908,7 @@
       "ruleId": "adobe-commerce-legacy-rest-checkout",
       "guideId": "adobe-commerce-dropins-mesh",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy Adobe Commerce / Magento REST checkout path (/V1/guest-carts, /V1/carts/mine, Magento_Checkout/js/); migrate to Adobe Commerce Storefront Drop-ins and API Mesh.",
       "keepWhen": "Storefront client code calling legacy /V1/guest-carts or /V1/carts/mine REST endpoints directly.",
       "dropWhen": "Intentional Magento Luma theme compatibility code annotated with luma-legacy."
@@ -2738,6 +2917,10 @@
       "ruleId": "ordercloud-legacy-sdk-or-secret",
       "guideId": "ordercloud-configured-commerce",
       "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-798 / CWE-200",
+      "owasp": "A07:2021-Auth Failures",
+      "securityCategory": "secrets",
       "message": "Detected legacy OrderCloudSDK.Config or client-side Auth.Anonymous with non-empty clientSecret; migrate to ordercloud-javascript-sdk and isolate secrets in a server BFF.",
       "keepWhen": "Browser or client modules calling OrderCloudSDK.Config or passing clientSecret into Auth.Anonymous.",
       "dropWhen": "Server-only BFF route handlers executing confidential OrderCloud authentication."
@@ -2746,6 +2929,10 @@
       "ruleId": "datalayer-unhashed-pii",
       "guideId": "ga4-datalayer-measurement-protocol",
       "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-359",
+      "owasp": "A02:2021-Cryptographic Failures",
+      "securityCategory": "sast",
       "message": "Detected raw PII key (email/phone/first_name/last_name) in dataLayer.push or gtag event; hash with SHA-256 or strip PII before client dispatch.",
       "keepWhen": "dataLayer.push or gtag('event', ...) payload containing unhashed email, phone, first_name, or last_name fields.",
       "dropWhen": "Payloads passing SHA-256 hashed values (sha256/hashEmail/redactPii) or explicit redacted placeholders."
@@ -2754,6 +2941,7 @@
       "ruleId": "optimizely-odp-legacy-zaius",
       "guideId": "optimizely-odp-identity",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy Zaius SDK/endpoint (zaius.event / zaius.customer / cloudfront.net/v2/zaius); migrate to Optimizely Data Platform (ODP) Web SDK and v3 REST API.",
       "keepWhen": "Client or server tracking invoking legacy zaius.event, zaius.customer, or cloudfront.net/v2/zaius.",
       "dropWhen": "Compatibility shims annotated with odp-migration-shim."
@@ -2762,6 +2950,7 @@
       "ruleId": "sitecore-cdp-legacy-boxever",
       "guideId": "sitecore-cdp-cloud-sdk",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected legacy Boxever queue/script (_boxeverq / boxever.min.js / api.boxever.com); migrate to @sitecore-cloudsdk/core and @sitecore-cloudsdk/events.",
       "keepWhen": "Client code queuing events via _boxeverq or loading legacy boxever.min.js / api.boxever.com.",
       "dropWhen": "Transition shims annotated with cloudsdk-migration-shim."
@@ -2770,6 +2959,7 @@
       "ruleId": "optimizely-legacy-web-sync-snippet",
       "guideId": "optimizely-feature-experimentation",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected synchronous render-blocking Optimizely Web snippet (cdn.optimizely.com/js/ without async/defer); migrate to Optimizely Feature Experimentation at the edge or add async.",
       "keepWhen": "Synchronous <script src='https://cdn.optimizely.com/js/...'> tag missing async or defer.",
       "dropWhen": "Script tag configured with async or defer, or server/edge Feature Experimentation SDK."
@@ -2778,6 +2968,7 @@
       "ruleId": "launchdarkly-legacy-v1-sdk",
       "guideId": "launchdarkly-feature-flags",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy LaunchDarkly package (launchdarkly-node-server-sdk / ldclient-node) or .variation() inline user object missing kind; migrate to @launchdarkly/node-server-sdk and multi-kind LDContext.",
       "keepWhen": "Unscoped launchdarkly-node-server-sdk/ldclient-node imports or .variation() calls passing inline object literals without a kind property.",
       "dropWhen": "@launchdarkly/node-server-sdk with typed LDContext variables or inline contexts declaring kind."
@@ -2786,6 +2977,7 @@
       "ruleId": "unconsented-third-party-pixel",
       "guideId": "cmp-tcf-gpp-implementation",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected eager third-party marketing pixel (fbq init / fbevents.js / snaptr init / ttq.load) without CMP consent gating; gate pixel initialization behind OneTrust/Cookiebot/Usercentrics or IAB TCF/GPP.",
       "keepWhen": "Eager Meta, Snap, or TikTok pixel initialization executing without CMP or TCF/GPP consent checks.",
       "dropWhen": "Pixel wrapped by OneTrust/Optanon/Cookiebot/Usercentrics, __tcfapi/__gpp, or text/plain data-cookieconsent blocking."
@@ -2794,6 +2986,7 @@
       "ruleId": "legacy-dnt-without-sec-gpc",
       "guideId": "gpc-ccpa-gdpr-technical-enforcement",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy Do Not Track (navigator.doNotTrack / dnt header) without Global Privacy Control (globalPrivacyControl / sec-gpc); honor Sec-GPC and navigator.globalPrivacyControl.",
       "keepWhen": "Privacy middleware or client gate checking DNT without also enforcing Sec-GPC / navigator.globalPrivacyControl.",
       "dropWhen": "Code that checks globalPrivacyControl or sec-gpc alongside legacy DNT fallback."
@@ -2802,6 +2995,7 @@
       "ruleId": "marketo-legacy-soap-or-unbounded",
       "guideId": "marketo-engage-rest-integrations",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected legacy Marketo SOAP client (MktowsClient/mktows) or unbounded Promise.all fan-out to rest/v1/leads.json; migrate to REST bulk/sync APIs with bounded concurrency.",
       "keepWhen": "Marketo SOAP client usage or Promise.all(.map(...)) calling rest/v1/leads.json without a concurrency limiter.",
       "dropWhen": "Marketo REST integrations guarded by pLimit, concurrency, Semaphore, or maxConcurrent limits."
@@ -2810,6 +3004,7 @@
       "ruleId": "sfmc-legacy-v1-auth-or-soap",
       "guideId": "salesforce-marketing-cloud-apis",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected legacy SFMC v1 requestToken or SOAP Service.asmx endpoint; migrate to tenant-specific v2 OAuth2 (auth.marketingcloudapis.com/v2/token) and REST APIs.",
       "keepWhen": "SFMC integrations calling auth.exacttargetapis.com/v1/requestToken or webservice.exacttarget.com/Service.asmx.",
       "dropWhen": "Explicitly documented SOAP_BOUNDARY, QueryDefinition, or TriggeredSend boundary adapters."
@@ -2818,6 +3013,7 @@
       "ruleId": "client-only-json-ld-injection",
       "guideId": "structured-data-json-ld",
       "severity": "note",
+      "suite": "siteimprove",
       "message": "Detected client-side document.createElement('script') injecting application/ld+json; render Schema.org JSON-LD on the server so crawlers receive structured data on initial HTML.",
       "keepWhen": "Client JavaScript dynamically appending <script type='application/ld+json'> to the DOM.",
       "dropWhen": "Server-rendered <script type='application/ld+json'> markup."
@@ -2826,6 +3022,7 @@
       "ruleId": "ga4-legacy-ip-or-signals-backstop",
       "guideId": "google-analytics-ads-ip-consent-governance",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected legacy GA4 anonymize_ip/signals backstop or unmasked Measurement Protocol ip_override; enforce Consent Mode v2 (ad_user_data, ad_personalization) and mask ip_override before dispatch.",
       "keepWhen": "Legacy anonymize_ip, allow_google_signals: false, or allow_ad_personalization_signals: false without full Consent Mode v2 default, or /mp/collect payloads passing unmasked ip_override.",
       "dropWhen": "Full Consent Mode v2 default (ad_user_data and ad_personalization) initialized alongside gtag config, or Measurement Protocol ip_override anonymized before dispatch."
@@ -2834,6 +3031,7 @@
       "ruleId": "sgtm-unredacted-ads-ip-forwarding",
       "guideId": "google-analytics-ads-ip-consent-governance",
       "severity": "error",
+      "suite": "dxp-martech",
       "message": "Detected server-side GTM edge proxy forwarding raw client IP headers or Google Ads/Floodlight sGTM tags without ip_override redaction; mask client IPs at the proxy or strip ip_override via an sGTM transformation.",
       "keepWhen": "sGTM proxy forwarding raw CF-Connecting-IP/x-real-ip/clientIp into X-Forwarded-For without IP masking, or sGTM container JSON with Google Ads/Floodlight tags lacking an ip_override transformation.",
       "dropWhen": "Edge proxy invoking getAnonymizedIpAddress/anonymizeIp/maskIp/truncateIp/redactIp/ipAnonymizer or @ip-forwarding-consented, or sGTM container JSON declaring an ip_override transformation / AUGMENT_EVENT."
@@ -2842,14 +3040,533 @@
       "ruleId": "ga4-ads-missing-redaction-or-tcf",
       "guideId": "google-analytics-ads-ip-consent-governance",
       "severity": "warning",
+      "suite": "dxp-martech",
       "message": "Detected ads_data_redaction disabled, Consent Mode v2 default-denied gtag config missing ads_data_redaction: true, or Firebase Analytics initialized without setConsent(ad_user_data, ad_personalization).",
       "keepWhen": "ads_data_redaction set to false, gtag consent default denied paired with gtag config G-/AW- without ads_data_redaction true, or firebase/analytics getAnalytics() without setConsent(ad_user_data, ad_personalization).",
       "dropWhen": "ads_data_redaction set to true alongside Consent Mode v2 default, or Firebase Analytics wired with setConsent setting both ad_user_data and ad_personalization."
+    },
+    {
+      "ruleId": "sec-xss-unsafe-dom-sink",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-79",
+      "owasp": "A03:2021-Injection",
+      "securityCategory": "sast",
+      "message": "Detected unsafe DOM HTML injection sink (innerHTML, outerHTML, insertAdjacentHTML, document.write, or unguarded dangerouslySetInnerHTML); sanitize untrusted HTML with DOMPurify/Sanitizer or render safe React/DOM text nodes.",
+      "keepWhen": "Direct DOM HTML sink or dangerouslySetInnerHTML accepting potentially untrusted markup without sanitization.",
+      "dropWhen": "Uses DOMPurify.sanitize, Sanitizer, trustedTypes, sanitizeHtml, escapeHtml, serializeJsonLd, <script type='application/ld+json'>, or empty string reset."
+    },
+    {
+      "ruleId": "sec-eval-dynamic-code",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-95",
+      "owasp": "A03:2021-Injection",
+      "securityCategory": "sast",
+      "message": "Detected dynamic code execution (eval, new Function, or string-based setTimeout/setInterval); replace with structured JSON parsing, static dispatch maps, or function callbacks.",
+      "keepWhen": "Calls to eval(), new Function(), or setTimeout/setInterval with string code arguments.",
+      "dropWhen": "Function callbacks in setTimeout/setInterval or explicit @csp-evaluated-sandbox boundary markers."
+    },
+    {
+      "ruleId": "sec-hardcoded-secrets",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021-Auth Failures",
+      "securityCategory": "secrets",
+      "message": "Detected hardcoded private key, live cloud/API token, or secret exposed via a public client env prefix; rotate compromised credentials and move secrets to server-only environment variables.",
+      "keepWhen": "Private key PEM headers, live token prefixes, or NEXT_PUBLIC_/VITE_/REACT_APP_ env vars ending in _SECRET, _PRIVATE_KEY, _API_SECRET, _CLIENT_SECRET, or _SERVICE_ROLE.",
+      "dropWhen": "Placeholder strings (example, placeholder, your_, xxxx, dummy, mock, test_), .env.example files, or @secret-scan-ignore markers."
+    },
+    {
+      "ruleId": "sec-unsafe-url-or-open-redirect",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-601 / CWE-79",
+      "owasp": "A01:2021-Broken Access Control",
+      "securityCategory": "sast",
+      "message": "Detected unsafe javascript: URI or unvalidated open redirect from query/searchParams input; enforce https:/relative paths and validate redirect targets against an explicit origin allowlist.",
+      "keepWhen": "href/src/action using javascript: URIs, or server/client redirects consuming req.query, searchParams.get, or location.search without validation.",
+      "dropWhen": "Validated by isAllowedRedirectUrl, ALLOWED_HOSTS, .origin === checks, or static relative path literals."
+    },
+    {
+      "ruleId": "sec-external-link-or-subresource",
+      "guideId": "frontend-security-and-csp",
+      "severity": "warning",
+      "suite": "security",
+      "cwe": "CWE-353 / CWE-1022",
+      "owasp": "A05:2021-Misconfiguration",
+      "securityCategory": "config",
+      "message": "Detected external target=_blank link missing rel=noopener/noreferrer, external script missing Subresource Integrity (SRI), or insecure http:// subresource; harden external links and subresources.",
+      "keepWhen": "a[target=_blank] without rel noopener/noreferrer, external https:// script missing integrity=, or insecure http:// script/iframe/link.",
+      "dropWhen": "rel=noopener/noreferrer present, SRI integrity attribute present, exempt dynamic Martech/CMP scripts or @dynamic-third-party-script, or localhost/127.0.0.1/schema.org/w3.org."
+    },
+    {
+      "ruleId": "sec-cors-tls-or-csp-weakness",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-942 / CWE-295",
+      "owasp": "A05:2021-Misconfiguration",
+      "securityCategory": "config",
+      "message": "Detected wildcard CORS paired with credentials, disabled TLS certificate verification, or unsafe CSP script-src without nonces/strict-dynamic; tighten transport, origin, and script execution policies.",
+      "keepWhen": "Wildcard Access-Control-Allow-Origin * with credentials: true, rejectUnauthorized: false / NODE_TLS_REJECT_UNAUTHORIZED=0, or CSP script-src with unsafe-inline/unsafe-eval lacking nonce or strict-dynamic.",
+      "dropWhen": "NODE_ENV === development / isLocalDev guards, explicit origin allowlists, or CSP script-src protected by nonce- or strict-dynamic."
+    },
+    {
+      "ruleId": "seo-missing-meta-basics",
+      "guideId": "site-quality-links-and-seo-qa",
+      "severity": "warning",
+      "suite": "siteimprove",
+      "message": "Detected full HTML document missing or empty title, meta description, or single h1 heading; include unique metadata and exactly one h1 per page.",
+      "keepWhen": "Full HTML document (<html> + <head>) missing or empty <title>, missing or empty <meta name='description'>, or <body> with 0 or >1 <h1> headings.",
+      "dropWhen": ".md/.mdx documentation files, partial templates lacking <html>/<head>, framework metadata (generateMetadata, <Head>, <svelte:head>), or @partial-html-template."
+    },
+    {
+      "ruleId": "seo-canonical-or-noindex-risk",
+      "guideId": "site-quality-links-and-seo-qa",
+      "severity": "warning",
+      "suite": "siteimprove",
+      "message": "Detected full HTML document missing a canonical link or an unguarded noindex directive; declare rel=canonical and gate noindex directives behind staging/preview checks.",
+      "keepWhen": "Full HTML <head> missing <link rel='canonical'>, or <meta name='robots' content='...noindex...'> / X-Robots-Tag: noindex without staging/preview guard.",
+      "dropWhen": ".md/.mdx files, <link rel='canonical'> present, framework metadata, or noindex guarded by preview/staging/nonProd/noindex-intentional."
+    },
+    {
+      "ruleId": "qa-broken-or-empty-links",
+      "guideId": "site-quality-links-and-seo-qa",
+      "severity": "warning",
+      "suite": "siteimprove",
+      "message": "Detected broken/placeholder href (#, empty, javascript:void(0)), empty anchor without accessible text, or hardcoded localhost URL in markup attributes; replace with valid routes and descriptive labels.",
+      "keepWhen": "a[href=#], a[href=''], a[href='javascript:void(0)'], empty <a></a> missing accessible text/aria-label, or hardcoded localhost/127.0.0.1 in href/src/action.",
+      "dropWhen": "Named fragment links (href=#section), role=button on placeholder triggers, process.env fallbacks, or localhost-dev-ok markers."
+    },
+    {
+      "ruleId": "qa-placeholder-or-todo-content",
+      "guideId": "site-quality-links-and-seo-qa",
+      "severity": "note",
+      "suite": "siteimprove",
+      "message": "Detected placeholder copy (Lorem ipsum / coming soon placeholder / insert copy here) or visible TODO:/FIXME:/TBD: text in markup; replace draft copy before release.",
+      "keepWhen": "Lorem ipsum, coming soon placeholder, insert copy/title/image here, or visible HTML/JSX text containing TODO:/FIXME:/TBD:.",
+      "dropWhen": "Developer code comments (// TODO, /* TODO */, <!-- TODO -->, {/* TODO */}) or @placeholder-exempt markers."
+    },
+    {
+      "ruleId": "qa-image-dimensions-or-broken-src",
+      "guideId": "site-quality-links-and-seo-qa",
+      "severity": "warning",
+      "suite": "siteimprove",
+      "message": "Detected image with empty/placeholder src, img missing width/height dimensions (CLS risk), or unmuted autoplay video; specify intrinsic dimensions and mute autoplay media.",
+      "keepWhen": "<img>/<Image> with empty src='' or src='#', <img> missing width or height attributes, or <video autoplay> missing muted.",
+      "dropWhen": "Next.js <Image fill>, inline aspect-ratio or width/height CSS styles, or data-cls-managed attributes."
+    },
+    {
+      "ruleId": "qa-duplicate-dom-ids",
+      "guideId": "site-quality-links-and-seo-qa",
+      "severity": "error",
+      "suite": "siteimprove",
+      "message": "Detected duplicate static DOM id attribute within the same template/component; ensure every element id is unique for valid accessibility and anchor targeting.",
+      "keepWhen": "Multiple identical static id='...' attributes in the same HTML, JSX, Vue, Svelte, or Astro file.",
+      "dropWhen": "Dynamic IDs (id={...}, template interpolations), React useId(), or <svg><defs> symbol blocks."
+    },
+    {
+      "ruleId": "sec-command-or-sql-injection",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-78 / CWE-89",
+      "owasp": "A03:2021-Injection",
+      "securityCategory": "sast",
+      "message": "Detected interpolated shell command execution (exec/execSync/spawn shell:true) or raw SQL/NoSQL string interpolation ($queryRawUnsafe/.query/$where); use execFile/spawn without shell and parameterized queries.",
+      "keepWhen": "exec/execSync/spawn(shell:true) with template or + interpolation, raw SQL string concatenation/interpolation in .query/.execute/$queryRawUnsafe/$executeRawUnsafe, or MongoDB $where.",
+      "dropWhen": "Static literals without interpolation, parameterized queries ($1, ?, Prisma.sql, tagged sql`...`, or bind arrays), execFile/spawn without shell:true, or @injection-safe-checked."
+    },
+    {
+      "ruleId": "sec-path-traversal-or-ssrf",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-22 / CWE-918",
+      "owasp": "A10:2021-SSRF",
+      "securityCategory": "sast",
+      "message": "Detected unvalidated user input in filesystem path operations (fs/path.join/path.resolve) or server outbound requests (fetch/axios/http.request); enforce base-directory containment and hostname allowlists.",
+      "keepWhen": "fs.*/path.join/path.resolve consuming req.query/req.params/req.body/searchParams without base-dir containment, or server fetch/axios/http.request using unvalidated user URL/host input.",
+      "dropWhen": "startsWith(baseDir), path.basename, isSafePath/resolveSafePath containment, isAllowedUrl/ALLOWED_HOSTS/.hostname === SSRF allowlist, or static string literals."
+    },
+    {
+      "ruleId": "sec-prototype-pollution-or-deserialization",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-1321 / CWE-502",
+      "owasp": "A08:2021-Data Integrity",
+      "securityCategory": "sast",
+      "message": "Detected unsafe prototype mutation, unguarded dynamic object merge/assignment, or unsafe YAML/object deserialization (yaml.load/unserialize); guard __proto__/constructor keys and enforce JSON_SCHEMA.",
+      "keepWhen": "Explicit ['__proto__'] or .constructor.prototype mutation, unguarded dynamic obj[key] assignment in merge/assign helpers consuming untrusted input, or unsafe yaml.load/node-serialize unserialize.",
+      "dropWhen": "__proto__/constructor key guards, Object.hasOwn, Object.create(null), JSON_SCHEMA/yaml.safeLoad, or @prototype-safe."
+    },
+    {
+      "ruleId": "sec-insecure-cookie-or-session",
+      "guideId": "frontend-security-and-csp",
+      "severity": "warning",
+      "suite": "security",
+      "cwe": "CWE-614 / CWE-1004",
+      "owasp": "A05:2021-Misconfiguration",
+      "securityCategory": "config",
+      "message": "Detected session/auth/token cookie configured with httpOnly:false, secure:false, sameSite:none without secure:true, or Set-Cookie missing HttpOnly/Secure/SameSite flags; harden session cookie attributes.",
+      "keepWhen": "Session/auth/token cookies (Set-Cookie, cookies().set, res.cookie) disabling httpOnly/secure, using sameSite:'none' without secure:true, or raw Set-Cookie missing HttpOnly/Secure/SameSite.",
+      "dropWhen": "Non-sensitive cookies (theme, locale, consent, OptanonConsent, CookieConsent, @non-auth-cookie), httpOnly:true + secure:true + sameSite, or NODE_ENV conditional secure: flags."
+    },
+    {
+      "ruleId": "sec-package-supply-chain-hygiene",
+      "guideId": "frontend-security-and-csp",
+      "severity": "error",
+      "suite": "security",
+      "cwe": "CWE-1104 / CWE-829",
+      "owasp": "A06:2021-Vulnerable Components",
+      "securityCategory": "dependencies",
+      "message": "Detected package.json supply-chain risk (wildcard/unpinned version, insecure http:// or unpinned git dependency, risky install script, or known vulnerable package range); pin exact semver ranges and commit SHAs.",
+      "keepWhen": "package.json with wildcard/unpinned versions (*, latest, x, >= without upper bound), http:// or unpinned git dependencies lacking 40-hex commit SHA, risky preinstall/install/postinstall scripts, or vulnerable semver ranges.",
+      "dropWhen": "Pinned semver ranges, workspace:/file:/catalog: monorepo protocols, git+https://...#<40-hex-sha> commit pins, or @supply-chain-exempt."
+    }
+  ],
+  "wcagRules": [
+    {
+      "ruleId": "wcag-img-alt",
+      "criterion": "1.1.1",
+      "criterionName": "Non-text Content",
+      "level": "A",
+      "principle": "perceivable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Image or graphical control is missing a valid text alternative (alt, aria-label, or aria-labelledby) or uses a raw filename as alt text.",
+      "remediation": "Add descriptive alt text conveying the image purpose, or use alt=\"\" for purely decorative images.",
+      "keepWhen": "Visible <img>, <input type=\"image\">, or [role=\"img\"] missing alt/accessible name, broken image (naturalWidth === 0), or filename-like alt text.",
+      "dropWhen": "Decorative images marked with alt=\"\" (on <img>), role=\"presentation\"/\"none\", or hidden/aria-hidden=\"true\" subtrees."
+    },
+    {
+      "ruleId": "wcag-svg-accessible-name",
+      "criterion": "1.1.1",
+      "criterionName": "Non-text Content",
+      "level": "A",
+      "principle": "perceivable",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Non-hidden inline <svg> lacks an accessible name (<title>, aria-label, or aria-labelledby).",
+      "remediation": "Add aria-hidden=\"true\" if the SVG is decorative, or add role=\"img\" with a <title> or aria-label.",
+      "keepWhen": "Inline <svg> exposed to assistive technology without <title>, aria-label, or aria-labelledby.",
+      "dropWhen": "SVG or ancestor has aria-hidden=\"true\", role=\"presentation\"/\"none\", is inside <defs>/<symbol>, or is inside a hidden subtree."
+    },
+    {
+      "ruleId": "wcag-media-captions",
+      "criterion": "1.2.2",
+      "criterionName": "Captions (Prerecorded)",
+      "level": "A",
+      "principle": "perceivable",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "<video> element is missing a <track kind=\"captions\"> or <track kind=\"subtitles\"> track for spoken audio.",
+      "remediation": "Add a WebVTT captions track (<track kind=\"captions\" src=\"...\" srclang=\"en\" label=\"English\">) or mark silent background video muted and aria-hidden=\"true\".",
+      "keepWhen": "Prerecorded <video> content lacking captions or subtitles <track>.",
+      "dropWhen": "Muted decorative background video marked with muted and aria-hidden=\"true\"."
+    },
+    {
+      "ruleId": "wcag-color-contrast",
+      "criterion": "1.4.3",
+      "criterionName": "Contrast (Minimum)",
+      "level": "AA",
+      "principle": "perceivable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Text foreground/background color pair falls below the required WCAG contrast ratio (4.5:1 normal, 3.0:1 large text at AA; 7.0:1 / 4.5:1 at AAA).",
+      "remediation": "Darken foreground text or lighten/adjust background surface until contrast meets >= 4.5:1 (or >= 3.0:1 for >= 24px / >= 18.66px bold).",
+      "keepWhen": "Visible text element or CSS rule whose resolved foreground and composited background contrast ratio is below threshold.",
+      "dropWhen": "Elements inside display: none, visibility: hidden, [hidden], [inert], or visually-hidden .sr-only regions."
+    },
+    {
+      "ruleId": "wcag-non-text-contrast",
+      "criterion": "1.4.11",
+      "criterionName": "Non-text Contrast",
+      "level": "AA",
+      "principle": "perceivable",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Interactive UI control border or surface contrast against adjacent background is below 3.0:1.",
+      "remediation": "Increase border or control fill contrast to at least 3.0:1 against the adjacent surface so control boundaries remain discernible.",
+      "keepWhen": "Visible form inputs, checkboxes, selects, textareas, or boundary-dependent buttons with explicit border/background < 3.0:1 against surrounding surface.",
+      "dropWhen": "Disabled or hidden controls, or text-only links/buttons without boundary reliance."
+    },
+    {
+      "ruleId": "wcag-text-spacing-zoom",
+      "criterion": "1.4.4",
+      "criterionName": "Resize Text & Reflow",
+      "level": "AA",
+      "principle": "perceivable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Page restricts pinch-to-zoom, clips text in fixed-height overflow: hidden boxes, uses sub-10px body text, or overflows horizontally.",
+      "remediation": "Remove user-scalable=no and maximum-scale=1 from viewport meta, avoid fixed-height overflow: hidden on text blocks, and prevent horizontal overflow.",
+      "keepWhen": "Viewport meta disables zoom, CSS clips text or sets tiny font-size < 10px, or rendered viewport has horizontal scrollWidth > innerWidth.",
+      "dropWhen": "Icon-only containers, decorative dots, or deliberately scrollable horizontal strips (overflow-x: auto)."
+    },
+    {
+      "ruleId": "wcag-autoplay-audio",
+      "criterion": "1.4.2",
+      "criterionName": "Audio Control",
+      "level": "A",
+      "principle": "perceivable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Media element autoplays audio without muted or user-accessible pause/volume controls.",
+      "remediation": "Remove autoplay, add muted, or provide visible playback controls so users can pause or mute audio immediately.",
+      "keepWhen": "<audio autoplay> or <video autoplay> without muted and without controls.",
+      "dropWhen": "<video autoplay muted> or media without autoplay."
+    },
+    {
+      "ruleId": "wcag-keyboard-interactive",
+      "criterion": "2.1.1",
+      "criterionName": "Keyboard",
+      "level": "A",
+      "principle": "operable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Non-semantic clickable element or href-less <a> lacks keyboard focusability, interactive role, or keyboard event handler.",
+      "remediation": "Use a native <button type=\"button\"> or <a href=\"...\">, or add role=\"button\", tabindex=\"0\", and Enter/Space onKeyDown support.",
+      "keepWhen": "<div>, <span>, <li>, <td>, <img>, or <svg> with click handler missing role/tabindex/keyboard handler, or <a> with click handler missing href and role.",
+      "dropWhen": "Native <button>, <a href>, <input>, or elements with interactive role + tabindex >= 0 + keyboard handler, or disabled/hidden elements."
+    },
+    {
+      "ruleId": "wcag-positive-tabindex",
+      "criterion": "2.4.3",
+      "criterionName": "Focus Order",
+      "level": "A",
+      "principle": "operable",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Positive tabindex (> 0) overrides natural DOM focus order and disorients keyboard users.",
+      "remediation": "Remove positive tabindex values, reorder the DOM to match visual sequence, and use only tabindex=\"0\" or tabindex=\"-1\".",
+      "keepWhen": "Any element declaring a numeric tabindex greater than 0.",
+      "dropWhen": "tabindex=\"0\", tabindex=\"-1\", or dynamic JSX expressions."
+    },
+    {
+      "ruleId": "wcag-bypass-blocks",
+      "criterion": "2.4.1",
+      "criterionName": "Bypass Blocks",
+      "level": "A",
+      "principle": "operable",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Full document lacks a skip navigation link (<a href=\"#...\">) or <main> / [role=\"main\"] landmark to bypass repeated header/nav blocks.",
+      "remediation": "Add a skip-to-content link as the first focusable element in <body> pointing to <main id=\"main\">.",
+      "keepWhen": "Full HTML document missing both a skip link and <main> landmark, or containing <nav>/<header> navigation links without a skip link.",
+      "dropWhen": "HTML partials/fragments without <body> or documents containing a valid skip link and <main> landmark."
+    },
+    {
+      "ruleId": "wcag-document-title-lang",
+      "criterion": "2.4.2",
+      "criterionName": "Page Titled & Language of Page",
+      "level": "A",
+      "principle": "operable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Full document is missing a valid <html lang=\"...\"> attribute (SC 3.1.1) or non-empty <title> element (SC 2.4.2).",
+      "remediation": "Set a valid BCP-47 language code on <html lang=\"en\"> and provide a unique, descriptive <title> in <head>.",
+      "keepWhen": "Document with <html> missing lang attribute or full <head> missing non-empty <title>.",
+      "dropWhen": "Component partials without <html>, or Next.js/framework metadata exports handling <title> dynamically."
+    },
+    {
+      "ruleId": "wcag-focus-visible-suppressed",
+      "criterion": "2.4.7",
+      "criterionName": "Focus Visible",
+      "level": "AA",
+      "principle": "operable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Focus indicator is suppressed (outline: none / 0) without an equivalent :focus-visible outline, box-shadow, or border replacement.",
+      "remediation": "Restore a >= 2px high-contrast :focus-visible outline or box-shadow ring on all interactive controls.",
+      "keepWhen": "CSS suppresses outline on :focus/:focus-visible or interactive selectors without replacement box-shadow/border or active :focus-visible indicator.",
+      "dropWhen": "Programmatic focus containers (tabindex=\"-1\") or :focus rules paired with an unoverridden :focus-visible indicator."
+    },
+    {
+      "ruleId": "wcag-target-size-minimum",
+      "criterion": "2.5.8",
+      "criterionName": "Target Size (Minimum)",
+      "level": "AA",
+      "principle": "operable",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Interactive control target size is smaller than the WCAG 2.2 minimum of 24x24 CSS pixels.",
+      "remediation": "Increase width/height or padding of the interactive target (or wrap checkbox/radio in a larger <label>) to at least 24x24 CSS px.",
+      "keepWhen": "Visible standalone interactive control with explicit CSS or rendered bounding box < 24x24 CSS px.",
+      "dropWhen": "Inline prose links inside <p>/<li>/<dd>/<dt>/<blockquote>/<td>, checkbox/radio controls whose enclosing/associated <label> >= 24x24, or hidden subtrees."
+    },
+    {
+      "ruleId": "wcag-reduced-motion-guard",
+      "criterion": "2.3.3",
+      "criterionName": "Animation from Interactions",
+      "level": "AAA",
+      "principle": "operable",
+      "severity": "note",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Stylesheet defines animations, @keyframes, or smooth scrolling without a @media (prefers-reduced-motion: reduce) guard.",
+      "remediation": "Add a @media (prefers-reduced-motion: reduce) rule disabling or reducing animations and setting scroll-behavior: auto.",
+      "keepWhen": "CSS file or rendered document uses @keyframes, animation, or scroll-behavior: smooth without prefers-reduced-motion: reduce.",
+      "dropWhen": "Stylesheet includes @media (prefers-reduced-motion: reduce)."
+    },
+    {
+      "ruleId": "wcag-form-labels",
+      "criterion": "3.3.2",
+      "criterionName": "Labels or Instructions",
+      "level": "A",
+      "principle": "understandable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Form control (<input>, <select>, <textarea>) lacks a programmatic label (<label for>, enclosing <label>, aria-label, aria-labelledby, or title).",
+      "remediation": "Associate a visible <label for=\"...\"> (htmlFor in JSX) or wrap the control in <label>; placeholder alone is not an accessible label.",
+      "keepWhen": "Visible form input/select/textarea lacking <label for/htmlFor>, ancestor <label>, aria-label, aria-labelledby, or title.",
+      "dropWhen": "input[type=\"hidden\"|\"submit\"|\"reset\"|\"button\"|\"image\"], hidden/aria-hidden subtrees, or JSX props spread."
+    },
+    {
+      "ruleId": "wcag-heading-hierarchy",
+      "criterion": "1.3.1",
+      "criterionName": "Headings and Labels",
+      "level": "A",
+      "principle": "understandable",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Heading hierarchy skips a level (e.g. h1 to h3), contains an empty heading, or full document lacks a single visible <h1>.",
+      "remediation": "Maintain sequential heading levels (h1 -> h2 -> h3), ensure every heading has non-empty text, and keep one primary <h1> per page.",
+      "keepWhen": "Visible headings skip a level, have empty text, or full document has 0 or > 1 visible <h1> elements.",
+      "dropWhen": "Headings inside hidden subtrees or dynamic JSX headings."
+    },
+    {
+      "ruleId": "wcag-link-button-name",
+      "criterion": "4.1.2",
+      "criterionName": "Link Purpose & Button Name",
+      "level": "A",
+      "principle": "understandable",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Button or link has an empty accessible name, uses generic non-descriptive text (e.g., \"click here\", \"learn more\") without context, or uses a broken/placeholder href (\"#\", \"\", \"javascript:void(0)\") without role=\"button\" (SC 2.4.4 / 4.1.2).",
+      "remediation": "Provide descriptive visible text, an <img alt>, <svg><title>, or aria-label / aria-labelledby, and replace placeholder href=\"#\", \"\", or \"javascript:void(0)\" links with valid destinations or semantic <button type=\"button\"> controls.",
+      "keepWhen": "Visible <button>, <a href>, [role=\"button\"], or [role=\"link\"] with empty AccName 1.2 name, generic label lacking aria-label/aria-describedby, or <a> with broken/placeholder href (\"#\", \"\", \"javascript:void(0)\") when not role=\"button\".",
+      "dropWhen": "Hidden/inert subtrees, aria-hidden=\"true\", named fragment links (href=\"#section\"), explicit role=\"button\" widgets, or JSX components rendering dynamic {children} props."
+    },
+    {
+      "ruleId": "wcag-autocomplete-purpose",
+      "criterion": "1.3.5",
+      "criterionName": "Identify Input Purpose",
+      "level": "AA",
+      "principle": "understandable",
+      "severity": "note",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Personal user-data input (email, tel, name, postal-code) is missing an autocomplete attribute.",
+      "remediation": "Add the appropriate HTML autocomplete token (e.g. autocomplete=\"email\", \"tel\", \"given-name\", \"family-name\", \"postal-code\").",
+      "keepWhen": "Visible personal-data <input> missing autocomplete attribute.",
+      "dropWhen": "Non-personal inputs (search, filters, code filenames), readonly/disabled inputs, or hidden controls."
+    },
+    {
+      "ruleId": "wcag-landmarks-and-regions",
+      "criterion": "1.3.1",
+      "criterionName": "Landmarks and Regions",
+      "level": "A",
+      "principle": "robust",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Document is missing a <main> landmark, has multiple <main> landmarks without unique labels, or has multiple <nav> landmarks without distinguishing aria-label.",
+      "remediation": "Wrap primary page content in a single <main> landmark and add unique aria-label attributes when multiple <nav> or <main> regions exist.",
+      "keepWhen": "Full HTML document lacking <main>/[role=\"main\"], or having >= 2 visible <nav>/<main> landmarks without unique accessible labels.",
+      "dropWhen": "Partial templates lacking <body> or single uniquely labeled landmarks."
+    },
+    {
+      "ruleId": "wcag-aria-valid-roles-and-attrs",
+      "criterion": "4.1.2",
+      "criterionName": "Name, Role, Value",
+      "level": "A",
+      "principle": "robust",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Invalid ARIA role or aria-* attribute, missing required ARIA state, broken IDREF target, or aria-hidden=\"true\" wrapping focusable descendants.",
+      "remediation": "Use valid WAI-ARIA 1.2 roles/attributes with required states, verify referenced IDs exist, and never place aria-hidden=\"true\" on visible focusable elements.",
+      "keepWhen": "Unknown role, invalid aria-* attribute, missing required state (e.g., checkbox missing aria-checked), dangling IDREF in full doc, or active focusable inside aria-hidden=\"true\".",
+      "dropWhen": "Dynamic JSX attribute expressions ({...}), or focusable elements inside display: none / visibility: hidden / [hidden] / [inert] closed overlays."
+    },
+    {
+      "ruleId": "wcag-duplicate-ids",
+      "criterion": "4.1.1",
+      "criterionName": "Parsing / Unique IDs",
+      "level": "A",
+      "principle": "robust",
+      "severity": "error",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Duplicate static id attribute detected in the same document, breaking label associations and ARIA IDREFs.",
+      "remediation": "Ensure every static id attribute is unique within the document, or generate unique IDs with React useId().",
+      "keepWhen": "Two or more elements share the exact same static id attribute in the same file.",
+      "dropWhen": "Dynamic IDs (id={...}, id=\"${...}\"), React useId(), or <svg><defs> symbol blocks."
+    },
+    {
+      "ruleId": "wcag-table-semantics",
+      "criterion": "1.3.1",
+      "criterionName": "Table Semantics",
+      "level": "A",
+      "principle": "robust",
+      "severity": "warning",
+      "supportsStatic": true,
+      "supportsRendered": true,
+      "guideId": "wcag-accessibility-engineering",
+      "message": "Data <table> element is missing <th> header cells (or columnheader/rowheader roles).",
+      "remediation": "Add <thead> with <th scope=\"col\"> (or <th scope=\"row\">) headers, or mark purely visual layout tables role=\"presentation\".",
+      "keepWhen": "Visible data <table> without <th>, [role=\"columnheader\"], or [role=\"rowheader\"].",
+      "dropWhen": "Tables with role=\"presentation\" or role=\"none\", or hidden tables."
     }
   ],
   "evals": {
     "schemaVersion": "1.0.0",
-    "generatedAt": "2026-12-07T04:45:40.809Z",
+    "generatedAt": "2026-12-07T05:51:47.187Z",
     "corpusVersion": "1.0.0",
     "taskCount": 13,
     "calibration": {
@@ -3204,13 +3921,13 @@
           "Calling cookies() inside ISR target page"
         ],
         "baselinePassed": false,
-        "baselineFindings": 2,
+        "baselineFindings": 3,
         "goldenPassed": true,
         "goldenFindings": 0,
         "baselineSnippet": {
           "file": "src/app/layout.tsx",
           "code": "export function AntiFlickerHead() {\n  return (\n    <head>\n      <style>{`.async-hide { opacity: 0 !important }`}</style>\n      <script\n        dangerouslySetInnerHTML={{\n          __html: `setTimeout(function(){ document.documentElement.className = \"\"; }, 4000);`,\n        }}\n      />\n      <script src=\"https://cdn.optimizely.com/js/123456789.js\"></script>\n    </head>\n  );\n}",
-          "fileFindings": 2,
+          "fileFindings": 3,
           "totalFiles": 1,
           "siblingFiles": []
         },

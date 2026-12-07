@@ -9,6 +9,7 @@ import {
   writeMdgrc,
 } from "./lib/core/mdgrc.mjs";
 import { runLegacyScanCli, writeLegacyScanCliResult } from "./legacy-scan.mjs";
+import { runWcagScanCli, writeWcagScanCliResult } from "./wcag-scan.mjs";
 import { tokenize } from "./lib/rag/bm25.mjs";
 import { GUIDES } from "./lib/rag/guides.mjs";
 import { FeatureGateError, retrieveUseCase } from "./lib/rag/retrieve.mjs";
@@ -53,7 +54,9 @@ function getHelpText()         {
     "  search <query>                        Search guidance modules (max 10 JSON items)",
     "  list [-c <slug>] [--categories]       List published guides or category counts",
     "  retrieve <ids>                        Retrieve one or more guides (comma/space separated)",
-    "  legacy-scan [paths...] [options]      Scan codebase (--format text|json|markdown|sarif, --output, --fail-on-findings)",
+    "  legacy-scan [paths...] [options]      Scan codebase (--suite all|security|site-quality|siteimprove|dxp-martech, --format, --output, --fail-on-findings)",
+    "  security-scan [paths...] [options]    Run Snyk-style Security scan (code SAST, secrets, config, cookies & package.json supply-chain; CWE/OWASP; 16 rules)",
+    "  wcag-scan [paths-or-urls...] [opts]   Run Siteimprove-style Frontier WCAG 2.2 scanner (A/AA/AAA accessibility & digital quality, static + rendered + CDP; 22 rules)",
     "  analyze [paths...] [options]          Alias for legacy-scan",
     "  doctor [path] [--json]                Detect DX stack, .mdgrc, modernization score & recommended guides",
     "  install [options]                     Install modern-dx-guidance + modern-web-guidance locally",
@@ -400,6 +403,18 @@ export async function main(argv                    = process.argv.slice(2))     
     case "analyze": {
       const scanResult = await runLegacyScanCli([...rest]);
       return writeLegacyScanCliResult(scanResult);
+    }
+
+    case "security-scan": {
+      const scanResult = await runLegacyScanCli([...rest], {
+        defaultSuite: "security",
+      });
+      return writeLegacyScanCliResult(scanResult);
+    }
+
+    case "wcag-scan": {
+      const wcagResult = await runWcagScanCli([...rest]);
+      return writeWcagScanCliResult(wcagResult);
     }
 
     case "doctor": {

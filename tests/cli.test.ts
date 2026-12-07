@@ -76,6 +76,8 @@ describe("CLI black-box behavior (built modern-dx.mjs)", () => {
       assert.match(res.stdout, /list/);
       assert.match(res.stdout, /retrieve/);
       assert.match(res.stdout, /legacy-scan/);
+      assert.match(res.stdout, /security-scan/);
+      assert.match(res.stdout, /wcag-scan/);
       assert.match(res.stdout, /install/);
     }
 
@@ -126,7 +128,7 @@ describe("CLI black-box behavior (built modern-dx.mjs)", () => {
       id: string;
       description: string;
     }>;
-    assert.equal(allItems.length, 56, "catalog must contain all 56 guides");
+    assert.equal(allItems.length, 59, "catalog must contain all 59 guides");
     for (const item of allItems) {
       assert.deepEqual(Object.keys(item).sort(), ["description", "id"]);
     }
@@ -134,7 +136,7 @@ describe("CLI black-box behavior (built modern-dx.mjs)", () => {
     const singleCat = runCli(["list", "-c", "dxp"]);
     assert.equal(singleCat.status, 0);
     const dxpItems = assertSingleLinePerElementJsonArray(singleCat.stdout) as Array<{ id: string }>;
-    assert.equal(dxpItems.length, 6);
+    assert.equal(dxpItems.length, 7);
 
     const presalesCat = runCli(["list", "-c", "agency-presales"]);
     assert.equal(presalesCat.status, 0);

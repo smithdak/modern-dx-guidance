@@ -24,9 +24,11 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
 
     for (const inputName of [
       "path:",
+      "command:",
       "format:",
       "output-file:",
       "guide:",
+      "suite:",
       "max-files:",
       "fail-on-findings:",
       "node-version:",
@@ -53,8 +55,26 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     );
     assert.match(runScript, /set \+e/);
     assert.match(runScript, /legacy-scan\.mjs/);
+    assert.match(runScript, /wcag-scan\.mjs/);
+    assert.match(runScript, /legacy-scan\|security-scan\|wcag-scan/);
+    assert.match(runScript, /all\|security\|site-quality\|siteimprove\|dxp-martech/);
     assert.match(runScript, /GITHUB_OUTPUT/);
     assert.match(runScript, /GITHUB_STEP_SUMMARY/);
+
+    // Verify README.md Reusable GitHub Action snippet stays aligned with action.yml command & suite inputs
+    const readme = readRepoFile("README.md");
+    const actionSectionMatch = /### Reusable GitHub Action[\s\S]*?```yaml\r?\n([\s\S]*?)```/.exec(readme);
+    assert.ok(actionSectionMatch, "README.md must include a Reusable GitHub Action YAML snippet");
+    const readmeActionYaml = actionSectionMatch[1];
+    assert.match(readmeActionYaml, /^\s*command:\s*["']?(?:legacy-scan|security-scan|wcag-scan)["']?/m);
+    assert.match(readmeActionYaml, /^\s*suite:\s*["']?(?:all|security|site-quality|siteimprove|dxp-martech)["']?/m);
+    for (const key of [...readmeActionYaml.matchAll(/^\s*([a-z-]+):/gm)].map((m) => m[1])) {
+      if (key === "with") continue;
+      assert.ok(
+        actionYml.includes(`${key}:`),
+        `README.md Reusable GitHub Action key "${key}:" must exist in action.yml`,
+      );
+    }
   });
 
   it("validates ci.yml, sync-web.yml, and release.yml workflow contracts and permissions", () => {
@@ -157,14 +177,31 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     const appJs = readRepoFile("docs/app.js");
     const ipReadinessJs = readRepoFile("docs/ip-readiness.js");
     const legacyRulesJs = readRepoFile("docs/legacy-rules.js");
+    const wcagStudioJs = readRepoFile("docs/wcag-studio.js");
     const dataRaw = readRepoFile("docs/data.json");
 
     // Zero external CDN script/stylesheet references
     assert.equal(/<script[^>]+src=["']https?:\/\//i.test(html), false);
     assert.equal(/<link(?![^>]*\brel=["']canonical["'])[^>]+href=["']https?:\/\//i.test(html), false);
     assert.ok(css.length > 200);
-    assert.equal(/\binnerHTML\b/.test(appJs), false, "docs/app.js must avoid innerHTML for XSS safety");
-    assert.equal(/\binnerHTML\b/.test(ipReadinessJs), false, "docs/ip-readiness.js must avoid innerHTML for XSS safety");
+    assert.ok(wcagStudioJs.length > 200);
+    for (const jsName of fs
+      .readdirSync(path.join(REPO_ROOT, "docs"))
+      .filter((f) => f.endsWith(".js"))) {
+      const jsContent = readRepoFile(`docs/${jsName}`);
+      assert.equal(
+        /(?:from\s+|import\s*\(?\s*)["']\.[^"']+\.ts["']/.test(jsContent),
+        false,
+        `docs/${jsName} must have zero unrewritten .ts imports`,
+      );
+      if (jsName !== "legacy-rules.js" && jsName !== "security-siteimprove-rules.js") {
+        assert.equal(
+          /\b(?:innerHTML|outerHTML)\b|\bdocument\.write(?:ln)?\b/.test(jsContent),
+          false,
+          `docs/${jsName} must avoid innerHTML/outerHTML/document.write sinks`,
+        );
+      }
+    }
     const cssWithoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
     assert.equal(
       /\btransition:\s*all\b/i.test(cssWithoutComments),
@@ -274,13 +311,17 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     const expected = buildDocsData(REPO_ROOT);
 
     assert.deepEqual(parsed, expected, "docs/data.json is out of sync with buildDocsData(); run npm run build:docs");
-    assert.equal(parsed.stats.dxGuideCount, 56);
+    assert.equal(parsed.stats.dxGuideCount, 59);
     assert.equal(parsed.stats.categoryCount, VALID_CATEGORIES.length);
     assert.equal(parsed.stats.legacyRuleCount, LEGACY_RULES.length);
-    assert.equal(parsed.stats.legacyRuleCount, 33);
+    assert.equal(parsed.stats.legacyRuleCount, 50);
+    assert.equal(parsed.stats.securityRuleCount, 16);
+    assert.equal(parsed.stats.siteQualityRuleCount, 7);
+    assert.equal(parsed.stats.wcagRuleCount, 22);
     assert.equal(parsed.stats.evalTaskCount, 13);
-    assert.equal(parsed.guides.length, 56);
-    assert.equal(parsed.rules.length, 33);
+    assert.equal(parsed.guides.length, 59);
+    assert.equal(parsed.rules.length, 50);
+    assert.equal(parsed.wcagRules.length, 22);
     assert.equal(parsed.evals.tasks.length, 13);
     const featuredIpGuide = parsed.guides.find(
       (g) => g.id === "google-analytics-ads-ip-consent-governance",

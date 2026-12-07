@@ -1,9 +1,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import {
+  getRuleSuite,
   LEGACY_RULES,
   scanFileContent,
   type LegacyFinding,
+  type RuleSuite,
 } from "./rules.ts";
 
 export interface LegacyScanGuideGroup {
@@ -17,6 +19,7 @@ export interface LegacyScanResult {
   scannedFileCount: number;
   eligibleFileCount: number;
   targets: string[];
+  suiteFilter?: RuleSuite;
   note: string;
   guides: LegacyScanGuideGroup[];
 }
@@ -24,6 +27,7 @@ export interface LegacyScanResult {
 export interface LegacyScanOptions {
   targets: string[];
   guideFilter?: string;
+  suiteFilter?: RuleSuite;
   maxFiles?: number;
   includeSkills?: boolean;
   cwd?: string;
@@ -55,6 +59,16 @@ const SELF_REPO_IGNORED_DIR_NAMES = new Set<string>([
 
 const SELF_REPO_IGNORED_REL_FILES = new Set<string>([
   "src/legacy-scan/rules.ts",
+  "src/legacy-scan/security-siteimprove-rules.ts",
+  "src/wcag-scan/rules.ts",
+  "src/wcag-scan/analyzer.ts",
+  "src/wcag-scan/dom-parser.ts",
+  "src/wcag-scan/contrast.ts",
+  "src/wcag-scan/cdp-client.ts",
+  "src/wcag-scan/render-engine.ts",
+  "src/wcag-scan/scanner.ts",
+  "src/wcag-scan/reporters.ts",
+  "src/wcag-scan/cli.ts",
   "src/cli/doctor.ts",
   "CHANGELOG.md",
   "CONTRIBUTING.md",
@@ -252,6 +266,12 @@ export function scanTargets(options: LegacyScanOptions): LegacyScanResult {
       if (options.guideFilter && hit.guideId !== options.guideFilter) {
         continue;
       }
+      if (
+        options.suiteFilter &&
+        getRuleSuite(hit.finding.ruleId) !== options.suiteFilter
+      ) {
+        continue;
+      }
       const list = grouped.get(hit.guideId) ?? [];
       list.push(hit.finding);
       grouped.set(hit.guideId, list);
@@ -278,7 +298,13 @@ export function scanTargets(options: LegacyScanOptions): LegacyScanResult {
   if (maxFiles > 0 && eligibleFiles.length > maxFiles) {
     note = `Scanned ${loaded.length} of ${eligibleFiles.length} eligible files due to --max-files ${maxFiles}. ${note}`;
   } else if (totalFindings === 0) {
-    note = "No deprecated DXP, commerce, or Martech patterns detected.";
+    if (options.suiteFilter === "security") {
+      note = "No Snyk-style security vulnerabilities (SAST, secrets, config, supply-chain) or insecure DXP/Martech patterns detected.";
+    } else if (options.suiteFilter === "siteimprove") {
+      note = "No Siteimprove-style Site Quality or Technical SEO issues detected.";
+    } else {
+      note = "No deprecated DXP, commerce, or Martech patterns detected.";
+    }
   }
 
   return {
@@ -286,6 +312,7 @@ export function scanTargets(options: LegacyScanOptions): LegacyScanResult {
     scannedFileCount: loaded.length,
     eligibleFileCount: eligibleFiles.length,
     targets: targets.map((t) => toPosixPath(t)),
+    ...(options.suiteFilter ? { suiteFilter: options.suiteFilter } : {}),
     note,
     guides,
   };

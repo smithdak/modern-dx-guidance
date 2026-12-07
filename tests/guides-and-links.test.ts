@@ -15,14 +15,14 @@ const EXPECTED_GUIDE_COUNTS: Record<string, number> = {
   "agency-presales": 4,
   "agency-delivery": 9,
   "agency-practice": 4,
-  dxp: 6,
+  dxp: 7,
   commerce: 5,
   analytics: 4,
   cdp: 5,
   personalization: 5,
   privacy: 5,
   "crm-integrations": 4,
-  "technical-seo": 5,
+  "technical-seo": 7,
 };
 
 const REQUIRED_SECTIONS = [
@@ -147,7 +147,7 @@ function assertNoNonCodingMarops(text: string, context: string): void {
 }
 
 describe("Guidance corpus, built skills, markdown links, and negative-scope integrity", () => {
-  it("validates all 56 source guides (frontmatter, 7 required body elements, GUIDE_REF targets, and negative scope)", () => {
+  it("validates all 59 source guides (frontmatter, 7 required body elements, GUIDE_REF targets, and negative scope)", () => {
     assert.equal(VALID_CATEGORIES.length, 11);
 
     const allGuideIds = new Set<string>();
@@ -262,7 +262,7 @@ describe("Guidance corpus, built skills, markdown links, and negative-scope inte
       }
     }
 
-    assert.equal(allGuideIds.size, 56, "Total guide count must be 56");
+    assert.equal(allGuideIds.size, 59, "Total guide count must be 59");
 
     // Verify all {{ GUIDE_REF(...) }} macros reference valid guide IDs
     const guideRefRegex = /\{\{\s*GUIDE_REF\(\s*['"]([a-z0-9-]+)['"]\s*\)\s*\}\}/g;

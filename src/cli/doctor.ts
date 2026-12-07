@@ -7,12 +7,14 @@ import {
   type MdgrcConfig,
 } from "../core/mdgrc.ts";
 import { computeModernizationScore } from "../legacy-scan/reporters.ts";
+import { getRuleSuite } from "../legacy-scan/rules.ts";
 import {
   getKnownScanGuideIds,
   scanTargets,
   toPosixPath,
 } from "../legacy-scan/scanner.ts";
 import { GUIDES } from "../rag/guides.ts";
+import { analyzeStaticSource } from "../wcag-scan/analyzer.ts";
 
 export interface DoctorGuideRecommendation {
   id: string;
@@ -245,6 +247,131 @@ function hasMarkerPrefix(markers: Set<string>, prefix: string): boolean {
   return false;
 }
 
+const DOCTOR_IGNORED_DIRS = new Set<string>([
+  "node_modules",
+  ".git",
+  "dist",
+  ".next",
+  "build",
+  "coverage",
+  ".agents",
+  ".claude",
+  ".cursor",
+  ".codex",
+  ".gemini",
+]);
+
+const DOCTOR_SELF_REPO_IGNORED_DIRS = new Set<string>([
+  "docs",
+  "evals",
+  "guides",
+  "skills",
+  "skills-src",
+  "tests",
+  "vendor",
+]);
+
+const UI_FILE_EXTENSIONS = new Set<string>([
+  ".html",
+  ".htm",
+  ".tsx",
+  ".jsx",
+  ".vue",
+  ".svelte",
+  ".astro",
+]);
+
+const CSS_FILE_EXTENSIONS = new Set<string>([".css", ".scss", ".less"]);
+
+function isSelfGuidanceRepoDir(dirPath: string): boolean {
+  const pkgPath = path.join(dirPath, "package.json");
+  if (!existsSync(pkgPath)) {
+    return false;
+  }
+  try {
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { name?: unknown };
+    return pkg.name === "modern-dx-guidance";
+  } catch {
+    return false;
+  }
+}
+
+function detectFrontendUiSurface(targetDir: string): {
+  hasUiFiles: boolean;
+  hasWcagStaticFindings: boolean;
+} {
+  const selfRepo = isSelfGuidanceRepoDir(targetDir);
+  let hasUiFiles = false;
+  let hasWcagStaticFindings = false;
+  let inspectedFiles = 0;
+  const MAX_INSPECTED_FILES = 300;
+
+  const walk = (dir: string): void => {
+    if (hasUiFiles && hasWcagStaticFindings) {
+      return;
+    }
+    if (inspectedFiles >= MAX_INSPECTED_FILES) {
+      return;
+    }
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+        a.name.localeCompare(b.name),
+      );
+    } catch {
+      return;
+    }
+
+    for (const entry of entries) {
+      if (hasUiFiles && hasWcagStaticFindings) {
+        return;
+      }
+      if (inspectedFiles >= MAX_INSPECTED_FILES) {
+        return;
+      }
+      if (entry.isDirectory()) {
+        if (DOCTOR_IGNORED_DIRS.has(entry.name)) {
+          continue;
+        }
+        if (selfRepo && DOCTOR_SELF_REPO_IGNORED_DIRS.has(entry.name)) {
+          continue;
+        }
+        walk(path.join(dir, entry.name));
+      } else if (entry.isFile()) {
+        const ext = path.extname(entry.name).toLowerCase();
+        const isUi = UI_FILE_EXTENSIONS.has(ext);
+        const isCss = CSS_FILE_EXTENSIONS.has(ext);
+        if (!isUi && !isCss) {
+          continue;
+        }
+        if (isUi) {
+          hasUiFiles = true;
+        }
+        inspectedFiles++;
+        if (!hasWcagStaticFindings) {
+          const fullPath = path.join(dir, entry.name);
+          try {
+            const st = statSync(fullPath);
+            if (st.size <= 512 * 1024) {
+              const rel = toPosixPath(path.relative(targetDir, fullPath));
+              const content = readFileSync(fullPath, "utf8");
+              const findings = analyzeStaticSource(rel, content, { level: "AA" });
+              if (findings.length > 0) {
+                hasWcagStaticFindings = true;
+              }
+            }
+          } catch {
+            // ignore unreadable files
+          }
+        }
+      }
+    }
+  };
+
+  walk(targetDir);
+  return { hasUiFiles, hasWcagStaticFindings };
+}
+
 function getValidGuideIdSet(): Set<string> {
   const known = getKnownScanGuideIds();
   for (const g of GUIDES) {
@@ -276,12 +403,22 @@ export function runDoctor(options?: { targetDir?: string }): DoctorReport {
 
   const ruleFrequency = new Map<string, number>();
   const triggeredRuleIds = new Set<string>();
+  let hasSecurityFindings = false;
+  let hasSiteimproveFindings = false;
   for (const group of scanResult.guides) {
     for (const f of group.findings) {
       triggeredRuleIds.add(f.ruleId);
       ruleFrequency.set(f.ruleId, (ruleFrequency.get(f.ruleId) ?? 0) + 1);
+      const suite = getRuleSuite(f.ruleId);
+      if (suite === "security") {
+        hasSecurityFindings = true;
+      } else if (suite === "siteimprove") {
+        hasSiteimproveFindings = true;
+      }
     }
   }
+  const { hasUiFiles, hasWcagStaticFindings } =
+    detectFrontendUiSurface(absTarget);
   const topRuleIds = Array.from(ruleFrequency.entries())
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 10)
@@ -827,11 +964,40 @@ export function runDoctor(options?: { targetDir?: string }): DoctorReport {
       "high",
     );
   }
-  if (frameworks.size > 0) {
+  const hasFrontendSurface = frameworks.size > 0 || hasUiFiles;
+
+  if (hasFrontendSurface) {
     addGuide(
       "structured-data-json-ld",
       "Server-rendered Schema.org JSON-LD for storefront/web framework",
       "medium",
+    );
+  }
+  if (hasFrontendSurface || hasSecurityFindings) {
+    addGuide(
+      "frontend-security-and-csp",
+      hasSecurityFindings
+        ? "Snyk-style security vulnerabilities detected (SAST, secrets, config/cookies, or package.json supply-chain)"
+        : "Snyk-style application security hygiene (SAST, secrets, CSP, cookies & package.json supply-chain)",
+      hasSecurityFindings ? "high" : "medium",
+    );
+  }
+  if (hasFrontendSurface || hasSiteimproveFindings) {
+    addGuide(
+      "site-quality-links-and-seo-qa",
+      hasSiteimproveFindings
+        ? "Site Quality & Technical SEO issues (metadata, canonicals, broken links, CLS, duplicate IDs) detected"
+        : "Pre-release site quality, link integrity & technical SEO QA checks (--suite site-quality)",
+      hasSiteimproveFindings ? "high" : "medium",
+    );
+  }
+  if (hasFrontendSurface || hasWcagStaticFindings) {
+    addGuide(
+      "wcag-accessibility-engineering",
+      hasWcagStaticFindings
+        ? "Siteimprove-style WCAG 2.2 accessibility & quality issues detected in static markup or CSS"
+        : "Siteimprove-style WCAG 2.2 Level A/AA/AAA accessibility & digital quality engineering (contrast, targets, keyboard & ARIA)",
+      hasWcagStaticFindings ? "high" : "medium",
     );
   }
 
@@ -871,6 +1037,21 @@ export function runDoctor(options?: { targetDir?: string }): DoctorReport {
     `npx -y modern-dx-guidance@latest retrieve "${topGuideIds}"`,
     `npx -y modern-dx-guidance@latest legacy-scan . --format markdown`,
   ];
+  if (hasFrontendSurface || hasSecurityFindings) {
+    nextCommands.push(
+      `npx -y modern-dx-guidance@latest security-scan . --format markdown`,
+    );
+  }
+  if (hasFrontendSurface || hasWcagStaticFindings || hasSiteimproveFindings) {
+    nextCommands.push(
+      `npx -y modern-dx-guidance@latest wcag-scan . --format markdown`,
+    );
+  }
+  if (hasSiteimproveFindings) {
+    nextCommands.push(
+      `npx -y modern-dx-guidance@latest legacy-scan . --suite site-quality --format markdown`,
+    );
+  }
 
   return {
     targetDir: toPosixPath(absTarget),
@@ -954,7 +1135,7 @@ export function runDoctorCli(args: readonly string[]): DoctorCliOutput {
         exitCode: 0,
         stdout:
           "Usage: modern-dx-guidance doctor [path] [options]\n\n" +
-          "Inspect workspace dependencies, config markers, .mdgrc, and legacy patterns offline.\n\n" +
+          "Inspect workspace dependencies, config markers, .mdgrc, legacy/security/site-quality patterns, and WCAG 2.2 surface offline.\n\n" +
           "Options:\n" +
           "  --json       Output structured DoctorReport JSON\n" +
           "  -h, --help   Show help\n",

@@ -14,32 +14,34 @@ Install the unified bundle (`modern-dx-guidance` + `modern-web-guidance`) into `
 npx -y modern-dx-guidance@latest install
 ```
 
-Run corpus discovery, retrieval, stack detection, and deterministic legacy scanning offline:
+Run corpus discovery, retrieval, stack detection, Snyk-style security scanning, Siteimprove-style WCAG 2.2 auditing, and deterministic legacy scanning offline:
 
 ```sh
 npx -y modern-dx-guidance@latest search "sitecoreai content sdk"
 npx -y modern-dx-guidance@latest list -c agency-delivery
 npx -y modern-dx-guidance@latest retrieve "google-consent-mode-v2"
 npx -y modern-dx-guidance@latest doctor . --json
-npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output modern-dx-results.sarif
+npx -y modern-dx-guidance@latest security-scan . --format sarif --output security.sarif
+npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format markdown
+npx -y modern-dx-guidance@latest legacy-scan . --suite all --format sarif --output modern-dx-results.sarif
 ```
 
 ## Machine-Readable Index
 
-- [Corpus & Rule Index JSON](https://smithdak.github.io/modern-dx-guidance/data.json): Complete machine-readable catalog of 56 DX guides, 214 vendored web guides, 33 deterministic legacy-scan rules, and 13 calibrated evals.
-- [Static Docs Explorer](https://smithdak.github.io/modern-dx-guidance/): Offline-ready browser workbench for searching guides, running live legacy checks, and generating `.mdgrc` policies.
+- [Corpus & Rule Index JSON](https://smithdak.github.io/modern-dx-guidance/data.json): Complete machine-readable catalog of 59 DX guides, 214 vendored web guides, 50 deterministic legacy/security/quality rules (including 16 Snyk-style CWE/OWASP security rules & 7 site-quality rules), 22 Siteimprove-style WCAG 2.2 rules, and 13 calibrated evals.
+- [Static Docs Explorer](https://smithdak.github.io/modern-dx-guidance/): Offline-ready browser workbench for searching guides, running Snyk-style security & Siteimprove-style WCAG 2.2 audits, testing IP readiness, and generating `.mdgrc` policies.
 - [GitHub Repository](https://github.com/smithdak/modern-dx-guidance): Source repository (Apache-2.0 for first-party DX code/guides; Apache-2.0 & CC-BY-4.0 for vendored web guidance).
 
 ## Skill Packs (6)
 
-- `modern-dx-guidance` (`guides/modern-dx-guidance/SKILL.md`): Primary monoskill with offline hybrid search (`BM25 + TF-IDF + RRF k=60`), `.mdgrc`-aware guide retrieval, catalog browser, `doctor`, and `legacy-scan` across all 56 DX guides.
+- `modern-dx-guidance` (`guides/modern-dx-guidance/SKILL.md`): Primary monoskill with offline hybrid search (`BM25 + TF-IDF + RRF k=60`), `.mdgrc`-aware guide retrieval, catalog browser, `doctor`, `security-scan`, `wcag-scan`, and `legacy-scan` across all 59 DX guides.
 - `modern-web-guidance` (`vendor/modern-web-guidance/skill/SKILL.md`): Vendored GoogleChrome `modern-web-guidance` skill across 214 modern HTML, CSS, browser API, accessibility, and Core Web Vitals guides.
 - `dxp-platform-architecture` (`skills-src/dxp-platform-architecture/SKILL.md`): Multi-team governance, composable BFF/preview/revalidation, SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM Edge Delivery Services.
 - `composable-commerce-checkout` (`skills-src/composable-commerce-checkout/SKILL.md`): Shopify Hydrogen & Functions, commercetools Composable Commerce & Checkout SDK, Adobe Commerce Drop-ins/API Mesh/App Builder, OrderCloud & Configured Commerce.
 - `martech-privacy-telemetry` (`skills-src/martech-privacy-telemetry/SKILL.md`): Consent Mode v2, TCF/GPP/`Sec-GPC`, GA4 Measurement Protocol v2, server-side GTM, RudderStack/Snowplow/OTel, Segment/Sitecore CDP/AEP/ODP, Edge flags, HubSpot/Marketo/SFMC, JSON-LD & Merchant API v1.
 - `agency-consulting-operations` (`skills-src/agency-consulting-operations/SKILL.md`): Pre-sales/RFPs/discovery/SOWs/ARB, delivery operations/QA/release/managed services, agentic tool boundaries/evals, and practice ops/accelerators/partner co-sell.
 
-## DX Guides by Domain (11 Domains, 56 Guides)
+## DX Guides by Domain (11 Domains, 59 Guides)
 
 ### `agency-presales` (4)
 
@@ -67,10 +69,11 @@ npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output modern-dx
 - [reusable-accelerators-and-ip-governance](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-practice/reusable-accelerators-and-ip-governance.md): Reusable Accelerators & IP Governance (`guides/agency-practice/reusable-accelerators-and-ip-governance.md`)
 - [knowledge-management-and-partner-cosell](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-practice/knowledge-management-and-partner-cosell.md): Knowledge Management & Partner Co-Sell Programs (`guides/agency-practice/knowledge-management-and-partner-cosell.md`)
 
-### `dxp` (6)
+### `dxp` (7)
 
 - [dxp](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/dxp.md): Composable Digital Experience Platforms (`guides/dxp/dxp.md`)
 - [dxp-preview-and-revalidation](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/dxp-preview-and-revalidation.md): DXP Preview Sessions & On-Demand Cache Revalidation (`guides/dxp/dxp-preview-and-revalidation.md`)
+- [frontend-security-and-csp](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/frontend-security-and-csp.md): Frontend Security, SAST, Secrets, CSP, Cookies & Supply-Chain Hygiene (`guides/dxp/frontend-security-and-csp.md`)
 - [sitecore-xm-cloud-content-sdk](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/sitecore-xm-cloud-content-sdk.md): SitecoreAI with Content SDK (`guides/dxp/sitecore-xm-cloud-content-sdk.md`)
 - [optimizely-cms-saas-graph](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/optimizely-cms-saas-graph.md): Optimizely CMS (SaaS) & Optimizely Graph (`guides/dxp/optimizely-cms-saas-graph.md`)
 - [contentful-sanity-headless-patterns](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/contentful-sanity-headless-patterns.md): Contentful & Sanity Headless DXP Patterns (`guides/dxp/contentful-sanity-headless-patterns.md`)
@@ -122,13 +125,15 @@ npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output modern-dx
 - [marketo-engage-rest-integrations](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/crm-integrations/marketo-engage-rest-integrations.md): Adobe Marketo Engage REST Integrations (`guides/crm-integrations/marketo-engage-rest-integrations.md`)
 - [salesforce-marketing-cloud-apis](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/crm-integrations/salesforce-marketing-cloud-apis.md): Salesforce Marketing Cloud Engagement APIs (`guides/crm-integrations/salesforce-marketing-cloud-apis.md`)
 
-### `technical-seo` (5)
+### `technical-seo` (7)
 
 - [technical-seo](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/technical-seo.md): Technical SEO & Core Web Vitals Engineering (`guides/technical-seo/technical-seo.md`)
 - [structured-data-json-ld](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/structured-data-json-ld.md): Server-Rendered Schema.org JSON-LD Structured Data (`guides/technical-seo/structured-data-json-ld.md`)
 - [sitemaps-robots-hreflang-canonicals](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/sitemaps-robots-hreflang-canonicals.md): Dynamic Sharded Sitemaps, Edge `robots.txt`, `hreflang` & Canonicals (`guides/technical-seo/sitemaps-robots-hreflang-canonicals.md`)
 - [first-party-attribution-google-merchant-api](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/first-party-attribution-google-merchant-api.md): First-Party Attribution Capture & Google Merchant API v1 (`guides/technical-seo/first-party-attribution-google-merchant-api.md`)
 - [agentic-discovery-and-llms-txt](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/agentic-discovery-and-llms-txt.md): Agentic Discovery, `llms.txt`, Machine-Readable Feeds & Structured Metadata (`guides/technical-seo/agentic-discovery-and-llms-txt.md`)
+- [site-quality-links-and-seo-qa](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/site-quality-links-and-seo-qa.md): Site Quality, Broken Links, Media Dimensions & SEO QA (`guides/technical-seo/site-quality-links-and-seo-qa.md`)
+- [wcag-accessibility-engineering](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/wcag-accessibility-engineering.md): WCAG 2.2 Accessibility Engineering (`guides/technical-seo/wcag-accessibility-engineering.md`)
 
 ## Scope Exclusions
 

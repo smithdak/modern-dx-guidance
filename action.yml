@@ -10,6 +10,10 @@ inputs:
     description: "Target file or directory path to scan"
     required: false
     default: "."
+  command:
+    description: "Scanner command to run: legacy-scan, security-scan, or wcag-scan"
+    required: false
+    default: "legacy-scan"
   format:
     description: "Output report format: sarif, markdown, json, or text"
     required: false
@@ -19,15 +23,19 @@ inputs:
     required: false
     default: "modern-dx-results.sarif"
   guide:
-    description: "Optional guide ID filter to limit findings to a single guide"
+    description: "Optional guide ID filter (for legacy-scan/security-scan) to limit findings to a single guide"
     required: false
     default: ""
+  suite:
+    description: "Optional rule suite filter (for legacy-scan): all, security, site-quality, siteimprove, or dxp-martech"
+    required: false
+    default: "all"
   max-files:
     description: "Maximum number of eligible files to scan (0 = unlimited)"
     required: false
     default: "0"
   fail-on-findings:
-    description: "Fail the action (exit 1) when one or more legacy findings are detected"
+    description: "Fail the action (exit 1) when one or more findings are detected"
     required: false
     default: "false"
   node-version:
@@ -37,10 +45,10 @@ inputs:
 
 outputs:
   total-findings:
-    description: "Total number of legacy pattern findings detected"
+    description: "Total number of findings detected"
     value: ${{ steps.scan.outputs.total-findings }}
   modernization-score:
-    description: "Computed 0-100 Modernization Score"
+    description: "Computed 0-100 Modernization or Accessibility & Quality Score"
     value: ${{ steps.scan.outputs.modernization-score }}
   report-file:
     description: "Path to the generated report file"
@@ -54,28 +62,77 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
 
-    - name: Run Modern DX legacy-scan
+    - name: Run Modern DX scan
       id: scan
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
         INPUT_PATH: ${{ inputs.path }}
+        INPUT_COMMAND: ${{ inputs.command }}
         INPUT_FORMAT: ${{ inputs.format }}
         INPUT_OUTPUT_FILE: ${{ inputs.output-file }}
         INPUT_GUIDE: ${{ inputs.guide }}
+        INPUT_SUITE: ${{ inputs.suite }}
         INPUT_MAX_FILES: ${{ inputs.max-files }}
         INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
       run: |
         set +e
-        ARGS=("$INPUT_PATH" "--format" "$INPUT_FORMAT" "--output" "$INPUT_OUTPUT_FILE")
-        if [ -n "$INPUT_GUIDE" ]; then
-          ARGS+=("--guide" "$INPUT_GUIDE")
-        fi
-        if [ -n "$INPUT_MAX_FILES" ] && [ "$INPUT_MAX_FILES" != "0" ]; then
-          ARGS+=("--max-files" "$INPUT_MAX_FILES")
+        case "$INPUT_COMMAND" in
+          legacy-scan|security-scan|wcag-scan) ;;
+          *)
+            echo "Error: Invalid command '$INPUT_COMMAND'. Valid commands: legacy-scan, security-scan, wcag-scan." >&2
+            exit 1
+            ;;
+        esac
+
+        case "$INPUT_SUITE" in
+          ""|all|security|site-quality|siteimprove|dxp-martech) ;;
+          *)
+            echo "Error: Invalid suite '$INPUT_SUITE'. Valid suites: all, security, site-quality, siteimprove, dxp-martech." >&2
+            exit 1
+            ;;
+        esac
+
+        case "$INPUT_FORMAT" in
+          sarif|markdown|json|text) ;;
+          *)
+            echo "Error: Invalid format '$INPUT_FORMAT'. Valid formats: sarif, markdown, json, text." >&2
+            exit 1
+            ;;
+        esac
+
+        build_scan_args() {
+          local fmt="$1"
+          local out="$2"
+          SCAN_ARGS=("$INPUT_PATH" "--format" "$fmt" "--output" "$out")
+          if [ "$INPUT_COMMAND" = "wcag-scan" ]; then
+            SCAN_ARGS=("$INPUT_PATH" "--mode" "static" "--no-browser" "--format" "$fmt" "--output" "$out")
+          elif [ "$INPUT_COMMAND" = "security-scan" ]; then
+            SCAN_ARGS+=("--suite" "security")
+            if [ -n "$INPUT_GUIDE" ]; then
+              SCAN_ARGS+=("--guide" "$INPUT_GUIDE")
+            fi
+          else
+            if [ -n "$INPUT_GUIDE" ]; then
+              SCAN_ARGS+=("--guide" "$INPUT_GUIDE")
+            fi
+            if [ -n "$INPUT_SUITE" ] && [ "$INPUT_SUITE" != "all" ]; then
+              SCAN_ARGS+=("--suite" "$INPUT_SUITE")
+            fi
+          fi
+          if [ -n "$INPUT_MAX_FILES" ] && [ "$INPUT_MAX_FILES" != "0" ]; then
+            SCAN_ARGS+=("--max-files" "$INPUT_MAX_FILES")
+          fi
+        }
+
+        if [ "$INPUT_COMMAND" = "wcag-scan" ]; then
+          ENTRYPOINT="$ACTION_PATH/skills/modern-dx-guidance/wcag-scan.mjs"
+        else
+          ENTRYPOINT="$ACTION_PATH/skills/modern-dx-guidance/legacy-scan.mjs"
         fi
 
-        node "$ACTION_PATH/skills/modern-dx-guidance/legacy-scan.mjs" "${ARGS[@]}"
+        build_scan_args "$INPUT_FORMAT" "$INPUT_OUTPUT_FILE"
+        node "$ENTRYPOINT" "${SCAN_ARGS[@]}"
         SCAN_EXIT=$?
 
         TOTAL_FINDINGS="0"
@@ -85,14 +142,8 @@ runs:
 
         if [ "$SCAN_EXIT" -eq 0 ] && [ "$INPUT_FORMAT" != "sarif" ]; then
           METRICS_SARIF="${RUNNER_TEMP:-/tmp}/modern-dx-metrics.sarif"
-          SARIF_ARGS=("$INPUT_PATH" "--format" "sarif" "--output" "$METRICS_SARIF")
-          if [ -n "$INPUT_GUIDE" ]; then
-            SARIF_ARGS+=("--guide" "$INPUT_GUIDE")
-          fi
-          if [ -n "$INPUT_MAX_FILES" ] && [ "$INPUT_MAX_FILES" != "0" ]; then
-            SARIF_ARGS+=("--max-files" "$INPUT_MAX_FILES")
-          fi
-          node "$ACTION_PATH/skills/modern-dx-guidance/legacy-scan.mjs" "${SARIF_ARGS[@]}" >/dev/null 2>&1
+          build_scan_args "sarif" "$METRICS_SARIF"
+          node "$ENTRYPOINT" "${SCAN_ARGS[@]}" >/dev/null 2>&1
         fi
 
         if [ "$SCAN_EXIT" -eq 0 ] && [ -f "$METRICS_SARIF" ]; then
@@ -101,8 +152,13 @@ runs:
             const data = JSON.parse(fs.readFileSync(process.env.METRICS_FILE, "utf8"));
             const props = (data.runs && data.runs[0] && data.runs[0].properties) || {};
             const total = Number(props.totalFindings ?? 0);
-            const score = Number(props.modernizationScore ?? 100);
-            const grade = String(props.modernizationGrade ?? "A+");
+            const score = Number(
+              props.modernizationScore ??
+              props.wcagScore ??
+              props.accessibilityQualityScore ??
+              100
+            );
+            const grade = String(props.modernizationGrade ?? props.wcagGrade ?? "A+");
             process.stdout.write(`${total}\t${score}\t${grade}`);
           ')
           IFS=$'\t' read -r TOTAL_FINDINGS MODERNIZATION_SCORE MODERNIZATION_GRADE <<< "$PARSED"
@@ -118,10 +174,14 @@ runs:
 
         if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
           {
-            echo "## Modern DX Guidance — Legacy Pattern Audit"
+            echo "## Modern DX Guidance — $INPUT_COMMAND Audit"
             echo ""
+            echo "- **Command:** \`$INPUT_COMMAND\`"
+            if [ "$INPUT_COMMAND" = "legacy-scan" ]; then
+              echo "- **Suite:** \`$INPUT_SUITE\`"
+            fi
             echo "- **Target Path:** \`$INPUT_PATH\`"
-            echo "- **Modernization Score:** $MODERNIZATION_SCORE/100 ($MODERNIZATION_GRADE)"
+            echo "- **Score:** $MODERNIZATION_SCORE/100 ($MODERNIZATION_GRADE)"
             echo "- **Total Findings:** $TOTAL_FINDINGS"
             echo "- **Report Format:** \`$INPUT_FORMAT\` (\`$INPUT_OUTPUT_FILE\`)"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -132,6 +192,6 @@ runs:
           exit "$SCAN_EXIT"
         fi
         if [ "$INPUT_FAIL_ON_FINDINGS" = "true" ] && [ "$TOTAL_FINDINGS" -gt 0 ]; then
-          echo "Modern DX legacy-scan failed: detected $TOTAL_FINDINGS finding(s)." >&2
+          echo "Modern DX $INPUT_COMMAND failed: detected $TOTAL_FINDINGS finding(s)." >&2
           exit 1
         fi

@@ -9,7 +9,7 @@
     <title>Modern DX Guidance — Digital &amp; Agentic Engineering Corpus</title>
     <meta
       name="description"
-      content="56 offline DX guides, 214 web guides, and 33 deterministic checks for delivering modern digital and agentic experiences across small-to-large teams."
+      content="59 offline DX guides, 214 web guides, 50 Snyk-style security/QA/DX checks, and 22 Siteimprove-style WCAG 2.2 checks for digital and agentic teams."
     />
     <link rel="canonical" href="https://smithdak.github.io/modern-dx-guidance/" />
     <meta property="og:type" content="website" />
@@ -61,7 +61,7 @@
         "license": "https://opensource.org/licenses/Apache-2.0",
         "url": "https://smithdak.github.io/modern-dx-guidance/",
         "codeRepository": "https://github.com/smithdak/modern-dx-guidance",
-        "description": "56 offline DX guides, 214 web guides, and 33 deterministic checks for delivering modern digital and agentic experiences across small-to-large teams.",
+        "description": "59 offline DX guides, 214 web guides, 50 Snyk-style security/QA/DX checks, and 22 Siteimprove-style WCAG 2.2 checks for digital and agentic teams.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -189,25 +189,53 @@
           </div>
 
           <p class="hero-meta-line hero-enter hero-enter-actions" id="hero-meta-line">
-            56 guides &middot; 214 web guides &middot; 33 checks &middot; 10 agents
+            59 guides &middot; 214 web guides &middot; 50 checks &middot; 22 WCAG &middot; 10 agents
           </p>
         </div>
       </section>
 
       <section class="workbench-section" id="workbench" aria-label="Guidance Workbench">
         <div class="container">
-          <div class="featured-spotlight" id="featured-spotlight">
-            <div class="spotlight-copy">
-              <span class="badge badge-domain">Featured &middot; 2027 Deadlines</span>
-              <h2 class="spotlight-title">Google Analytics &rarr; Google Ads &amp; sGTM IP Governance</h2>
-              <p class="spotlight-desc">
-                Prepare any project for Jan 11, 2027 (sGTM per-tag full IP default) and Feb 1, 2027 (GA4/Firebase EEA/UK/CH IP flow to linked Google Ads).
-              </p>
-            </div>
-            <div class="spotlight-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="spotlight-open-studio">Open Readiness Studio &rarr;</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="spotlight-open-guide">Inspect Playbook</button>
-            </div>
+          <div class="featured-grid" id="featured-grid">
+            <article class="featured-card">
+              <div class="featured-card-body">
+                <span class="badge badge-error">Snyk-Style Security &middot; 16 Checks</span>
+                <h2 class="featured-card-title">Security Scanner</h2>
+                <p class="featured-card-desc">
+                  SAST (XSS, eval, SQL/cmd injection, SSRF, prototype pollution), secrets, CSP/CORS/cookies, and package.json supply-chain hygiene.
+                </p>
+              </div>
+              <div class="featured-card-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="spotlight-open-security">Open Security Scanner &rarr;</button>
+              </div>
+            </article>
+
+            <article class="featured-card">
+              <div class="featured-card-body">
+                <span class="badge badge-domain">Siteimprove-Style &middot; 22 Checks</span>
+                <h2 class="featured-card-title">Frontier WCAG 2.2 Scanner</h2>
+                <p class="featured-card-desc">
+                  Static &amp; rendered DOM/CSSOM audit with 0&ndash;100 POUR conformance score, contrast, target size, AccName 1.2 &amp; link checks.
+                </p>
+              </div>
+              <div class="featured-card-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="spotlight-open-wcag">Open WCAG 2.2 Audit &rarr;</button>
+              </div>
+            </article>
+
+            <article class="featured-card">
+              <div class="featured-card-body">
+                <span class="badge badge-warning">Privacy &middot; 2027 Deadlines</span>
+                <h2 class="featured-card-title">GA4 &rarr; Ads IP Readiness</h2>
+                <p class="featured-card-desc">
+                  Jan 11, 2027 sGTM per-tag IP default &amp; Feb 1, 2027 GA4/Firebase EEA/UK/CH encrypted IP flow to Google Ads.
+                </p>
+              </div>
+              <div class="featured-card-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="spotlight-open-studio">Open Readiness Studio &rarr;</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="spotlight-open-guide">Playbook</button>
+              </div>
+            </article>
           </div>
 
           <div class="tabs-center">
@@ -228,18 +256,6 @@
                 <button
                   type="button"
                   role="tab"
-                  id="tab-readiness"
-                  class="clip-tab-btn"
-                  tabindex="-1"
-                  aria-selected="false"
-                  aria-controls="panel-readiness"
-                  data-tab="readiness"
-                >
-                  IP Readiness
-                </button>
-                <button
-                  type="button"
-                  role="tab"
                   id="tab-scanner"
                   class="clip-tab-btn"
                   tabindex="-1"
@@ -248,6 +264,30 @@
                   data-tab="scanner"
                 >
                   Scanner
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-wcag"
+                  class="clip-tab-btn"
+                  tabindex="-1"
+                  aria-selected="false"
+                  aria-controls="panel-wcag"
+                  data-tab="wcag"
+                >
+                  WCAG 2.2
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-readiness"
+                  class="clip-tab-btn"
+                  tabindex="-1"
+                  aria-selected="false"
+                  aria-controls="panel-readiness"
+                  data-tab="readiness"
+                >
+                  IP Readiness
                 </button>
                 <button
                   type="button"
@@ -275,8 +315,9 @@
                 </button>
                 <div class="clip-tabs-overlay" data-clip-overlay aria-hidden="true">
                   <span class="clip-tab-clone">Guides</span>
-                  <span class="clip-tab-clone">IP Readiness</span>
                   <span class="clip-tab-clone">Scanner</span>
+                  <span class="clip-tab-clone">WCAG 2.2</span>
+                  <span class="clip-tab-clone">IP Readiness</span>
                   <span class="clip-tab-clone">Benchmarks</span>
                   <span class="clip-tab-clone">Install</span>
                 </div>
@@ -367,9 +408,9 @@
           <section id="panel-scanner" role="tabpanel" aria-labelledby="tab-scanner" class="panel hidden">
             <div class="panel-header-row">
               <div>
-                <h2 class="panel-heading">Live legacy checker</h2>
+                <h2 class="panel-heading">Live Snyk-style security, QA &amp; DX checker</h2>
                 <p class="panel-sub">
-                  Runs all 33 deterministic checks and multi-line false-positive guards directly in your browser.
+                  Runs all 50 deterministic SAST, secrets, config, package.json supply-chain, site quality/SEO, and DXP/Martech checks in your browser.
                 </p>
               </div>
               <div class="score-inline" id="live-score-readout" aria-live="polite">
@@ -383,6 +424,13 @@
                   <span class="score-meter-fill" id="live-score-fill"></span>
                 </div>
               </div>
+            </div>
+
+            <div class="suite-pill-bar" id="scanner-suite-pills" role="group" aria-label="Filter scanner checks by suite">
+              <button type="button" class="pill-btn active" data-suite="all" aria-pressed="true">All (50)</button>
+              <button type="button" class="pill-btn" data-suite="security" aria-pressed="false">Snyk-Style Security (16)</button>
+              <button type="button" class="pill-btn" data-suite="siteimprove" aria-pressed="false">Site Quality &amp; SEO (7)</button>
+              <button type="button" class="pill-btn" data-suite="dxp-martech" aria-pressed="false">DXP &amp; Martech (27)</button>
             </div>
 
             <div class="scanner-controls-row">
@@ -421,14 +469,22 @@
               <div class="scanner-results-pane" aria-live="polite">
                 <div class="pane-bar">
                   <span class="pane-label" id="scanner-findings-summary">0 findings</span>
-                  <span class="pane-meta" id="scanner-rule-count-meta">33 checks</span>
+                  <span class="pane-meta" id="scanner-rule-count-meta">50 checks</span>
                 </div>
                 <div class="live-findings-list scroll-fade-y" id="live-findings-list"></div>
               </div>
             </div>
 
+            <div class="scanner-cli-bar">
+              <code class="scanner-cli-code" id="scanner-cli-cmd">npx -y modern-dx-guidance@latest security-scan . --format markdown</code>
+              <button type="button" class="btn btn-secondary btn-sm btn-copy" id="scanner-copy-cli">
+                <span class="copy-state copy-state-idle">Copy CLI</span>
+                <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+              </button>
+            </div>
+
             <details class="quiet-disclosure" id="rules-disclosure">
-              <summary id="rules-disclosure-summary">Browse all 33 checks</summary>
+              <summary id="rules-disclosure-summary">Browse all 50 checks</summary>
               <div class="disclosure-body">
                 <div class="controls-bar">
                   <label class="search-wrap">
@@ -456,6 +512,9 @@
               </div>
             </details>
           </section>
+
+          <!-- PANEL 2B: FRONTIER WCAG 2.2 STUDIO -->
+          <section id="panel-wcag" role="tabpanel" aria-labelledby="tab-wcag" class="panel hidden"></section>
 
           <!-- PANEL 3: BENCHMARKS -->
           <section id="panel-benchmarks" role="tabpanel" aria-labelledby="tab-benchmarks" class="panel hidden">
@@ -521,9 +580,9 @@
                   <div class="builder-group">
                     <span class="builder-label">Skill bundle</span>
                     <div class="pill-group" id="cli-bundle-chips" role="group" aria-label="Skill bundle">
-                      <button type="button" class="pill-btn active" data-bundle="unified" aria-pressed="true">Unified (270)</button>
+                      <button type="button" class="pill-btn active" data-bundle="unified" aria-pressed="true">Unified (273)</button>
                       <button type="button" class="pill-btn" data-bundle="all" aria-pressed="false">All 6 packs</button>
-                      <button type="button" class="pill-btn" data-bundle="dx-only" aria-pressed="false">DX only (56)</button>
+                      <button type="button" class="pill-btn" data-bundle="dx-only" aria-pressed="false">DX only (59)</button>
                     </div>
                   </div>
 
@@ -600,6 +659,22 @@
                         </button>
                       </div>
                       <pre class="cmd-pre"><code data-lang="sh">npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output results.sarif</code></pre>
+                    </div>
+
+                    <div class="ci-row">
+                      <div class="ci-row-head">
+                        <span class="ci-row-title">Security &amp; WCAG 2.2 CI gates</span>
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-sm btn-copy"
+                          data-copy-inline="npx -y modern-dx-guidance@latest security-scan . --format sarif --fail-on-findings&#10;npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format sarif --fail-on-findings"
+                        >
+                          <span class="copy-state copy-state-idle">Copy</span>
+                          <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+                        </button>
+                      </div>
+                      <pre class="cmd-pre"><code data-lang="sh">npx -y modern-dx-guidance@latest security-scan . --format sarif --fail-on-findings
+npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format sarif --fail-on-findings</code></pre>
                     </div>
 
                     <div class="ci-row">
