@@ -1,0 +1,137 @@
+name: "Modern DX Guidance Legacy Scan"
+description: "Scan a repository for deprecated DXP, composable commerce, and Martech patterns and emit SARIF 2.1.0, Markdown, JSON, or text reports with Modernization Score."
+author: "Modern DX Guidance Contributors"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Target file or directory path to scan"
+    required: false
+    default: "."
+  format:
+    description: "Output report format: sarif, markdown, json, or text"
+    required: false
+    default: "sarif"
+  output-file:
+    description: "Output file path for the generated scan report"
+    required: false
+    default: "modern-dx-results.sarif"
+  guide:
+    description: "Optional guide ID filter to limit findings to a single guide"
+    required: false
+    default: ""
+  max-files:
+    description: "Maximum number of eligible files to scan (0 = unlimited)"
+    required: false
+    default: "0"
+  fail-on-findings:
+    description: "Fail the action (exit 1) when one or more legacy findings are detected"
+    required: false
+    default: "false"
+  node-version:
+    description: "Node.js version to use (>= 22)"
+    required: false
+    default: "22"
+
+outputs:
+  total-findings:
+    description: "Total number of legacy pattern findings detected"
+    value: ${{ steps.scan.outputs.total-findings }}
+  modernization-score:
+    description: "Computed 0-100 Modernization Score"
+    value: ${{ steps.scan.outputs.modernization-score }}
+  report-file:
+    description: "Path to the generated report file"
+    value: ${{ steps.scan.outputs.report-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run Modern DX legacy-scan
+      id: scan
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUTPUT_FILE: ${{ inputs.output-file }}
+        INPUT_GUIDE: ${{ inputs.guide }}
+        INPUT_MAX_FILES: ${{ inputs.max-files }}
+        INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+      run: |
+        set +e
+        ARGS=("$INPUT_PATH" "--format" "$INPUT_FORMAT" "--output" "$INPUT_OUTPUT_FILE")
+        if [ -n "$INPUT_GUIDE" ]; then
+          ARGS+=("--guide" "$INPUT_GUIDE")
+        fi
+        if [ -n "$INPUT_MAX_FILES" ] && [ "$INPUT_MAX_FILES" != "0" ]; then
+          ARGS+=("--max-files" "$INPUT_MAX_FILES")
+        fi
+
+        node "$ACTION_PATH/skills/modern-dx-guidance/legacy-scan.mjs" "${ARGS[@]}"
+        SCAN_EXIT=$?
+
+        TOTAL_FINDINGS="0"
+        MODERNIZATION_SCORE="100"
+        MODERNIZATION_GRADE="A+"
+        METRICS_SARIF="$INPUT_OUTPUT_FILE"
+
+        if [ "$SCAN_EXIT" -eq 0 ] && [ "$INPUT_FORMAT" != "sarif" ]; then
+          METRICS_SARIF="${RUNNER_TEMP:-/tmp}/modern-dx-metrics.sarif"
+          SARIF_ARGS=("$INPUT_PATH" "--format" "sarif" "--output" "$METRICS_SARIF")
+          if [ -n "$INPUT_GUIDE" ]; then
+            SARIF_ARGS+=("--guide" "$INPUT_GUIDE")
+          fi
+          if [ -n "$INPUT_MAX_FILES" ] && [ "$INPUT_MAX_FILES" != "0" ]; then
+            SARIF_ARGS+=("--max-files" "$INPUT_MAX_FILES")
+          fi
+          node "$ACTION_PATH/skills/modern-dx-guidance/legacy-scan.mjs" "${SARIF_ARGS[@]}" >/dev/null 2>&1
+        fi
+
+        if [ "$SCAN_EXIT" -eq 0 ] && [ -f "$METRICS_SARIF" ]; then
+          PARSED=$(METRICS_FILE="$METRICS_SARIF" node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync(process.env.METRICS_FILE, "utf8"));
+            const props = (data.runs && data.runs[0] && data.runs[0].properties) || {};
+            const total = Number(props.totalFindings ?? 0);
+            const score = Number(props.modernizationScore ?? 100);
+            const grade = String(props.modernizationGrade ?? "A+");
+            process.stdout.write(`${total}\t${score}\t${grade}`);
+          ')
+          IFS=$'\t' read -r TOTAL_FINDINGS MODERNIZATION_SCORE MODERNIZATION_GRADE <<< "$PARSED"
+        fi
+
+        if [ -n "${GITHUB_OUTPUT:-}" ]; then
+          {
+            echo "total-findings=$TOTAL_FINDINGS"
+            echo "modernization-score=$MODERNIZATION_SCORE"
+            echo "report-file=$INPUT_OUTPUT_FILE"
+          } >> "$GITHUB_OUTPUT"
+        fi
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          {
+            echo "## Modern DX Guidance — Legacy Pattern Audit"
+            echo ""
+            echo "- **Target Path:** \`$INPUT_PATH\`"
+            echo "- **Modernization Score:** $MODERNIZATION_SCORE/100 ($MODERNIZATION_GRADE)"
+            echo "- **Total Findings:** $TOTAL_FINDINGS"
+            echo "- **Report Format:** \`$INPUT_FORMAT\` (\`$INPUT_OUTPUT_FILE\`)"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        set -e
+        if [ "$SCAN_EXIT" -ne 0 ]; then
+          exit "$SCAN_EXIT"
+        fi
+        if [ "$INPUT_FAIL_ON_FINDINGS" = "true" ] && [ "$TOTAL_FINDINGS" -gt 0 ]; then
+          echo "Modern DX legacy-scan failed: detected $TOTAL_FINDINGS finding(s)." >&2
+          exit 1
+        fi

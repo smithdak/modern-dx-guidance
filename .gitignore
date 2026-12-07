@@ -1,0 +1,9 @@
+node_modules/
+.mdgrc
+coverage/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+.vscode/
+.idea/

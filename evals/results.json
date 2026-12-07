@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-06T23:23:40.265Z",
+  "corpusVersion": "1.0.0",
+  "taskCount": 12,
+  "calibration": {
+    "baselinePassCount": 0,
+    "baselinePassRate": 0,
+    "goldenPassCount": 12,
+    "goldenPassRate": 1,
+    "calibrated": true
+  },
+  "tasks": [
+    {
+      "id": "sitecore-xmcloud-page-route",
+      "category": "dxp",
+      "expectedGuides": [
+        "sitecore-xm-cloud-content-sdk"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 2,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "optimizely-cms-saas-query",
+      "category": "dxp",
+      "expectedGuides": [
+        "optimizely-cms-saas-graph"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 3,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "shopify-cart-checkout-migration",
+      "category": "commerce",
+      "expectedGuides": [
+        "shopify-hydrogen-storefront-functions"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 3,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "commercetools-bff-checkout",
+      "category": "commerce",
+      "expectedGuides": [
+        "commercetools-composable-checkout"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 3,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "ga4-ecommerce-measurement",
+      "category": "analytics",
+      "expectedGuides": [
+        "ga4-datalayer-measurement-protocol"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 2,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "adobe-aep-alloy-migration",
+      "category": "cdp",
+      "expectedGuides": [
+        "adobe-aep-alloy-xdm"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 5,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "segment-edge-consent-proxy",
+      "category": "cdp",
+      "expectedGuides": [
+        "segment-protocols-unify-edge"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 2,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "edge-zero-flicker-flags",
+      "category": "personalization",
+      "expectedGuides": [
+        "edge-zero-flicker-experimentation"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 2,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "google-consent-mode-v2-default",
+      "category": "privacy",
+      "expectedGuides": [
+        "google-consent-mode-v2"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 1,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "sec-gpc-privacy-enforcement",
+      "category": "privacy",
+      "expectedGuides": [
+        "gpc-ccpa-gdpr-technical-enforcement"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 2,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "hubspot-crm-webhook-v3",
+      "category": "crm-integrations",
+      "expectedGuides": [
+        "hubspot-crm-forms-webhooks"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 2,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "merchant-api-v1-and-jsonld",
+      "category": "technical-seo",
+      "expectedGuides": [
+        "first-party-attribution-google-merchant-api",
+        "structured-data-json-ld"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 2,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    }
+  ],
+  "runs": []
+}

@@ -1,0 +1,972 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {
+  normalizeDeliveryProfile,
+  type DeliveryProfile,
+  type MdgrcConfig,
+} from "../core/mdgrc.ts";
+import { computeModernizationScore } from "../legacy-scan/reporters.ts";
+import {
+  getKnownScanGuideIds,
+  scanTargets,
+  toPosixPath,
+} from "../legacy-scan/scanner.ts";
+import { GUIDES } from "../rag/guides.ts";
+
+export interface DoctorGuideRecommendation {
+  id: string;
+  reason: string;
+  priority: "high" | "medium";
+}
+
+export interface DoctorReport {
+  targetDir: string;
+  detectedStack: {
+    frameworks: string[];
+    dxp: string[];
+    commerce: string[];
+    analyticsAndCdp: string[];
+    personalization: string[];
+    privacy: string[];
+    crm: string[];
+  };
+  existingMdgrc: MdgrcConfig | null;
+  recommendedProfile: DeliveryProfile;
+  recommendedGuides: DoctorGuideRecommendation[];
+  legacyScanSummary: {
+    totalFindings: number;
+    modernizationScore: number;
+    modernizationGrade: string;
+    topRuleIds: string[];
+  };
+  nextCommands: string[];
+}
+
+export interface DoctorCliOutput {
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+}
+
+interface PackageJsonShape {
+  workspaces?: unknown;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+}
+
+function parseMdgrcFileStrict(filePath: string): MdgrcConfig | null {
+  if (!existsSync(filePath)) {
+    return null;
+  }
+  try {
+    const st = statSync(filePath);
+    if (!st.isFile()) {
+      return null;
+    }
+    const raw = readFileSync(filePath, "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const obj = parsed as Record<string, unknown>;
+    const config: MdgrcConfig = {};
+    if (typeof obj.allowPreviewFeatures === "boolean") {
+      config.allowPreviewFeatures = obj.allowPreviewFeatures;
+    }
+    if (typeof obj.deliveryProfile === "string") {
+      const normalized = normalizeDeliveryProfile(obj.deliveryProfile);
+      if (normalized) {
+        config.deliveryProfile = normalized;
+      }
+    }
+    if (typeof obj.telemetry === "boolean") {
+      config.telemetry = obj.telemetry;
+    }
+    return config;
+  } catch {
+    return null;
+  }
+}
+
+function isSameDir(a: string, b: string): boolean {
+  const normA = path.resolve(a);
+  const normB = path.resolve(b);
+  return process.platform === "win32"
+    ? normA.toLowerCase() === normB.toLowerCase()
+    : normA === normB;
+}
+
+function findWorkspaceMdgrc(targetDir: string): MdgrcConfig | null {
+  const rawHome = process.env.HOME || process.env.USERPROFILE || os.homedir();
+  const resolvedHome = rawHome ? path.resolve(rawHome) : null;
+  let current = path.resolve(targetDir);
+  while (true) {
+    const hasGit = existsSync(path.join(current, ".git"));
+    if (resolvedHome && isSameDir(current, resolvedHome) && !hasGit) {
+      break;
+    }
+    const candidate = path.join(current, ".mdgrc");
+    const parsed = parseMdgrcFileStrict(candidate);
+    if (parsed !== null) {
+      return parsed;
+    }
+    if (hasGit) {
+      break;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) {
+      break;
+    }
+    current = parent;
+  }
+  return null;
+}
+
+function readPackageJsonDeps(
+  pkgPath: string,
+  deps: Set<string>,
+): PackageJsonShape | null {
+  if (!existsSync(pkgPath)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(readFileSync(pkgPath, "utf8")) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const pkg = parsed as PackageJsonShape;
+    for (const section of [
+      pkg.dependencies,
+      pkg.devDependencies,
+      pkg.peerDependencies,
+    ]) {
+      if (section && typeof section === "object") {
+        for (const name of Object.keys(section)) {
+          deps.add(name);
+        }
+      }
+    }
+    return pkg;
+  } catch {
+    return null;
+  }
+}
+
+function collectWorkspacePackages(targetDir: string): {
+  deps: Set<string>;
+  workspacePackageCount: number;
+  hasWorkspacesField: boolean;
+} {
+  const deps = new Set<string>();
+  const rootPkg = readPackageJsonDeps(path.join(targetDir, "package.json"), deps);
+  let workspacePackageCount = rootPkg ? 1 : 0;
+  const hasWorkspacesField = Boolean(rootPkg && rootPkg.workspaces);
+
+  for (const parentDirName of ["apps", "packages"]) {
+    const parentDir = path.join(targetDir, parentDirName);
+    if (!existsSync(parentDir)) {
+      continue;
+    }
+    try {
+      if (!statSync(parentDir).isDirectory()) {
+        continue;
+      }
+      const entries = readdirSync(parentDir, { withFileTypes: true }).sort(
+        (a, b) => a.name.localeCompare(b.name),
+      );
+      for (const entry of entries) {
+        if (!entry.isDirectory()) {
+          continue;
+        }
+        const subPkgPath = path.join(parentDir, entry.name, "package.json");
+        if (readPackageJsonDeps(subPkgPath, deps) !== null) {
+          workspacePackageCount++;
+        }
+      }
+    } catch {
+      // ignore unreadable workspace dirs
+    }
+  }
+
+  return { deps, workspacePackageCount, hasWorkspacesField };
+}
+
+function collectConfigMarkers(targetDir: string): Set<string> {
+  const markers = new Set<string>();
+  let entries: string[] = [];
+  try {
+    entries = readdirSync(targetDir);
+  } catch {
+    return markers;
+  }
+
+  for (const name of entries) {
+    const lower = name.toLowerCase();
+    if (
+      lower === ".mdgrc" ||
+      lower.startsWith("next.config.") ||
+      lower.startsWith("sitecore.config.") ||
+      lower === "scjssconfig.json" ||
+      lower.startsWith("hydrogen.config.") ||
+      lower === "shopify.app.toml" ||
+      lower === "mesh.json" ||
+      lower === "app.config.yaml" ||
+      lower === "fstab.yaml" ||
+      lower === "helix-query.yaml" ||
+      lower.startsWith("sanity.config.")
+    ) {
+      markers.add(lower);
+    }
+  }
+  return markers;
+}
+
+function hasAnyDep(deps: Set<string>, exactOrPrefix: string): boolean {
+  if (exactOrPrefix.endsWith("*")) {
+    const prefix = exactOrPrefix.slice(0, -1);
+    for (const dep of deps) {
+      if (dep.startsWith(prefix)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  return deps.has(exactOrPrefix);
+}
+
+function hasMarkerPrefix(markers: Set<string>, prefix: string): boolean {
+  for (const m of markers) {
+    if (m.startsWith(prefix)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function getValidGuideIdSet(): Set<string> {
+  const known = getKnownScanGuideIds();
+  for (const g of GUIDES) {
+    known.add(g.id);
+  }
+  return known;
+}
+
+export function runDoctor(options?: { targetDir?: string }): DoctorReport {
+  const absTarget = path.resolve(options?.targetDir ?? process.cwd());
+  if (!existsSync(absTarget)) {
+    throw new Error(`Target path does not exist: ${absTarget}`);
+  }
+  if (!statSync(absTarget).isDirectory()) {
+    throw new Error(`Target path is not a directory: ${absTarget}`);
+  }
+
+  const existingMdgrc = findWorkspaceMdgrc(absTarget);
+  const { deps, workspacePackageCount, hasWorkspacesField } =
+    collectWorkspacePackages(absTarget);
+  const markers = collectConfigMarkers(absTarget);
+
+  const scanResult = scanTargets({
+    targets: [absTarget],
+    cwd: absTarget,
+    includeSkills: false,
+  });
+  const scoreInfo = computeModernizationScore(scanResult);
+
+  const ruleFrequency = new Map<string, number>();
+  const triggeredRuleIds = new Set<string>();
+  for (const group of scanResult.guides) {
+    for (const f of group.findings) {
+      triggeredRuleIds.add(f.ruleId);
+      ruleFrequency.set(f.ruleId, (ruleFrequency.get(f.ruleId) ?? 0) + 1);
+    }
+  }
+  const topRuleIds = Array.from(ruleFrequency.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 10)
+    .map(([ruleId]) => ruleId);
+
+  const frameworks = new Set<string>();
+  const dxp = new Set<string>();
+  const commerce = new Set<string>();
+  const analyticsAndCdp = new Set<string>();
+  const personalization = new Set<string>();
+  const privacy = new Set<string>();
+  const crm = new Set<string>();
+
+  // Frameworks
+  if (hasAnyDep(deps, "next") || hasMarkerPrefix(markers, "next.config.")) {
+    frameworks.add("Next.js");
+  }
+  if (
+    hasAnyDep(deps, "@remix-run/*") ||
+    hasAnyDep(deps, "react-router")
+  ) {
+    frameworks.add("Remix / React Router");
+  }
+  if (hasAnyDep(deps, "astro")) {
+    frameworks.add("Astro");
+  }
+  if (hasAnyDep(deps, "nuxt")) {
+    frameworks.add("Nuxt");
+  }
+  if (hasAnyDep(deps, "@sveltejs/kit")) {
+    frameworks.add("SvelteKit");
+  }
+  if (hasAnyDep(deps, "react") && frameworks.size === 0) {
+    frameworks.add("React");
+  }
+
+  // DXP
+  const hasSitecoreContentSdk =
+    hasAnyDep(deps, "@sitecore-content-sdk/*") ||
+    hasMarkerPrefix(markers, "sitecore.config.");
+  const hasSitecoreLegacy =
+    hasAnyDep(deps, "@sitecore-jss/*") ||
+    markers.has("scjssconfig.json") ||
+    triggeredRuleIds.has("sitecore-legacy-jss") ||
+    triggeredRuleIds.has("sitecore-legacy-xp-mvc");
+  if (hasSitecoreContentSdk) {
+    dxp.add("Sitecore XM Cloud (Content SDK)");
+  }
+  if (hasSitecoreLegacy) {
+    dxp.add("Sitecore JSS / XP (Legacy)");
+  }
+
+  const hasOptimizelyCms =
+    hasAnyDep(deps, "@optimizely/cms-sdk") ||
+    hasAnyDep(deps, "@optimizely/graph") ||
+    hasAnyDep(deps, "@episerver/*") ||
+    triggeredRuleIds.has("optimizely-cms11-legacy-api");
+  if (hasOptimizelyCms) {
+    dxp.add("Optimizely CMS");
+  }
+
+  const hasContentful =
+    hasAnyDep(deps, "contentful") ||
+    hasAnyDep(deps, "@contentful/*") ||
+    triggeredRuleIds.has("contentful-legacy-preview-token-client");
+  if (hasContentful) {
+    dxp.add("Contentful");
+  }
+
+  const hasSanity =
+    hasAnyDep(deps, "sanity") ||
+    hasAnyDep(deps, "@sanity/*") ||
+    hasMarkerPrefix(markers, "sanity.config.");
+  if (hasSanity) {
+    dxp.add("Sanity");
+  }
+
+  const hasAem =
+    markers.has("fstab.yaml") ||
+    markers.has("helix-query.yaml") ||
+    triggeredRuleIds.has("aem-legacy-clientlibs-sightly");
+  if (hasAem) {
+    dxp.add("Adobe Experience Manager (AEM)");
+  }
+
+  // Commerce
+  const hasShopify =
+    hasAnyDep(deps, "@shopify/hydrogen") ||
+    hasAnyDep(deps, "@shopify/storefront-api-client") ||
+    hasAnyDep(deps, "@shopify/buy-button-js") ||
+    hasMarkerPrefix(markers, "hydrogen.config.") ||
+    markers.has("shopify.app.toml") ||
+    triggeredRuleIds.has("shopify-deprecated-checkout-api") ||
+    triggeredRuleIds.has("shopify-legacy-ajax-cart");
+  if (hasShopify) {
+    commerce.add("Shopify");
+  }
+
+  const hasCommercetools =
+    hasAnyDep(deps, "@commercetools/*") ||
+    triggeredRuleIds.has("commercetools-legacy-v1-sdk");
+  if (hasCommercetools) {
+    commerce.add("commercetools");
+  }
+
+  const hasAdobeCommerce =
+    markers.has("mesh.json") ||
+    markers.has("app.config.yaml") ||
+    hasAnyDep(deps, "@adobe/aio-*") ||
+    triggeredRuleIds.has("adobe-commerce-legacy-rest-checkout");
+  if (hasAdobeCommerce) {
+    commerce.add("Adobe Commerce");
+  }
+
+  const hasOrderCloud =
+    hasAnyDep(deps, "ordercloud-javascript-sdk") ||
+    hasAnyDep(deps, "@ordercloud/*") ||
+    triggeredRuleIds.has("ordercloud-legacy-sdk-or-secret");
+  if (hasOrderCloud) {
+    commerce.add("Sitecore OrderCloud");
+  }
+
+  // Analytics & CDP
+  const hasGa4 =
+    hasAnyDep(deps, "react-ga4") ||
+    hasAnyDep(deps, "@next/third-parties") ||
+    triggeredRuleIds.has("universal-analytics-ua") ||
+    triggeredRuleIds.has("datalayer-unhashed-pii");
+  if (hasGa4) {
+    analyticsAndCdp.add("Google Analytics 4 (GA4)");
+  }
+
+  const hasSegment =
+    hasAnyDep(deps, "@segment/analytics-next") ||
+    hasAnyDep(deps, "@segment/analytics-node") ||
+    triggeredRuleIds.has("segment-legacy-v1-snippet");
+  if (hasSegment) {
+    analyticsAndCdp.add("Twilio Segment");
+  }
+
+  const hasAep =
+    hasAnyDep(deps, "@adobe/alloy") ||
+    triggeredRuleIds.has("adobe-legacy-analytics");
+  if (hasAep) {
+    analyticsAndCdp.add("Adobe Experience Platform (AEP)");
+  }
+
+  const hasSitecoreCdp =
+    hasAnyDep(deps, "@sitecore-cloudsdk/*") ||
+    hasAnyDep(deps, "@sitecore/engage") ||
+    triggeredRuleIds.has("sitecore-cdp-legacy-boxever") ||
+    triggeredRuleIds.has("sitecore-engage-with-xmcloud-cloudsdk");
+  if (hasSitecoreCdp) {
+    analyticsAndCdp.add("Sitecore CDP / Cloud SDK");
+  }
+
+  const hasOptimizelyOdp =
+    hasAnyDep(deps, "@optimizely/odp") ||
+    triggeredRuleIds.has("optimizely-odp-legacy-zaius");
+  if (hasOptimizelyOdp) {
+    analyticsAndCdp.add("Optimizely Data Platform (ODP)");
+  }
+
+  const hasRudderOrSnowplow =
+    hasAnyDep(deps, "@rudderstack/*") || hasAnyDep(deps, "@snowplow/*");
+  if (hasRudderOrSnowplow) {
+    analyticsAndCdp.add("RudderStack / Snowplow");
+  }
+
+  // Personalization
+  const hasVercelFlags =
+    hasAnyDep(deps, "@vercel/flags") || hasAnyDep(deps, "flags");
+  if (hasVercelFlags) {
+    personalization.add("Vercel Flags SDK");
+  }
+
+  const hasOptimizelyFe =
+    hasAnyDep(deps, "@optimizely/optimizely-sdk") ||
+    triggeredRuleIds.has("optimizely-legacy-web-sync-snippet");
+  if (hasOptimizelyFe) {
+    personalization.add("Optimizely Feature Experimentation");
+  }
+
+  const hasLaunchDarkly =
+    hasAnyDep(deps, "@launchdarkly/*") ||
+    hasAnyDep(deps, "launchdarkly-node-server-sdk") ||
+    hasAnyDep(deps, "ldclient-node") ||
+    triggeredRuleIds.has("launchdarkly-legacy-v1-sdk");
+  if (hasLaunchDarkly) {
+    personalization.add("LaunchDarkly");
+  }
+
+  const hasSitecorePersonalize = hasAnyDep(deps, "@sitecore-cloudsdk/personalize");
+  if (hasSitecorePersonalize) {
+    personalization.add("Sitecore Personalize");
+  }
+
+  if (triggeredRuleIds.has("sync-ab-antiflicker-snippet")) {
+    personalization.add("Client Anti-Flicker Snippet (Legacy)");
+  }
+
+  // Privacy
+  const hasConsentMode =
+    triggeredRuleIds.has("gtag-missing-consent-v2") ||
+    hasAnyDep(deps, "@next/third-parties");
+  if (hasConsentMode) {
+    privacy.add("Google Consent Mode v2");
+  }
+  const hasCmp =
+    hasAnyDep(deps, "@iabtcf/*") ||
+    hasAnyDep(deps, "cookiebot") ||
+    triggeredRuleIds.has("unconsented-third-party-pixel");
+  if (hasCmp) {
+    privacy.add("CMP (TCF / GPP)");
+  }
+  const hasGpcSignal = triggeredRuleIds.has("legacy-dnt-without-sec-gpc");
+  if (hasGpcSignal) {
+    privacy.add("Global Privacy Control (Sec-GPC)");
+  }
+
+  // CRM
+  const hasHubSpot =
+    hasAnyDep(deps, "@hubspot/api-client") ||
+    triggeredRuleIds.has("hubspot-legacy-hapikey");
+  if (hasHubSpot) {
+    crm.add("HubSpot CRM");
+  }
+  const hasMarketo = triggeredRuleIds.has("marketo-legacy-soap-or-unbounded");
+  if (hasMarketo) {
+    crm.add("Marketo Engage");
+  }
+  const hasSfmc = triggeredRuleIds.has("sfmc-legacy-v1-auth-or-soap");
+  if (hasSfmc) {
+    crm.add("Salesforce Marketing Cloud (SFMC)");
+  }
+
+  const detectedStack = {
+    frameworks: Array.from(frameworks).sort(),
+    dxp: Array.from(dxp).sort(),
+    commerce: Array.from(commerce).sort(),
+    analyticsAndCdp: Array.from(analyticsAndCdp).sort(),
+    personalization: Array.from(personalization).sort(),
+    privacy: Array.from(privacy).sort(),
+    crm: Array.from(crm).sort(),
+  };
+
+  // Determine recommendedProfile
+  const domainBucketCount = [
+    dxp,
+    commerce,
+    analyticsAndCdp,
+    personalization,
+    privacy,
+    crm,
+  ].filter((set) => set.size > 0).length;
+
+  const hasEnterprisePlatform =
+    hasSitecoreContentSdk ||
+    hasSitecoreLegacy ||
+    hasSitecoreCdp ||
+    hasSitecorePersonalize ||
+    hasOrderCloud ||
+    hasAdobeCommerce ||
+    hasAem ||
+    hasAep ||
+    hasOptimizelyCms ||
+    hasMarketo ||
+    hasSfmc;
+
+  const hasComposableStack =
+    hasContentful ||
+    hasSanity ||
+    hasCommercetools ||
+    hasShopify ||
+    hasVercelFlags ||
+    hasLaunchDarkly ||
+    hasOptimizelyFe ||
+    hasSegment ||
+    (frameworks.has("Next.js") && domainBucketCount >= 1);
+
+  let recommendedProfile: DeliveryProfile = "standard";
+  if (
+    hasEnterprisePlatform ||
+    domainBucketCount >= 3 ||
+    workspacePackageCount >= 2 ||
+    hasWorkspacesField
+  ) {
+    recommendedProfile = "enterprise";
+  } else if (hasComposableStack) {
+    recommendedProfile = "composable";
+  }
+
+  // Build prioritized, deduplicated guide recommendations
+  const validIds = getValidGuideIdSet();
+  const guideMap = new Map<string, DoctorGuideRecommendation>();
+  const addGuide = (
+    id: string,
+    reason: string,
+    priority: "high" | "medium",
+  ): void => {
+    if (!validIds.has(id)) {
+      return;
+    }
+    const existing = guideMap.get(id);
+    if (!existing) {
+      guideMap.set(id, { id, reason, priority });
+    } else if (existing.priority === "medium" && priority === "high") {
+      guideMap.set(id, { id, reason, priority });
+    }
+  };
+
+  // 1. Legacy scan findings first (high priority)
+  for (const group of scanResult.guides) {
+    const ruleIds = Array.from(
+      new Set(group.findings.map((f) => f.ruleId)),
+    ).join(", ");
+    addGuide(
+      group.guideId,
+      `Detected ${group.count} legacy finding(s) (${ruleIds})`,
+      "high",
+    );
+  }
+
+  // 2. Stack-matched guides
+  if (hasSitecoreContentSdk || hasSitecoreLegacy) {
+    addGuide(
+      "sitecore-xm-cloud-content-sdk",
+      "Sitecore XM Cloud / JSS stack detected",
+      "high",
+    );
+    addGuide(
+      "dxp-preview-and-revalidation",
+      "Sitecore preview & webhook cache revalidation",
+      "medium",
+    );
+  }
+  if (hasOptimizelyCms) {
+    addGuide(
+      "optimizely-cms-saas-graph",
+      "Optimizely CMS / EPiServer stack detected",
+      "high",
+    );
+    addGuide(
+      "dxp-preview-and-revalidation",
+      "Optimizely CMS preview & revalidation",
+      "medium",
+    );
+  }
+  if (hasContentful || hasSanity) {
+    addGuide(
+      "contentful-sanity-headless-patterns",
+      "Contentful or Sanity headless CMS detected",
+      "high",
+    );
+    addGuide(
+      "dxp-preview-and-revalidation",
+      "Headless CMS draft mode & cache revalidation",
+      "medium",
+    );
+  }
+  if (hasAem) {
+    addGuide(
+      "aem-edge-delivery-services",
+      "Adobe Experience Manager / Edge Delivery markers detected",
+      "high",
+    );
+  }
+  if (hasShopify) {
+    addGuide(
+      "shopify-hydrogen-storefront-functions",
+      "Shopify storefront / Hydrogen stack detected",
+      "high",
+    );
+  }
+  if (hasCommercetools) {
+    addGuide(
+      "commercetools-composable-checkout",
+      "commercetools SDK or checkout integration detected",
+      "high",
+    );
+  }
+  if (hasAdobeCommerce) {
+    addGuide(
+      "adobe-commerce-dropins-mesh",
+      "Adobe Commerce / API Mesh configuration detected",
+      "high",
+    );
+  }
+  if (hasOrderCloud) {
+    addGuide(
+      "ordercloud-configured-commerce",
+      "Sitecore OrderCloud integration detected",
+      "high",
+    );
+  }
+  if (hasGa4) {
+    addGuide(
+      "ga4-datalayer-measurement-protocol",
+      "GA4 / Data Layer telemetry signals detected",
+      "high",
+    );
+    addGuide(
+      "server-side-gtm-architecture",
+      "Recommended first-party server-side tagging architecture",
+      "medium",
+    );
+  }
+  if (hasSegment) {
+    addGuide(
+      "segment-protocols-unify-edge",
+      "Twilio Segment SDK or snippet detected",
+      "high",
+    );
+  }
+  if (hasAep) {
+    addGuide(
+      "adobe-aep-alloy-xdm",
+      "Adobe Experience Platform / Analytics signals detected",
+      "high",
+    );
+  }
+  if (hasSitecoreCdp) {
+    addGuide(
+      "sitecore-cdp-cloud-sdk",
+      "Sitecore CDP / Cloud SDK signals detected",
+      "high",
+    );
+  }
+  if (hasOptimizelyOdp) {
+    addGuide(
+      "optimizely-odp-identity",
+      "Optimizely Data Platform (ODP) signals detected",
+      "high",
+    );
+  }
+  if (hasRudderOrSnowplow) {
+    addGuide(
+      "rudderstack-snowplow-otel-events",
+      "RudderStack or Snowplow event pipeline detected",
+      "high",
+    );
+  }
+  if (hasVercelFlags || triggeredRuleIds.has("sync-ab-antiflicker-snippet")) {
+    addGuide(
+      "edge-zero-flicker-experimentation",
+      "Edge feature flags or experimentation signals detected",
+      "high",
+    );
+  }
+  if (hasOptimizelyFe) {
+    addGuide(
+      "optimizely-feature-experimentation",
+      "Optimizely Feature Experimentation signals detected",
+      "high",
+    );
+  }
+  if (hasLaunchDarkly) {
+    addGuide(
+      "launchdarkly-feature-flags",
+      "LaunchDarkly SDK or flag evaluation detected",
+      "high",
+    );
+  }
+  if (hasSitecorePersonalize) {
+    addGuide(
+      "sitecore-personalize-decision-models",
+      "Sitecore Personalize SDK detected",
+      "high",
+    );
+  }
+  if (privacy.size > 0 || analyticsAndCdp.size > 0 || personalization.size > 0) {
+    addGuide(
+      "google-consent-mode-v2",
+      "Ensure default-deny Consent Mode v2 gating for telemetry and tags",
+      privacy.size > 0 ? "high" : "medium",
+    );
+  }
+  if (hasCmp) {
+    addGuide(
+      "cmp-tcf-gpp-implementation",
+      "CMP / third-party pixel consent enforcement needed",
+      "high",
+    );
+  }
+  if (hasGpcSignal) {
+    addGuide(
+      "gpc-ccpa-gdpr-technical-enforcement",
+      "Global Privacy Control (Sec-GPC) enforcement needed",
+      "high",
+    );
+  }
+  if (hasHubSpot) {
+    addGuide(
+      "hubspot-crm-forms-webhooks",
+      "HubSpot CRM integration detected",
+      "high",
+    );
+  }
+  if (hasMarketo) {
+    addGuide(
+      "marketo-engage-rest-integrations",
+      "Marketo Engage integration detected",
+      "high",
+    );
+  }
+  if (hasSfmc) {
+    addGuide(
+      "salesforce-marketing-cloud-apis",
+      "Salesforce Marketing Cloud integration detected",
+      "high",
+    );
+  }
+  if (frameworks.size > 0) {
+    addGuide(
+      "structured-data-json-ld",
+      "Server-rendered Schema.org JSON-LD for storefront/web framework",
+      "medium",
+    );
+  }
+
+  // 3. Minimal stack fallback
+  if (guideMap.size === 0) {
+    addGuide(
+      "dxp",
+      "Baseline composable DXP architecture & delivery guidance",
+      "medium",
+    );
+    addGuide(
+      "privacy",
+      "Baseline consent-first privacy & telemetry governance",
+      "medium",
+    );
+    addGuide(
+      "technical-seo",
+      "Baseline technical SEO, structured data & crawlability checks",
+      "medium",
+    );
+  }
+
+  const recommendedGuides = Array.from(guideMap.values()).sort((a, b) => {
+    if (a.priority !== b.priority) {
+      return a.priority === "high" ? -1 : 1;
+    }
+    return 0;
+  });
+
+  const topGuideIds = recommendedGuides
+    .slice(0, 3)
+    .map((g) => g.id)
+    .join(",");
+
+  const nextCommands = [
+    `npx -y modern-dx-guidance@latest set-delivery-profile ${recommendedProfile}`,
+    `npx -y modern-dx-guidance@latest retrieve "${topGuideIds}"`,
+    `npx -y modern-dx-guidance@latest legacy-scan . --format markdown`,
+  ];
+
+  return {
+    targetDir: toPosixPath(absTarget),
+    detectedStack,
+    existingMdgrc,
+    recommendedProfile,
+    recommendedGuides,
+    legacyScanSummary: {
+      totalFindings: scanResult.totalFindings,
+      modernizationScore: scoreInfo.score,
+      modernizationGrade: scoreInfo.grade,
+      topRuleIds,
+    },
+    nextCommands,
+  };
+}
+
+export function formatDoctorText(report: DoctorReport): string {
+  const lines: string[] = [];
+  lines.push("Modern DX Guidance — Workspace Doctor");
+  lines.push(`Target: ${report.targetDir}`);
+  lines.push("");
+
+  lines.push("Detected Stack:");
+  const buckets: Array<[string, string[]]> = [
+    ["Frameworks", report.detectedStack.frameworks],
+    ["DXP", report.detectedStack.dxp],
+    ["Commerce", report.detectedStack.commerce],
+    ["Analytics & CDP", report.detectedStack.analyticsAndCdp],
+    ["Personalization", report.detectedStack.personalization],
+    ["Privacy", report.detectedStack.privacy],
+    ["CRM", report.detectedStack.crm],
+  ];
+  const anyDetected = buckets.some(([, items]) => items.length > 0);
+  if (!anyDetected) {
+    lines.push("  - None detected (minimal or non-Node workspace)");
+  } else {
+    for (const [label, items] of buckets) {
+      if (items.length > 0) {
+        lines.push(`  - ${label}: ${items.join(", ")}`);
+      }
+    }
+  }
+  lines.push("");
+
+  lines.push(
+    `Existing .mdgrc: ${report.existingMdgrc ? JSON.stringify(report.existingMdgrc) : "none (workspace .mdgrc not found)"}`,
+  );
+  lines.push(`Recommended Delivery Profile: ${report.recommendedProfile}`);
+  lines.push(
+    `Legacy Audit Score: ${report.legacyScanSummary.modernizationScore}/100 (${report.legacyScanSummary.modernizationGrade}) — ${report.legacyScanSummary.totalFindings} finding(s)`,
+  );
+  if (report.legacyScanSummary.topRuleIds.length > 0) {
+    lines.push(
+      `Top Triggered Rules: ${report.legacyScanSummary.topRuleIds.join(", ")}`,
+    );
+  }
+  lines.push("");
+
+  lines.push("Recommended Guides:");
+  for (const guide of report.recommendedGuides) {
+    lines.push(`  - [${guide.priority.toUpperCase()}] ${guide.id} — ${guide.reason}`);
+  }
+  lines.push("");
+
+  lines.push("Next Commands:");
+  for (const cmd of report.nextCommands) {
+    lines.push(`  ${cmd}`);
+  }
+
+  return lines.join("\n") + "\n";
+}
+
+export function runDoctorCli(args: readonly string[]): DoctorCliOutput {
+  let json = false;
+  const positional: string[] = [];
+
+  for (const arg of args) {
+    if (arg === "-h" || arg === "--help") {
+      return {
+        exitCode: 0,
+        stdout:
+          "Usage: modern-dx-guidance doctor [path] [options]\n\n" +
+          "Inspect workspace dependencies, config markers, .mdgrc, and legacy patterns offline.\n\n" +
+          "Options:\n" +
+          "  --json       Output structured DoctorReport JSON\n" +
+          "  -h, --help   Show help\n",
+        stderr: "",
+      };
+    }
+    if (arg === "--json") {
+      json = true;
+      continue;
+    }
+    if (arg.startsWith("-")) {
+      return {
+        exitCode: 1,
+        stdout: "",
+        stderr: `Error: Unknown option "${arg}".\n`,
+      };
+    }
+    positional.push(arg);
+  }
+
+  if (positional.length > 1) {
+    return {
+      exitCode: 1,
+      stdout: "",
+      stderr: "Error: doctor accepts at most one [path] argument.\n",
+    };
+  }
+
+  const targetDir = positional[0] ?? process.cwd();
+  try {
+    const report = runDoctor({ targetDir });
+    const stdout = json
+      ? JSON.stringify(report, null, 2) + "\n"
+      : formatDoctorText(report);
+    return {
+      exitCode: 0,
+      stdout,
+      stderr: "",
+    };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      exitCode: 1,
+      stdout: "",
+      stderr: `Error: ${msg}\n`,
+    };
+  }
+}

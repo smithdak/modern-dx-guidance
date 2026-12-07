@@ -1,0 +1,95 @@
+{
+  "name": "modern-dx-guidance",
+  "displayName": "Modern DX Guidance",
+  "version": "1.0.0",
+  "description": "Authoritative modern DXP, composable commerce, and engineering-facing Martech guidance and AI coding-agent skills for digital experience and commerce delivery teams.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Modern DX Guidance Contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smithdak/modern-dx-guidance.git"
+  },
+  "homepage": "https://github.com/smithdak/modern-dx-guidance#readme",
+  "bugs": {
+    "url": "https://github.com/smithdak/modern-dx-guidance/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "vscode": "^1.90.0"
+  },
+  "bin": {
+    "modern-dx-guidance": "skills/modern-dx-guidance/modern-dx.mjs"
+  },
+  "files": [
+    "skills/",
+    "assets/",
+    "plugin.json",
+    "gemini-extension.json",
+    "kimi.plugin.json",
+    ".claude-plugin/",
+    ".cursor-plugin/",
+    ".codex-plugin/",
+    ".agents/",
+    ".github/plugin/",
+    ".grok-plugin/",
+    "policies/",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md"
+  ],
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "contributes": {
+    "chatSkills": [
+      {
+        "path": "./skills/modern-dx-guidance/SKILL.md"
+      },
+      {
+        "path": "./skills/modern-web-guidance/SKILL.md"
+      },
+      {
+        "path": "./skills/dxp-platform-architecture/SKILL.md"
+      },
+      {
+        "path": "./skills/composable-commerce-checkout/SKILL.md"
+      },
+      {
+        "path": "./skills/martech-privacy-telemetry/SKILL.md"
+      },
+      {
+        "path": "./skills/agency-consulting-operations/SKILL.md"
+      }
+    ]
+  },
+  "keywords": [
+    "pi-package",
+    "modern-dx-guidance",
+    "dx",
+    "dxp",
+    "commerce",
+    "martech",
+    "agent-skills",
+    "sitecore",
+    "optimizely",
+    "shopify",
+    "commercetools",
+    "adobe"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "scripts": {
+    "build": "node src/build/build-dist.ts",
+    "build:docs": "node src/build/build-docs.ts",
+    "sync:web": "node src/build/sync-web.ts",
+    "validate": "node src/build/validate-repo.ts",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "eval:calibrate": "node evals/calibrate.ts",
+    "preflight": "npm run build && npm run validate && npm test"
+  }
+}

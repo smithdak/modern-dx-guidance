@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Preflight (${{ matrix.os }}, Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node-version: "22"
+          - os: macos-latest
+            node-version: "22"
+          - os: windows-latest
+            node-version: "22"
+          - os: ubuntu-latest
+            node-version: "24"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run preflight (build, validate, test)
+        run: npm run preflight
+
+      - name: Verify eval calibration parity
+        run: npm run eval:calibrate -- --check
+
+      - name: Run self-repo SARIF legacy-scan (0 findings required)
+        shell: bash
+        run: |
+          SARIF_OUT="${RUNNER_TEMP:-/tmp}/modern-dx-self.sarif"
+          node skills/modern-dx-guidance/modern-dx.mjs legacy-scan . --format sarif --output "$SARIF_OUT"
+          SARIF_OUT="$SARIF_OUT" node -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync(process.env.SARIF_OUT, "utf8"));
+            const props = report.runs?.[0]?.properties ?? {};
+            if (props.totalFindings !== 0) {
+              console.error(`Expected 0 self-repo findings, got ${props.totalFindings}`);
+              process.exit(1);
+            }
+          '
+
+      - name: Verify built skills/ match git index
+        shell: bash
+        run: git diff --exit-code --ignore-cr-at-eol skills/

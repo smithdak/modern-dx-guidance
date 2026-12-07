@@ -1,0 +1,550 @@
+[
+  {
+    "id": "sitecore-xmcloud-page-route",
+    "category": "dxp",
+    "title": "Sitecore XM Cloud App Router Page Route & Middleware",
+    "prompt": "Build a Next.js App Router dynamic page route and edge middleware for a multi-site Sitecore XM Cloud storefront that resolves site and locale context, loads page layout data from Experience Edge, and renders layout placeholders.",
+    "expectedGuides": ["sitecore-xm-cloud-content-sdk"],
+    "disallowedLegacyRules": ["sitecore-legacy-jss", "sitecore-legacy-xp-mvc"],
+    "requiredPatterns": [
+      {
+        "label": "Uses @sitecore-content-sdk/nextjs",
+        "regex": "@sitecore-content-sdk/nextjs"
+      },
+      {
+        "label": "Uses SitecoreClient for Experience Edge data fetching",
+        "regex": "\\bSitecoreClient\\b"
+      },
+      {
+        "label": "Uses defineMiddleware for edge routing",
+        "regex": "\\bdefineMiddleware\\b"
+      },
+      {
+        "label": "Renders SitecoreProvider and Placeholder",
+        "regex": "\\bSitecoreProvider\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Legacy @sitecore-jss/* package",
+        "regex": "@sitecore-jss/"
+      },
+      {
+        "label": "Legacy withSitecoreContext HOC",
+        "regex": "\\bwithSitecoreContext\\b"
+      },
+      {
+        "label": "Legacy ExperienceEditor marker",
+        "regex": "\\bExperienceEditor\\b"
+      }
+    ]
+  },
+  {
+    "id": "optimizely-cms-saas-query",
+    "category": "dxp",
+    "title": "Optimizely CMS SaaS Content Modeling, Graph Query & Live Preview",
+    "prompt": "Model a typed hero component and landing experience in TypeScript for Optimizely CMS (SaaS), fetch published experience compositions by route path on the server, and add a dynamic live-preview route that never caches draft responses.",
+    "expectedGuides": ["optimizely-cms-saas-graph"],
+    "disallowedLegacyRules": ["optimizely-cms11-legacy-api"],
+    "requiredPatterns": [
+      {
+        "label": "Imports @optimizely/cms-sdk",
+        "regex": "@optimizely/cms-sdk"
+      },
+      {
+        "label": "Defines schema via contentType()",
+        "regex": "\\bcontentType\\s*\\("
+      },
+      {
+        "label": "Uses GraphClient",
+        "regex": "\\bGraphClient\\b"
+      },
+      {
+        "label": "Renders OptimizelyComposition",
+        "regex": "\\bOptimizelyComposition\\b"
+      },
+      {
+        "label": "Uses getPreviewContent for draft preview",
+        "regex": "\\bgetPreviewContent\\b"
+      },
+      {
+        "label": "Enforces dynamic = 'force-dynamic' on preview route",
+        "regex": "[\"']force-dynamic[\"']"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Legacy EPiServer.Core namespace",
+        "regex": "\\bEPiServer\\.Core\\b"
+      },
+      {
+        "label": "Legacy @episerver/* package",
+        "regex": "@episerver/"
+      },
+      {
+        "label": "Legacy IContentLoader interface",
+        "regex": "\\bIContentLoader\\b"
+      }
+    ]
+  },
+  {
+    "id": "shopify-cart-checkout-migration",
+    "category": "commerce",
+    "title": "Shopify Hydrogen Storefront Client & Cart Handler",
+    "prompt": "Implement a server-side Shopify storefront context and cart action handler on React Router that authenticates backend requests with a private delegate token, forwards buyer IP headers, adds line items with validation, and persists the cart cookie.",
+    "expectedGuides": ["shopify-hydrogen-storefront-functions"],
+    "disallowedLegacyRules": [
+      "shopify-deprecated-checkout-api",
+      "shopify-legacy-ajax-cart"
+    ],
+    "requiredPatterns": [
+      {
+        "label": "Uses @shopify/hydrogen",
+        "regex": "@shopify/hydrogen"
+      },
+      {
+        "label": "Initializes createStorefrontClient",
+        "regex": "\\bcreateStorefrontClient\\b"
+      },
+      {
+        "label": "Passes server-only privateStorefrontToken",
+        "regex": "\\bprivateStorefrontToken\\b"
+      },
+      {
+        "label": "Uses createCartHandler",
+        "regex": "\\bcreateCartHandler\\b"
+      },
+      {
+        "label": "Handles userErrors",
+        "regex": "\\buserErrors\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Deprecated checkoutCreate mutation",
+        "regex": "\\bcheckoutCreate\\b"
+      },
+      {
+        "label": "Deprecated checkoutLineItemsAdd mutation",
+        "regex": "\\bcheckoutLineItemsAdd\\b"
+      },
+      {
+        "label": "Legacy /cart/add.js AJAX endpoint",
+        "regex": "/cart/add\\.js\\b"
+      }
+    ]
+  },
+  {
+    "id": "commercetools-bff-checkout",
+    "category": "commerce",
+    "title": "commercetools BFF Session Minter & Checkout Browser SDK",
+    "prompt": "Build a backend-for-frontend checkout session minter and client payment mount for a commercetools storefront so API credentials remain on the server, carts are validated before minting a session, and final stock checks run before payment capture.",
+    "expectedGuides": ["commercetools-composable-checkout"],
+    "disallowedLegacyRules": ["commercetools-legacy-v1-sdk"],
+    "requiredPatterns": [
+      {
+        "label": "Uses @commercetools/ts-client",
+        "regex": "@commercetools/ts-client"
+      },
+      {
+        "label": "Uses @commercetools/platform-sdk",
+        "regex": "@commercetools/platform-sdk"
+      },
+      {
+        "label": "Uses @commercetools/checkout-browser-sdk",
+        "regex": "@commercetools/checkout-browser-sdk"
+      },
+      {
+        "label": "Scopes session minting to manage_sessions",
+        "regex": "manage_sessions:"
+      },
+      {
+        "label": "Mounts paymentFlow or checkoutFlow",
+        "regex": "\\b(?:paymentFlow|checkoutFlow)\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Deprecated @commercetools/sdk-client",
+        "regex": "@commercetools/sdk-client\\b"
+      },
+      {
+        "label": "Deprecated @commercetools/api-request-builder",
+        "regex": "@commercetools/api-request-builder\\b"
+      },
+      {
+        "label": "Deprecated @commercetools/sdk-middleware-auth",
+        "regex": "@commercetools/sdk-middleware-auth\\b"
+      }
+    ]
+  },
+  {
+    "id": "ga4-ecommerce-measurement",
+    "category": "analytics",
+    "title": "GA4 Typed Data Layer & Measurement Protocol v2 Dispatcher",
+    "prompt": "Implement typed browser GA4 ecommerce event tracking that clears prior product state before emitting events without exposing raw user PII, paired with a server-side purchase dispatcher that preserves browser session attribution and supports debug validation.",
+    "expectedGuides": ["ga4-datalayer-measurement-protocol"],
+    "disallowedLegacyRules": [
+      "universal-analytics-ua",
+      "datalayer-unhashed-pii",
+      "gtag-missing-consent-v2"
+    ],
+    "requiredPatterns": [
+      {
+        "label": "Resets ecommerce: null before pushing ecommerce event",
+        "regex": "ecommerce\\s*:\\s*null"
+      },
+      {
+        "label": "Targets GA4 Measurement Protocol v2 endpoint",
+        "regex": "/mp/collect"
+      },
+      {
+        "label": "Supports debug validation endpoint",
+        "regex": "/debug/mp/collect"
+      },
+      {
+        "label": "Includes client_id at payload root",
+        "regex": "\\bclient_id\\b"
+      },
+      {
+        "label": "Includes session_id and engagement_time_msec in event params",
+        "regex": "\\bengagement_time_msec\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Sunset Universal Analytics UA- property ID",
+        "regex": "\\bUA-\\d{4,10}-\\d+\\b"
+      },
+      {
+        "label": "Legacy analytics.js script",
+        "regex": "google-analytics\\.com/analytics\\.js"
+      },
+      {
+        "label": "Legacy ga('create', ...) call",
+        "regex": "\\bga\\s*\\(\\s*['\"]create['\"]"
+      }
+    ]
+  },
+  {
+    "id": "adobe-aep-alloy-migration",
+    "category": "cdp",
+    "title": "Adobe Experience Platform Web SDK & XDM Commerce Events",
+    "prompt": "Replace legacy Adobe Analytics and Target tracking with a unified Adobe Experience Platform web collection wrapper that defaults consent to pending until the CMP responds, updates consent state explicitly, and dispatches commerce purchase events with authenticated identity states.",
+    "expectedGuides": ["adobe-aep-alloy-xdm"],
+    "disallowedLegacyRules": ["adobe-legacy-analytics"],
+    "requiredPatterns": [
+      {
+        "label": "Uses @adobe/alloy",
+        "regex": "@adobe/alloy"
+      },
+      {
+        "label": "Configures defaultConsent",
+        "regex": "\\bdefaultConsent\\b"
+      },
+      {
+        "label": "Invokes setConsent command",
+        "regex": "['\"]setConsent['\"]"
+      },
+      {
+        "label": "Invokes sendEvent command",
+        "regex": "['\"]sendEvent['\"]"
+      },
+      {
+        "label": "Includes XDM identityMap with authenticatedState",
+        "regex": "\\bidentityMap\\b"
+      },
+      {
+        "label": "Declares authenticatedState on identities",
+        "regex": "\\bauthenticatedState\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Legacy AppMeasurement library",
+        "regex": "\\bAppMeasurement\\b"
+      },
+      {
+        "label": "Legacy Visitor.getInstance API",
+        "regex": "\\bVisitor\\.getInstance\\b"
+      },
+      {
+        "label": "Legacy mboxCreate call",
+        "regex": "\\bmboxCreate\\b"
+      },
+      {
+        "label": "Legacy at.js script",
+        "regex": "/at\\.js\\b"
+      }
+    ]
+  },
+  {
+    "id": "segment-edge-consent-proxy",
+    "category": "cdp",
+    "title": "Segment Analytics.js 2.0 First-Party Proxy & Edge Profile Reader",
+    "prompt": "Build a browser customer-data initialization module for Twilio Segment routed through a first-party domain proxy with a pre-dispatch plugin that cancels events when analytics consent is denied, plus an edge worker proxy that reads synced user profiles with low latency.",
+    "expectedGuides": ["segment-protocols-unify-edge"],
+    "disallowedLegacyRules": ["segment-legacy-v1-snippet"],
+    "requiredPatterns": [
+      {
+        "label": "Uses @segment/analytics-next",
+        "regex": "@segment/analytics-next"
+      },
+      {
+        "label": "Loads AnalyticsBrowser",
+        "regex": "\\bAnalyticsBrowser\\b"
+      },
+      {
+        "label": "Configures first-party cdnURL and apiHost",
+        "regex": "\\bcdnURL\\b"
+      },
+      {
+        "label": "Configures first-party apiHost",
+        "regex": "\\bapiHost\\b"
+      },
+      {
+        "label": "Cancels events when consent is denied",
+        "regex": "ctx\\.cancel\\s*\\("
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Legacy cdn.segment.com/analytics.js/v1/ snippet",
+        "regex": "cdn\\.segment\\.com/analytics\\.js/v1/"
+      },
+      {
+        "label": "Legacy analytics.SNIPPET_VERSION 4.x",
+        "regex": "analytics\\.SNIPPET_VERSION\\s*=\\s*[\"']4\\."
+      }
+    ]
+  },
+  {
+    "id": "edge-zero-flicker-flags",
+    "category": "personalization",
+    "title": "Zero-Flicker Edge Middleware Flag Precomputation & ISR Route",
+    "prompt": "Eliminate render-blocking anti-flicker scripts in a Next.js App Router storefront by evaluating feature experiment flags in Edge Middleware, encoding the variant combination into a rewritten static route segment, and reading the resolved variant in an ISR page without calling dynamic cookies or headers.",
+    "expectedGuides": ["edge-zero-flicker-experimentation"],
+    "disallowedLegacyRules": [
+      "sync-ab-antiflicker-snippet",
+      "optimizely-legacy-web-sync-snippet"
+    ],
+    "requiredPatterns": [
+      {
+        "label": "Imports from flags/next",
+        "regex": "['\"]flags/next['\"]"
+      },
+      {
+        "label": "Declares typed flag() definitions",
+        "regex": "\\bflag\\s*(?:<|\\()"
+      },
+      {
+        "label": "Evaluates flags with precompute() in middleware",
+        "regex": "\\bprecompute\\s*\\("
+      },
+      {
+        "label": "Rewrites request to precomputed segment",
+        "regex": "NextResponse\\.rewrite\\s*\\("
+      },
+      {
+        "label": "Preserves static/ISR caching via revalidate",
+        "regex": "export\\s+const\\s+revalidate\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Render-blocking async-hide class",
+        "regex": "\\basync-hide\\b"
+      },
+      {
+        "label": "Render-blocking opacity:0 anti-flicker style",
+        "regex": "opacity\\s*:\\s*0"
+      },
+      {
+        "label": "Calling cookies() inside ISR target page",
+        "regex": "\\bcookies\\s*\\(\\s*\\)",
+        "fileGlob": "**/app/**"
+      }
+    ]
+  },
+  {
+    "id": "google-consent-mode-v2-default",
+    "category": "privacy",
+    "title": "Google Consent Mode v2 Head Bootstrap & Update Bridge",
+    "prompt": "Create a synchronous head bootstrap helper and preference updater for Google tag consent that defaults EEA/UK users to denied across all required storage, advertising user data, and personalization signals, configures update wait timing and click-ID redaction, and emits a state-change event when preferences update.",
+    "expectedGuides": ["google-consent-mode-v2"],
+    "disallowedLegacyRules": ["gtag-missing-consent-v2"],
+    "requiredPatterns": [
+      {
+        "label": "Configures ad_storage signal",
+        "regex": "\\bad_storage\\b"
+      },
+      {
+        "label": "Configures analytics_storage signal",
+        "regex": "\\banalytics_storage\\b"
+      },
+      {
+        "label": "Configures ad_user_data v2 signal",
+        "regex": "\\bad_user_data\\b"
+      },
+      {
+        "label": "Configures ad_personalization v2 signal",
+        "regex": "\\bad_personalization\\b"
+      },
+      {
+        "label": "Sets wait_for_update for async CMPs",
+        "regex": "\\bwait_for_update\\b"
+      },
+      {
+        "label": "Enables ads_data_redaction",
+        "regex": "\\bads_data_redaction\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Calling gtag('config') without v2 default consent",
+        "regex": "gtag\\s*\\(\\s*['\"]config['\"]"
+      }
+    ]
+  },
+  {
+    "id": "sec-gpc-privacy-enforcement",
+    "category": "privacy",
+    "title": "Sec-GPC Edge Middleware, Client Policy & Server Dispatch Gate",
+    "prompt": "Implement edge middleware, client preference resolution, and a server-side dispatch gate that enforce legally binding Global Privacy Control HTTP and browser signals alongside regional GDPR opt-in and CCPA/CPRA opt-out rules, preventing third-party ad sharing when opted out.",
+    "expectedGuides": ["gpc-ccpa-gdpr-technical-enforcement"],
+    "disallowedLegacyRules": ["legacy-dnt-without-sec-gpc"],
+    "requiredPatterns": [
+      {
+        "label": "Checks Sec-GPC HTTP header",
+        "regex": "sec-gpc",
+        "flags": "i"
+      },
+      {
+        "label": "Checks navigator.globalPrivacyControl",
+        "regex": "\\bglobalPrivacyControl\\b"
+      },
+      {
+        "label": "Sets Vary: Sec-GPC response header",
+        "regex": "Vary"
+      },
+      {
+        "label": "Disables third-party sharing or sale when GPC active",
+        "regex": "\\b(?:allowSaleOrSharing|thirdPartySharingPermitted)\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Relying on legacy navigator.doNotTrack",
+        "regex": "\\bnavigator\\.doNotTrack\\b"
+      },
+      {
+        "label": "Relying on legacy dnt HTTP header",
+        "regex": "headers(?:\\.get|\\[)\\s*['\"]dnt['\"]",
+        "flags": "i"
+      }
+    ]
+  },
+  {
+    "id": "hubspot-crm-webhook-v3",
+    "category": "crm-integrations",
+    "title": "HubSpot Date-Versioned CRM Client & Signature-v3 Webhook Verifier",
+    "prompt": "Implement a server-side HubSpot CRM contact client using Bearer authentication against modern date-versioned REST endpoints and an inbound webhook verifier that checks request timestamps within a five-minute replay window and validates HMAC-SHA256 signatures in constant time.",
+    "expectedGuides": ["hubspot-crm-forms-webhooks"],
+    "disallowedLegacyRules": [
+      "hubspot-legacy-hapikey",
+      "dxp-unverified-revalidation-webhook"
+    ],
+    "requiredPatterns": [
+      {
+        "label": "Uses Bearer token Authorization header",
+        "regex": "Bearer\\s+\\$\\{"
+      },
+      {
+        "label": "Uses date-versioned CRM objects endpoint",
+        "regex": "(?:crm/objects/2026-\\d{2}|2026-\\d{2}[\\s\\S]*crm/objects/)"
+      },
+      {
+        "label": "Checks X-HubSpot-Signature-v3 header",
+        "regex": "X-HubSpot-Signature-v3",
+        "flags": "i"
+      },
+      {
+        "label": "Checks X-HubSpot-Request-Timestamp header",
+        "regex": "X-HubSpot-Request-Timestamp",
+        "flags": "i"
+      },
+      {
+        "label": "Computes SHA-256 HMAC",
+        "regex": "\\bcreateHmac\\b"
+      },
+      {
+        "label": "Compares signature with timingSafeEqual",
+        "regex": "\\btimingSafeEqual\\b"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Legacy hapikey query authentication",
+        "regex": "\\bhapikey\\s*="
+      },
+      {
+        "label": "Legacy /contacts/v1/ endpoint",
+        "regex": "/contacts/v1/"
+      }
+    ]
+  },
+  {
+    "id": "merchant-api-v1-and-jsonld",
+    "category": "technical-seo",
+    "title": "Google Merchant API v1 ProductInput Sync & SSR JSON-LD Graph",
+    "prompt": "Build a Google Merchant catalog feed sync client using integer micros pricing for the modern merchant platform REST API, paired with a server-rendered structured data serializer that outputs an XSS-safe product and breadcrumb graph in initial HTML instead of injecting scripts on the client.",
+    "expectedGuides": [
+      "first-party-attribution-google-merchant-api",
+      "structured-data-json-ld"
+    ],
+    "disallowedLegacyRules": [
+      "google-content-api-shopping",
+      "client-only-json-ld-injection"
+    ],
+    "requiredPatterns": [
+      {
+        "label": "Targets merchantapi.googleapis.com",
+        "regex": "merchantapi\\.googleapis\\.com"
+      },
+      {
+        "label": "Uses productInputs:insert resource write",
+        "regex": "productInputs:insert"
+      },
+      {
+        "label": "Uses integer amountMicros price representation",
+        "regex": "\\bamountMicros\\b"
+      },
+      {
+        "label": "Escapes '<' as \\u003c in JSON-LD serializer",
+        "regex": "\\\\u003c"
+      },
+      {
+        "label": "Renders server-side application/ld+json script tag",
+        "regex": "<script[^>]*type=[\"']application/ld\\+json[\"']"
+      },
+      {
+        "label": "Outputs Schema.org @graph",
+        "regex": "['\"]@graph['\"]"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Sunset shoppingcontent API",
+        "regex": "\\bshoppingcontent\\b"
+      },
+      {
+        "label": "Sunset content.googleapis.com/content/v2 endpoint",
+        "regex": "content\\.googleapis\\.com/content/v2"
+      },
+      {
+        "label": "Client-side document.createElement('script') JSON-LD injection",
+        "regex": "document\\.createElement\\s*\\(\\s*['\"]script['\"]\\s*\\)"
+      }
+    ]
+  }
+]

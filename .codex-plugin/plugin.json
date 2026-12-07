@@ -1,0 +1,26 @@
+{
+  "name": "modern-dx-guidance",
+  "version": "1.0.0",
+  "description": "Authoritative modern DXP, composable commerce, and engineering-facing Martech guidance and AI coding-agent skills for digital experience and commerce delivery teams.",
+  "author": {
+    "name": "Modern DX Guidance Contributors"
+  },
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Modern DX Guidance",
+    "shortDescription": "Modern DXP, commerce, engineering Martech, and bundled Modern Web Guidance skills.",
+    "longDescription": "Authoritative guidance and AI coding-agent skills covering composable DXP (Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, AEM Edge Delivery Services), composable commerce (Shopify Hydrogen/Functions, commercetools Checkout SDK, Adobe Commerce Drop-ins/API Mesh, OrderCloud, Configured Commerce), analytics/sGTM, CDPs (Segment, Sitecore CDP, Adobe AEP, ODP), edge experimentation, Consent Mode v2/TCF/GPP/GPC, CRM/webhook integrations, technical SEO/Merchant API v1, plus bundled Google modern-web-guidance for modern HTML/CSS/browser APIs.",
+    "developerName": "Modern DX Guidance Contributors",
+    "category": "Developer Tools",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Audit this storefront for legacy DXP, commerce, or Martech patterns using modern-dx-guidance.",
+      "Implement Google Consent Mode v2 and server-side GTM telemetry according to modern-dx-guidance."
+    ]
+  }
+}

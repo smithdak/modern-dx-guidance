@@ -1,0 +1,86 @@
+name: Sync Modern Web Guidance
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-web:
+    name: Check and sync upstream modern-web-guidance
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check upstream modern-web-guidance version
+        id: check
+        shell: bash
+        run: |
+          set +e
+          node src/build/sync-web.ts --check
+          CODE=$?
+          set -e
+          echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+          if [ "$CODE" -eq 0 ]; then
+            echo "Vendored modern-web-guidance is up to date."
+          elif [ "$CODE" -eq 2 ]; then
+            echo "Upstream modern-web-guidance update detected."
+          else
+            echo "sync-web check failed with exit code $CODE" >&2
+            exit "$CODE"
+          fi
+
+      - name: Sync vendored bundle, rebuild docs, and run preflight
+        if: steps.check.outputs.exit_code == '2'
+        run: |
+          npm run sync:web
+          npm run build:docs
+          npm run preflight
+
+      - name: Create or update pull request
+        if: steps.check.outputs.exit_code == '2'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "Working tree clean after sync; nothing to commit."
+            exit 0
+          fi
+
+          BRANCH="chore/sync-modern-web-guidance"
+          git checkout -B "$BRANCH"
+          git add vendor/modern-web-guidance skills/modern-web-guidance docs/data.json
+
+          UPSTREAM_VERSION=$(node -e '
+            const fs = require("node:fs");
+            const meta = JSON.parse(fs.readFileSync("vendor/modern-web-guidance/UPSTREAM.json", "utf8"));
+            process.stdout.write(String(meta.version || "latest"));
+          ')
+
+          git commit -m "chore(vendor): sync modern-web-guidance@${UPSTREAM_VERSION}"
+          git fetch origin "$BRANCH" 2>/dev/null || true
+          git push --force-with-lease origin "$BRANCH"
+
+          OPEN_PRS=$(gh pr list --head "$BRANCH" --state open --json number --jq 'length')
+          if [ "$OPEN_PRS" = "0" ]; then
+            gh pr create \
+              --head "$BRANCH" \
+              --base main \
+              --title "chore(vendor): sync modern-web-guidance@${UPSTREAM_VERSION}" \
+              --body "Automated weekly sync of vendored \`modern-web-guidance@${UPSTREAM_VERSION}\` into \`vendor/\`, \`skills/\`, and \`docs/data.json\`. Verified via \`npm run preflight\`."
+          fi

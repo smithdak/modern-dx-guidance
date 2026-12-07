@@ -1,0 +1,989 @@
+[
+  {
+    "id": "agency-presales",
+    "description": "Establish digital consulting pre-sales governance, bid/no-bid qualification, deal-desk and pursuit role clarity, and sales-to-delivery handoffs for DXP, commerce, and Martech engagements.",
+    "category": "agency-presales",
+    "guideType": "discipline",
+    "platforms": [
+      "sitecore-xm-cloud",
+      "optimizely",
+      "shopify",
+      "commercetools",
+      "vercel",
+      "jira"
+    ],
+    "standards": [
+      "raci",
+      "wbs",
+      "stage-gate",
+      "openapi-3-1"
+    ],
+    "previewFeature": false,
+    "tokenCount": 3234
+  },
+  {
+    "id": "rfp-response-and-technical-proposals",
+    "description": "Structure enterprise RFP/RFI requirement decomposition, compliance traceability matrices, composable architecture narratives, and PoC/oral demo execution for digital consulting pursuits.",
+    "category": "agency-presales",
+    "guideType": "pattern",
+    "platforms": [
+      "sitecore-xm-cloud",
+      "optimizely",
+      "adobe-commerce",
+      "commercetools",
+      "contentful",
+      "nextjs"
+    ],
+    "standards": [
+      "raci",
+      "wcag-2-2",
+      "openapi-3-1",
+      "core-web-vitals"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2885
+  },
+  {
+    "id": "sow-estimation-and-architecture-reviews",
+    "description": "Build defensible bottom-up WBS and three-point estimates, explicit SOW assumptions and RACI clauses, contingency buffers, and Architecture Review Board (ARB) sign-off gates.",
+    "category": "agency-presales",
+    "guideType": "pattern",
+    "platforms": [
+      "jira",
+      "github-actions",
+      "sitecore-xm-cloud",
+      "commercetools",
+      "vercel"
+    ],
+    "standards": [
+      "wbs",
+      "raci",
+      "pert-estimation",
+      "dora-metrics"
+    ],
+    "previewFeature": false,
+    "tokenCount": 3017
+  },
+  {
+    "id": "technical-discovery-and-platform-audits",
+    "description": "Execute structured technical discovery workshops, codebase and Martech/DXP/commerce audits using legacy-scan, integration inventories, risk registers, and modernization roadmaps.",
+    "category": "agency-presales",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "sitecore-xm-cloud",
+      "shopify",
+      "adobe-commerce",
+      "sgtm",
+      "segment"
+    ],
+    "standards": [
+      "raci",
+      "openapi-3-1",
+      "opentelemetry",
+      "consent-mode-v2"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2814
+  },
+  {
+    "id": "agency-delivery",
+    "description": "Establish contract-first delivery governance, environment parity, observability, and release gates for multi-team enterprise DXP and commerce engagements.",
+    "category": "agency-delivery",
+    "guideType": "discipline",
+    "platforms": [
+      "nextjs",
+      "vercel",
+      "cloudflare-workers"
+    ],
+    "standards": [
+      "openapi-3-1",
+      "opentelemetry",
+      "core-web-vitals"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2198
+  },
+  {
+    "id": "client-onboarding-enablement-and-managed-services",
+    "description": "Structure client stakeholder onboarding, CMS/commerce enablement workshops, knowledge transfer handoffs, and SLA/SLO-backed managed services retainers.",
+    "category": "agency-delivery",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "vercel",
+      "sitecore-xm-cloud",
+      "optimizely",
+      "shopify",
+      "commercetools",
+      "opentelemetry"
+    ],
+    "standards": [
+      "itil-v4",
+      "dora-metrics",
+      "soc-2",
+      "wcag-2-2"
+    ],
+    "previewFeature": false,
+    "tokenCount": 3421
+  },
+  {
+    "id": "composable-architecture-boundaries",
+    "description": "Enforce clean BFF, API Mesh, edge, origin, and client boundaries with circuit breakers and vendor isolation in composable DXP and commerce stacks.",
+    "category": "agency-delivery",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "vercel",
+      "cloudflare-workers",
+      "adobe-api-mesh"
+    ],
+    "standards": [
+      "bff-pattern",
+      "circuit-breaker",
+      "anti-corruption-layer"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2215
+  },
+  {
+    "id": "delivery-operations-and-engagement-governance",
+    "description": "Establish consulting delivery operations, RAID governance, formal change-request control, burn-rate telemetry, and executive steering cadences across multi-squad DXP programs.",
+    "category": "agency-delivery",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "vercel",
+      "sitecore-xm-cloud",
+      "optimizely",
+      "commercetools",
+      "jira",
+      "github-actions"
+    ],
+    "standards": [
+      "raci",
+      "pmbok",
+      "dora-metrics",
+      "itil-v4"
+    ],
+    "previewFeature": false,
+    "tokenCount": 3756
+  },
+  {
+    "id": "multi-brand-multi-locale-governance",
+    "description": "Implement multi-tenant hostname and locale routing, design-system token isolation, and tenant-scoped configuration for global brand portfolios.",
+    "category": "agency-delivery",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "vercel",
+      "sitecore-xm-cloud",
+      "contentful"
+    ],
+    "standards": [
+      "bcp-47",
+      "wcag-2-2",
+      "w3c-design-tokens"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2267
+  },
+  {
+    "id": "non-coding-marops-boundary",
+    "description": "Define the engineering boundary separating code-owned telemetry, consent, webhooks, and product feeds from out-of-scope non-coding marketing operations.",
+    "category": "agency-delivery",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "sgtm",
+      "hubspot",
+      "google-merchant-api"
+    ],
+    "standards": [
+      "consent-mode-v2",
+      "schema-org",
+      "openapi-3-1"
+    ],
+    "previewFeature": false,
+    "tokenCount": 1830
+  },
+  {
+    "id": "qa-release-management-and-cutover",
+    "description": "Orchestrate multi-squad QA pyramids, UAT defect SLAs, automated CWV/accessibility/consent release gates, production cutover runbooks, and hypercare stabilization.",
+    "category": "agency-delivery",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "vercel",
+      "cloudflare-workers",
+      "github-actions",
+      "playwright",
+      "sitecore-xm-cloud",
+      "commercetools"
+    ],
+    "standards": [
+      "dora-metrics",
+      "wcag-2-2",
+      "core-web-vitals",
+      "itil-v4"
+    ],
+    "previewFeature": false,
+    "tokenCount": 3505
+  },
+  {
+    "id": "agency-practice",
+    "description": "Operate a high-margin digital consulting practice by balancing billable utilization with accelerator R&D, capability guilds, quality feedback loops, and partner alignment.",
+    "category": "agency-practice",
+    "guideType": "discipline",
+    "platforms": [
+      "github",
+      "jira",
+      "sitecore-xm-cloud",
+      "optimizely",
+      "commercetools",
+      "vercel"
+    ],
+    "standards": [
+      "raci",
+      "dora-metrics",
+      "semver",
+      "soc-2"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2890
+  },
+  {
+    "id": "knowledge-management-and-partner-cosell",
+    "description": "Curate sanitized agency playbooks and retrospectives, govern vendor certification roadmaps, execute partner portal deal registration and co-sell motions, and pass specialization audits.",
+    "category": "agency-practice",
+    "guideType": "pattern",
+    "platforms": [
+      "sitecore-xm-cloud",
+      "optimizely",
+      "shopify",
+      "commercetools",
+      "adobe-commerce",
+      "vercel"
+    ],
+    "standards": [
+      "raci",
+      "soc-2",
+      "knowledge-management"
+    ],
+    "previewFeature": false,
+    "tokenCount": 3115
+  },
+  {
+    "id": "reusable-accelerators-and-ip-governance",
+    "description": "Govern internal consulting accelerators, DXP/commerce starter kits, CI/CD blueprints, inner-source contribution gates, SemVer releases, and Background vs. Foreground IP boundaries.",
+    "category": "agency-practice",
+    "guideType": "pattern",
+    "platforms": [
+      "github",
+      "github-actions",
+      "vercel",
+      "sitecore-xm-cloud",
+      "commercetools",
+      "terraform"
+    ],
+    "standards": [
+      "semver",
+      "openapi-3-1",
+      "soc-2",
+      "spdx"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2885
+  },
+  {
+    "id": "staffing-utilization-and-capacity-planning",
+    "description": "Implement consulting role/skill taxonomies, probability-weighted pipeline demand forecasting, onshore/nearshore pod composition, and controlled roll-on/roll-off staffing transitions.",
+    "category": "agency-practice",
+    "guideType": "pattern",
+    "platforms": [
+      "jira",
+      "github",
+      "workday",
+      "harvest"
+    ],
+    "standards": [
+      "raci",
+      "wbs",
+      "capacity-planning"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2943
+  },
+  {
+    "id": "aem-edge-delivery-services",
+    "description": "Develop high-performance AEM Edge Delivery Services blocks using decorate lifecycles, eager/lazy/delayed orchestration, RUM, and Universal Editor.",
+    "category": "dxp",
+    "guideType": "platform",
+    "platforms": [
+      "aem-eds",
+      "aem-universal-editor"
+    ],
+    "standards": [
+      "core-web-vitals",
+      "web-components",
+      "semantic-html"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2060
+  },
+  {
+    "id": "contentful-sanity-headless-patterns",
+    "description": "Implement typed Contentful GraphQL with @contentful/live-preview and Sanity GROQ TypeGen with next-sanity VisualEditing and Content Source Maps.",
+    "category": "dxp",
+    "guideType": "platform",
+    "platforms": [
+      "contentful",
+      "sanity",
+      "nextjs",
+      "vercel"
+    ],
+    "standards": [
+      "graphql",
+      "groq",
+      "content-source-maps"
+    ],
+    "previewFeature": false,
+    "tokenCount": 1897
+  },
+  {
+    "id": "dxp-preview-and-revalidation",
+    "description": "Implement secure Draft Mode preview sessions, HMAC-verified webhook cache-tag revalidation, and stale-while-revalidate CDN headers for headless DXP.",
+    "category": "dxp",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "vercel",
+      "sitecore-xm-cloud",
+      "contentful",
+      "sanity",
+      "optimizely-cms-saas"
+    ],
+    "standards": [
+      "hmac-sha256",
+      "rfc-9111-http-caching",
+      "owasp-asvs"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2022
+  },
+  {
+    "id": "dxp",
+    "description": "Design composable DXP architectures with structured content modeling, typed layout composition, edge caching, and seamless visual editing.",
+    "category": "dxp",
+    "guideType": "discipline",
+    "platforms": [
+      "sitecore-xm-cloud",
+      "optimizely-cms-saas",
+      "contentful",
+      "sanity",
+      "aem-eds"
+    ],
+    "standards": [
+      "graphql",
+      "core-web-vitals",
+      "wcag-2-2"
+    ],
+    "previewFeature": false,
+    "tokenCount": 1815
+  },
+  {
+    "id": "optimizely-cms-saas-graph",
+    "description": "Architect headless experiences on Optimizely CMS SaaS with @optimizely/cms-sdk, GraphClient, Optimizely Graph, and Visual Builder compositions.",
+    "category": "dxp",
+    "guideType": "platform",
+    "platforms": [
+      "optimizely-cms-saas",
+      "nextjs",
+      "vercel"
+    ],
+    "standards": [
+      "graphql",
+      "visual-builder",
+      "app-router"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2034
+  },
+  {
+    "id": "sitecore-xm-cloud-content-sdk",
+    "description": "Build Next.js App Router storefronts on Sitecore XM Cloud using @sitecore-content-sdk/nextjs, SitecoreClient, defineMiddleware, and Experience Edge.",
+    "category": "dxp",
+    "guideType": "platform",
+    "platforms": [
+      "sitecore-xm-cloud",
+      "nextjs",
+      "vercel"
+    ],
+    "standards": [
+      "graphql",
+      "app-router",
+      "edge-middleware"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2018
+  },
+  {
+    "id": "adobe-commerce-dropins-mesh",
+    "description": "Deliver Adobe Commerce storefronts with @dropins/* components on Edge Delivery Services, API Mesh orchestration, and App Builder microservices.",
+    "category": "commerce",
+    "guideType": "platform",
+    "platforms": [
+      "adobe-commerce",
+      "aem-eds",
+      "adobe-api-mesh",
+      "adobe-app-builder"
+    ],
+    "standards": [
+      "graphql",
+      "core-web-vitals",
+      "serverless-events"
+    ],
+    "previewFeature": false,
+    "tokenCount": 1738
+  },
+  {
+    "id": "commerce",
+    "description": "Design headless commerce architectures with deterministic cart state machines, inventory and pricing integrity, PCI scope isolation, and order webhooks.",
+    "category": "commerce",
+    "guideType": "discipline",
+    "platforms": [
+      "shopify-hydrogen",
+      "commercetools",
+      "adobe-commerce",
+      "sitecore-ordercloud",
+      "optimizely-configured-commerce"
+    ],
+    "standards": [
+      "pci-dss-4-0",
+      "idempotency",
+      "hmac-sha256"
+    ],
+    "previewFeature": false,
+    "tokenCount": 1809
+  },
+  {
+    "id": "commercetools-composable-checkout",
+    "description": "Implement commercetools Composable Commerce with @commercetools/platform-sdk, BFF Checkout Sessions, @commercetools/checkout-browser-sdk, and Extensions.",
+    "category": "commerce",
+    "guideType": "platform",
+    "platforms": [
+      "commercetools",
+      "nextjs",
+      "nodejs"
+    ],
+    "standards": [
+      "pci-dss-4-0",
+      "oauth2-client-credentials",
+      "bff-pattern"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2304
+  },
+  {
+    "id": "ordercloud-configured-commerce",
+    "description": "Architect B2B and marketplace commerce on Sitecore OrderCloud using ordercloud-javascript-sdk and Integration Events, or Optimizely Configured Commerce Spire.",
+    "category": "commerce",
+    "guideType": "platform",
+    "platforms": [
+      "sitecore-ordercloud",
+      "optimizely-configured-commerce",
+      "nextjs"
+    ],
+    "standards": [
+      "hmac-sha256",
+      "oauth2",
+      "b2b-commerce"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2105
+  },
+  {
+    "id": "shopify-hydrogen-storefront-functions",
+    "description": "Build React Router storefronts on Shopify Hydrogen using Storefront Cart API, server-only delegate tokens, GraphQL Codegen, and Wasm Shopify Functions.",
+    "category": "commerce",
+    "guideType": "platform",
+    "platforms": [
+      "shopify-hydrogen",
+      "shopify-oxygen",
+      "shopify-functions"
+    ],
+    "standards": [
+      "graphql",
+      "webassembly",
+      "react-router"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2072
+  },
+  {
+    "id": "analytics",
+    "description": "Architect typed event contracts, client-to-server telemetry parity, transaction deduplication, and Core Web Vitals budgets for enterprise DXP and commerce analytics.",
+    "category": "analytics",
+    "guideType": "discipline",
+    "platforms": [
+      "ga4",
+      "sgtm",
+      "rudderstack",
+      "snowplow",
+      "opentelemetry"
+    ],
+    "standards": [
+      "w3c-trace-context",
+      "json-schema",
+      "core-web-vitals"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2113
+  },
+  {
+    "id": "ga4-datalayer-measurement-protocol",
+    "description": "Implement typed GA4 gtag.js ecommerce dataLayer events and Measurement Protocol v2 server-side conversion tracking with session attribution and validation.",
+    "category": "analytics",
+    "guideType": "platform",
+    "platforms": [
+      "ga4",
+      "google-tag-manager"
+    ],
+    "standards": [
+      "ga4-ecommerce",
+      "measurement-protocol-v2",
+      "consent-mode-v2"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2314
+  },
+  {
+    "id": "rudderstack-snowplow-otel-events",
+    "description": "Implement RudderStack typed tracking, Snowplow self-describing Iglu schemas, and OpenTelemetry traceparent correlation across web and backend DXP pipelines.",
+    "category": "analytics",
+    "guideType": "platform",
+    "platforms": [
+      "rudderstack",
+      "snowplow",
+      "opentelemetry"
+    ],
+    "standards": [
+      "iglu-json-schema",
+      "w3c-trace-context",
+      "warehouse-first"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2221
+  },
+  {
+    "id": "server-side-gtm-architecture",
+    "description": "Deploy server-side Google Tag Manager on a first-party subdomain or same-origin proxy with Transformations for PII redaction and Consent Mode v2 gcs/gcd forwarding.",
+    "category": "analytics",
+    "guideType": "platform",
+    "platforms": [
+      "sgtm",
+      "gtm",
+      "cloudflare",
+      "gcp"
+    ],
+    "standards": [
+      "consent-mode-v2",
+      "first-party-cookies",
+      "itp-mitigation"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2236
+  },
+  {
+    "id": "adobe-aep-alloy-xdm",
+    "description": "Implement Adobe Experience Platform Web SDK (@adobe/alloy), Edge Network Datastreams, XDM schemas, identityMap, and ECID idMigrationEnabled replacing legacy Adobe libraries.",
+    "category": "cdp",
+    "guideType": "platform",
+    "platforms": [
+      "adobe-aep",
+      "adobe-edge-network",
+      "adobe-analytics",
+      "adobe-target"
+    ],
+    "standards": [
+      "xdm",
+      "ecid",
+      "first-party-domain"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2206
+  },
+  {
+    "id": "cdp",
+    "description": "Design Customer Data Platform identity resolution, deterministic merge guardrails, first-party edge ingestion, and PII minimization for enterprise DXP and commerce systems.",
+    "category": "cdp",
+    "guideType": "discipline",
+    "platforms": [
+      "segment",
+      "sitecore-cdp",
+      "adobe-aep",
+      "optimizely-odp"
+    ],
+    "standards": [
+      "identity-resolution",
+      "first-party-collection",
+      "pii-minimization"
+    ],
+    "previewFeature": false,
+    "tokenCount": 1884
+  },
+  {
+    "id": "optimizely-odp-identity",
+    "description": "Implement Optimizely Data Platform (ODP) Web SDK, regional REST v3 and GraphQL endpoints, and Feature Experimentation sendOdpEvent identity stitching.",
+    "category": "cdp",
+    "guideType": "platform",
+    "platforms": [
+      "optimizely-odp",
+      "optimizely-fx"
+    ],
+    "standards": [
+      "real-time-audiences",
+      "identity-stitching",
+      "regional-endpoints"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2322
+  },
+  {
+    "id": "segment-protocols-unify-edge",
+    "description": "Implement Twilio Segment Analytics.js 2.0, Protocols Tracking Plans, Unify Profiles API lookups, and Cloudflare Workers edge proxying with sub-50ms state reads.",
+    "category": "cdp",
+    "guideType": "platform",
+    "platforms": [
+      "segment",
+      "cloudflare-workers"
+    ],
+    "standards": [
+      "tracking-plan",
+      "edge-proxy",
+      "profiles-api"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2254
+  },
+  {
+    "id": "sitecore-cdp-cloud-sdk",
+    "description": "Implement Sitecore CDP behavioral tracking and identity resolution using @sitecore-cloudsdk/core and events for XM Cloud versus @sitecore/engage for non-XM Cloud apps.",
+    "category": "cdp",
+    "guideType": "platform",
+    "platforms": [
+      "sitecore-cdp",
+      "sitecore-xm-cloud"
+    ],
+    "standards": [
+      "guest-data-model",
+      "stream-api",
+      "identity-resolution"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2071
+  },
+  {
+    "id": "edge-zero-flicker-experimentation",
+    "description": "Implement zero-flicker experimentation in Edge Middleware using deterministic bucketing and the Vercel Flags SDK flag() and precompute() pattern for static ISR pages.",
+    "category": "personalization",
+    "guideType": "pattern",
+    "platforms": [
+      "vercel-flags",
+      "nextjs",
+      "cloudflare-workers"
+    ],
+    "standards": [
+      "edge-middleware",
+      "precompute",
+      "isr"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2225
+  },
+  {
+    "id": "launchdarkly-feature-flags",
+    "description": "Implement LaunchDarkly @launchdarkly/node-server-sdk and edge store adapters with multi-kind LDContext evaluation, flag prerequisites, and metric tracking with flush.",
+    "category": "personalization",
+    "guideType": "platform",
+    "platforms": [
+      "launchdarkly",
+      "vercel-edge-config",
+      "cloudflare-workers"
+    ],
+    "standards": [
+      "evaluation-context",
+      "feature-flags",
+      "edge-kv"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2025
+  },
+  {
+    "id": "optimizely-feature-experimentation",
+    "description": "Implement Optimizely Feature Experimentation Node/Edge SDK v6+ with modular config managers, .decide(), userContext.trackEvent(), Local Holdouts, and ODP audiences.",
+    "category": "personalization",
+    "guideType": "platform",
+    "platforms": [
+      "optimizely-fx",
+      "optimizely-odp"
+    ],
+    "standards": [
+      "feature-experimentation",
+      "datafile-caching",
+      "holdouts"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2222
+  },
+  {
+    "id": "personalization",
+    "description": "Engineer zero-flicker personalization and A/B experimentation with deterministic bucketing, SRM prevention, mutual exclusion holdouts, and timeout fallbacks.",
+    "category": "personalization",
+    "guideType": "discipline",
+    "platforms": [
+      "vercel-flags",
+      "optimizely-fx",
+      "sitecore-personalize",
+      "launchdarkly"
+    ],
+    "standards": [
+      "zero-flicker",
+      "srm-prevention",
+      "deterministic-bucketing"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2054
+  },
+  {
+    "id": "sitecore-personalize-decision-models",
+    "description": "Architect Sitecore Personalize Decision Models, Decision Tables, Programmables, and interactive experiences using @sitecore-cloudsdk/personalize for server and browser apps.",
+    "category": "personalization",
+    "guideType": "platform",
+    "platforms": [
+      "sitecore-personalize",
+      "sitecore-xm-cloud",
+      "sitecore-cdp"
+    ],
+    "standards": [
+      "decision-models",
+      "interactive-experiences",
+      "edge-personalization"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2128
+  },
+  {
+    "id": "cmp-tcf-gpp-implementation",
+    "description": "Implement OneTrust, Cookiebot, and Usercentrics script gating alongside IAB TCF v2.2 (__tcfapi) and IAB Global Privacy Platform (__gpp) multi-jurisdiction consent APIs.",
+    "category": "privacy",
+    "guideType": "pattern",
+    "platforms": [
+      "onetrust",
+      "cookiebot",
+      "usercentrics"
+    ],
+    "standards": [
+      "iab-tcf-v2-2",
+      "iab-gpp",
+      "gdpr",
+      "ccpa-cpra"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2458
+  },
+  {
+    "id": "google-consent-mode-v2",
+    "description": "Configure Google Consent Mode v2 with ad_storage, analytics_storage, ad_user_data, ad_personalization, wait_for_update, Basic vs Advanced modes, and sGTM signal forwarding.",
+    "category": "privacy",
+    "guideType": "platform",
+    "platforms": [
+      "google-tag-manager",
+      "sgtm",
+      "ga4"
+    ],
+    "standards": [
+      "google-consent-mode-v2",
+      "gdpr"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2077
+  },
+  {
+    "id": "gpc-ccpa-gdpr-technical-enforcement",
+    "description": "Enforce Sec-GPC HTTP headers and navigator.globalPrivacyControl signals at the edge and server-side APIs for CCPA/CPRA opt-out and GDPR opt-in compliance.",
+    "category": "privacy",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "cloudflare",
+      "vercel"
+    ],
+    "standards": [
+      "gpc",
+      "ccpa-cpra",
+      "gdpr"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2203
+  },
+  {
+    "id": "privacy",
+    "description": "Implement default-deny tag gating, server-side consent propagation, cross-subdomain persistence, and DSAR deletion orchestration across DXP, CDP, and CRM stacks.",
+    "category": "privacy",
+    "guideType": "discipline",
+    "platforms": [
+      "onetrust",
+      "cookiebot",
+      "usercentrics",
+      "sgtm"
+    ],
+    "standards": [
+      "gdpr",
+      "ccpa-cpra",
+      "google-consent-mode-v2",
+      "iab-tcf-v2-2",
+      "iab-gpp",
+      "gpc"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2182
+  },
+  {
+    "id": "crm-integrations",
+    "description": "Design resilient CRM and marketing automation integrations using HMAC webhook verification, transactional outboxes, idempotency keys, rate-limit backoff, and PII allowlisting.",
+    "category": "crm-integrations",
+    "guideType": "discipline",
+    "platforms": [
+      "hubspot",
+      "marketo",
+      "salesforce-marketing-cloud"
+    ],
+    "standards": [
+      "hmac-sha256",
+      "outbox-pattern",
+      "idempotency",
+      "gdpr"
+    ],
+    "previewFeature": false,
+    "tokenCount": 1918
+  },
+  {
+    "id": "hubspot-crm-forms-webhooks",
+    "description": "Integrate HubSpot using date-versioned CRM APIs (2026-03+), Service Keys vs Projects Private Apps, Forms Definition and Submissions v3 APIs, and X-HubSpot-Signature-v3 verification.",
+    "category": "crm-integrations",
+    "guideType": "platform",
+    "platforms": [
+      "hubspot"
+    ],
+    "standards": [
+      "oauth2",
+      "hmac-sha256",
+      "webhooks"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2603
+  },
+  {
+    "id": "marketo-engage-rest-integrations",
+    "description": "Implement Adobe Marketo Engage REST integrations (/rest/v1/leads.json, submitForm.json) with OAuth token caching, 10-concurrency and 100-req/20s queuing, and HTTP 200 error inspection.",
+    "category": "crm-integrations",
+    "guideType": "platform",
+    "platforms": [
+      "marketo"
+    ],
+    "standards": [
+      "oauth2",
+      "rate-limiting",
+      "queue-pattern"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2478
+  },
+  {
+    "id": "salesforce-marketing-cloud-apis",
+    "description": "Implement Salesforce Marketing Cloud Engagement integrations using OAuth2 /v2/token, REST Transactional Messaging, Journey Builder API Events, Data Extensions rowsets, and explicit SOAP boundaries.",
+    "category": "crm-integrations",
+    "guideType": "platform",
+    "platforms": [
+      "salesforce-marketing-cloud"
+    ],
+    "standards": [
+      "oauth2",
+      "rest-api",
+      "soap-boundaries"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2373
+  },
+  {
+    "id": "first-party-attribution-google-merchant-api",
+    "description": "Capture consent-gated first-party UTM and click-ID attribution server-side and synchronize commerce catalogs with Google Merchant API v1 (ProductInput/Product and registerGcp).",
+    "category": "technical-seo",
+    "guideType": "platform",
+    "platforms": [
+      "google-merchant-api",
+      "nextjs"
+    ],
+    "standards": [
+      "rest-api",
+      "gdpr",
+      "gpc"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2437
+  },
+  {
+    "id": "sitemaps-robots-hreflang-canonicals",
+    "description": "Build dynamic sharded XML sitemaps (<=50k URLs) with webhook lastmod, edge robots.txt rules blocking faceted params, bidirectional hreflang, and normalized self-referencing canonicals.",
+    "category": "technical-seo",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "cloudflare",
+      "vercel"
+    ],
+    "standards": [
+      "sitemaps-org",
+      "robots-txt",
+      "bcp47",
+      "rfc-6596"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2133
+  },
+  {
+    "id": "structured-data-json-ld",
+    "description": "Render type-safe Schema.org JSON-LD in SSR HTML for Product, Offer, MerchantReturnPolicy, OfferShippingDetails, AggregateRating, BreadcrumbList, Organization, Article, and FAQPage.",
+    "category": "technical-seo",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "google-search-central"
+    ],
+    "standards": [
+      "schema-org",
+      "json-ld"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2323
+  },
+  {
+    "id": "technical-seo",
+    "description": "Engineer crawl budget controls, SSR metadata completeness, canonical integrity, and Core Web Vitals (LCP/INP) protection against heavy Martech scripts in composable DXP and commerce apps.",
+    "category": "technical-seo",
+    "guideType": "discipline",
+    "platforms": [
+      "nextjs",
+      "cloudflare",
+      "vercel"
+    ],
+    "standards": [
+      "core-web-vitals",
+      "schema-org",
+      "http-caching"
+    ],
+    "previewFeature": false,
+    "tokenCount": 1859
+  }
+]

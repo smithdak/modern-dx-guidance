@@ -1,0 +1,53 @@
+name: Scanner Rule Proposal
+description: Propose a new deterministic legacy-scan rule or refine keepWhen/dropWhen false-positive guards.
+title: "[Scanner Rule]: "
+labels: ["legacy-scan", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a new high-precision deterministic rule or false-positive refinement for `legacy-scan`. Every rule must map to an existing guide in `guides/` and include explicit `keepWhen` and `dropWhen` context heuristics.
+  - type: input
+    id: rule_id
+    attributes:
+      label: Proposed Rule ID
+      description: Kebab-case identifier for the rule (or existing rule ID if refining guards).
+      placeholder: "e.g., platform-legacy-v1-sdk"
+    validations:
+      required: true
+  - type: input
+    id: guide_id
+    attributes:
+      label: Target Guide ID
+      description: Existing guide ID under `guides/` that explains the modern replacement pattern.
+      placeholder: "e.g., sitecore-xm-cloud-content-sdk"
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - error
+        - warning
+        - note
+    validations:
+      required: true
+  - type: textarea
+    id: detection_pattern
+    attributes:
+      label: Detection Signal & Official Deprecation Context
+      description: Describe the deprecated package, configuration key, or API signature to detect (describe conceptually or reference official docs).
+      placeholder: "Detect <legacy-package-import> or <deprecated-endpoint-version> in application code."
+    validations:
+      required: true
+  - type: textarea
+    id: context_guards
+    attributes:
+      label: keepWhen & dropWhen Context Heuristics
+      description: Define when a finding should be kept vs. dropped to prevent false positives (migration shims, server-only guards, comments).
+      placeholder: |
+        keepWhen: Active production usage of the deprecated API in app or integration code.
+        dropWhen: Explicit migration shim comment or verified modern replacement guard in the same file.
+    validations:
+      required: true

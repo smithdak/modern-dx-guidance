@@ -1,0 +1,11 @@
+{
+  "name": "modern-dx-guidance",
+  "description": "Authoritative modern DXP, composable commerce, and engineering-facing Martech guidance and AI coding-agent skills for digital experience and commerce delivery teams.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Modern DX Guidance Contributors"
+  },
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "logo": "./assets/logo.png"
+}

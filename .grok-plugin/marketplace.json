@@ -1,0 +1,14 @@
+{
+  "name": "modern-dx",
+  "owner": {
+    "name": "Modern DX Guidance Contributors"
+  },
+  "plugins": [
+    {
+      "name": "modern-dx-guidance",
+      "source": "./",
+      "description": "Authoritative modern DXP, composable commerce, and engineering-facing Martech guidance and AI coding-agent skills.",
+      "version": "1.0.0"
+    }
+  ]
+}

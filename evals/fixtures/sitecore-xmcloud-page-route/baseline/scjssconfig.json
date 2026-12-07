@@ -1,0 +1,9 @@
+{
+  "sitecore": {
+    "instancePath": "",
+    "apiKey": "{00000000-0000-0000-0000-000000000000}",
+    "deploySecret": "legacy-deploy-secret",
+    "layoutServiceHost": "https://cm.example.com"
+  },
+  "appName": "legacy-jss-storefront"
+}

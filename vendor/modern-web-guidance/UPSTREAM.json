@@ -1,0 +1,11 @@
+{
+  "name": "modern-web-guidance",
+  "repository": "https://github.com/GoogleChrome/modern-web-guidance",
+  "version": "1.0.3",
+  "tarball": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.3.tgz",
+  "integrity": "sha512-X9X/4ML15R05w8kYqc29x8h2ctlKqczLQOeTULnPIM5gTpvuYi0shE4jq1NAsMgJmQaZNX/2HAgXpjcjafIOrg==",
+  "guideCount": 214,
+  "syncedAt": "2026-12-05T20:37:01.303Z",
+  "codeLicense": "Apache-2.0",
+  "guidesLicense": "CC-BY-4.0"
+}

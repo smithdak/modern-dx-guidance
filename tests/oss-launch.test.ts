@@ -1,0 +1,178 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { buildDocsData } from "../src/build/build-docs.ts";
+import { VALID_CATEGORIES } from "../src/core/categories.ts";
+import { LEGACY_RULES } from "../src/legacy-scan/rules.ts";
+
+const REPO_ROOT = path.resolve(import.meta.dirname, "..");
+
+function readRepoFile(relPath: string): string {
+  const abs = path.join(REPO_ROOT, relPath);
+  assert.ok(fs.existsSync(abs), `Expected file to exist: ${relPath}`);
+  return fs.readFileSync(abs, "utf8");
+}
+
+describe("OSS launch infrastructure, workflows, social preview, and docs explorer", () => {
+  it("validates reusable action.yml structure, inputs/outputs, and safe env passing", () => {
+    const actionYml = readRepoFile("action.yml");
+    assert.match(actionYml, /^name:\s*["']?Modern DX Guidance Legacy Scan["']?/m);
+    assert.match(actionYml, /using:\s*["']composite["']/);
+    assert.match(actionYml, /uses:\s*actions\/setup-node@v4/);
+    assert.match(actionYml, /node-version:\s*\$\{\{\s*inputs\.node-version\s*\}\}/);
+
+    for (const inputName of [
+      "path:",
+      "format:",
+      "output-file:",
+      "guide:",
+      "max-files:",
+      "fail-on-findings:",
+      "node-version:",
+    ]) {
+      assert.ok(actionYml.includes(inputName), `action.yml missing input ${inputName}`);
+    }
+
+    for (const outputName of [
+      "total-findings:",
+      "modernization-score:",
+      "report-file:",
+    ]) {
+      assert.ok(actionYml.includes(outputName), `action.yml missing output ${outputName}`);
+    }
+
+    // Ensure inputs are mapped via env rather than interpolated directly in the bash run block
+    const runIdx = actionYml.indexOf("run: |");
+    assert.ok(runIdx !== -1, "action.yml must include bash run block");
+    const runScript = actionYml.slice(runIdx);
+    assert.equal(
+      /\$\{\{\s*inputs\./.test(runScript),
+      false,
+      "action.yml run script must not directly interpolate ${{ inputs.* }}",
+    );
+    assert.match(runScript, /set \+e/);
+    assert.match(runScript, /legacy-scan\.mjs/);
+    assert.match(runScript, /GITHUB_OUTPUT/);
+    assert.match(runScript, /GITHUB_STEP_SUMMARY/);
+  });
+
+  it("validates ci.yml, sync-web.yml, and release.yml workflow contracts and permissions", () => {
+    const ciYml = readRepoFile(".github/workflows/ci.yml");
+    assert.match(ciYml, /permissions:\s*\r?\n\s*contents:\s*read/);
+    for (const os of ["ubuntu-latest", "macos-latest", "windows-latest"]) {
+      assert.ok(ciYml.includes(os), `ci.yml missing OS ${os}`);
+    }
+    assert.ok(ciYml.includes('"22"') || ciYml.includes("22"));
+    assert.ok(ciYml.includes('"24"') || ciYml.includes("24"));
+    assert.match(ciYml, /npm run preflight/);
+    assert.match(ciYml, /npm run eval:calibrate -- --check/);
+    assert.match(ciYml, /legacy-scan \. --format sarif/);
+    assert.match(ciYml, /git diff --exit-code --ignore-cr-at-eol skills\//);
+
+    const syncYml = readRepoFile(".github/workflows/sync-web.yml");
+    assert.match(syncYml, /contents:\s*write/);
+    assert.match(syncYml, /pull-requests:\s*write/);
+    assert.match(syncYml, /cron:\s*["']0 6 \* \* 1["']/);
+    assert.match(syncYml, /workflow_dispatch/);
+    assert.match(syncYml, /node src\/build\/sync-web\.ts --check/);
+    assert.match(syncYml, /npm run sync:web/);
+    assert.match(syncYml, /npm run build:docs/);
+    assert.match(syncYml, /npm run preflight/);
+    assert.match(syncYml, /github-actions\[bot\]/);
+    assert.match(
+      syncYml,
+      /git fetch origin "\$BRANCH"[^\r\n]*[\r\n]+\s*git push --force-with-lease origin "\$BRANCH"/,
+    );
+    assert.match(syncYml, /gh pr list/);
+    assert.match(syncYml, /gh pr create/);
+
+    const releaseYml = readRepoFile(".github/workflows/release.yml");
+    assert.match(releaseYml, /contents:\s*write/);
+    assert.match(releaseYml, /id-token:\s*write/);
+    assert.match(releaseYml, /tags:\s*\r?\n\s*-\s*["']v\*["']/);
+    assert.match(releaseYml, /registry-url:\s*["']https:\/\/registry\.npmjs\.org["']/);
+    assert.match(releaseYml, /npm run preflight/);
+    assert.match(releaseYml, /npm run eval:calibrate -- --check/);
+    assert.match(releaseYml, /npm publish --provenance --access public/);
+    assert.match(releaseYml, /gh release create/);
+  });
+
+  it("validates community health files and GitHub issue/PR templates", () => {
+    for (const rel of [
+      "SECURITY.md",
+      "CODE_OF_CONDUCT.md",
+      "CHANGELOG.md",
+      "ROADMAP.md",
+      ".github/PULL_REQUEST_TEMPLATE.md",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".github/ISSUE_TEMPLATE/bug_report.yml",
+      ".github/ISSUE_TEMPLATE/guide_request.yml",
+      ".github/ISSUE_TEMPLATE/scanner_rule.yml",
+    ]) {
+      const content = readRepoFile(rel);
+      assert.ok(content.trim().length > 20, `${rel} must be non-empty`);
+    }
+  });
+
+  it("validates 1280x640 social-preview.svg and PNG IHDR/IEND structure", () => {
+    const svg = readRepoFile("assets/social-preview.svg");
+    assert.match(svg, /width="1280"/);
+    assert.match(svg, /height="640"/);
+    assert.match(svg, /viewBox="0 0 1280 640"/);
+    assert.match(svg, /Modern DX Guidance/);
+
+    const pngPath = path.join(REPO_ROOT, "assets", "social-preview.png");
+    assert.ok(fs.existsSync(pngPath), "Missing assets/social-preview.png");
+    const buf = fs.readFileSync(pngPath);
+    assert.ok(buf.length > 1000, "social-preview.png must be a real image");
+
+    // 8-byte PNG signature
+    const expectedSig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.deepEqual(buf.subarray(0, 8), expectedSig, "Invalid PNG signature");
+
+    // First chunk must be IHDR (13 bytes) at offset 8
+    const ihdrLength = buf.readUInt32BE(8);
+    assert.equal(ihdrLength, 13, "IHDR chunk length must be 13");
+    assert.equal(buf.subarray(12, 16).toString("ascii"), "IHDR");
+
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
+    assert.equal(width, 1280, "PNG width must be 1280");
+    assert.equal(height, 640, "PNG height must be 640");
+
+    // Trailing chunk must be IEND
+    const tail = buf.subarray(buf.length - 12);
+    assert.equal(tail.readUInt32BE(0), 0);
+    assert.equal(tail.subarray(4, 8).toString("ascii"), "IEND");
+  });
+
+  it("validates static docs/ explorer files and docs/data.json parity with corpus, rules, and evals", () => {
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, "docs", ".nojekyll")));
+    const html = readRepoFile("docs/index.html");
+    const css = readRepoFile("docs/styles.css");
+    const appJs = readRepoFile("docs/app.js");
+    const dataRaw = readRepoFile("docs/data.json");
+
+    // Zero external CDN script/stylesheet references
+    assert.equal(/<script[^>]+src=["']https?:\/\//i.test(html), false);
+    assert.equal(/<link[^>]+href=["']https?:\/\//i.test(html), false);
+    assert.ok(css.length > 200);
+    assert.equal(/\binnerHTML\b/.test(appJs), false, "docs/app.js must avoid innerHTML for XSS safety");
+
+    const parsed = JSON.parse(dataRaw) as ReturnType<typeof buildDocsData>;
+    const expected = buildDocsData(REPO_ROOT);
+
+    assert.deepEqual(parsed, expected, "docs/data.json is out of sync with buildDocsData(); run npm run build:docs");
+    assert.equal(parsed.stats.dxGuideCount, 52);
+    assert.equal(parsed.stats.categoryCount, VALID_CATEGORIES.length);
+    assert.equal(parsed.stats.legacyRuleCount, LEGACY_RULES.length);
+    assert.equal(parsed.stats.legacyRuleCount, 30);
+    assert.equal(parsed.stats.evalTaskCount, 12);
+    assert.equal(parsed.guides.length, 52);
+    assert.equal(parsed.rules.length, 30);
+    assert.equal(parsed.evals.tasks.length, 12);
+    assert.equal(parsed.evals.calibration.baselinePassRate, 0);
+    assert.equal(parsed.evals.calibration.goldenPassRate, 1);
+  });
+});

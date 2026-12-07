@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Modern DX Guidance — Guides, Legacy Scanner &amp; Eval Explorer</title>
+    <meta
+      name="description"
+      content="Offline-first DXP, composable commerce, and Martech engineering guidance corpus, 30-rule legacy pattern scanner, doctor stack detector, and reproducible eval benchmark."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="tile tile-sky"></span>
+            <span class="tile tile-grad"></span>
+            <span class="tile tile-indigo"></span>
+            <span class="tile tile-check">✓</span>
+          </div>
+          <div>
+            <h1 class="brand-title">Modern DX Guidance</h1>
+            <p class="brand-subtitle">
+              Composable DXP, Enterprise Commerce &amp; Martech Engineering Corpus
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn btn-primary copy-install-btn"
+            data-copy="npx -y modern-dx-guidance@latest install"
+          >
+            Copy Install Command
+          </button>
+          <a
+            class="btn btn-ghost"
+            href="https://github.com/smithdak/modern-dx-guidance"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Repo
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="stats-grid" aria-label="Corpus metrics">
+        <article class="stat-card">
+          <span class="stat-value" id="stat-dx-guides">52</span>
+          <span class="stat-label">DX Guides across <strong id="stat-categories">11</strong> domains</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value" id="stat-web-guides">214</span>
+          <span class="stat-label">Vendored Web Guides (<span id="stat-web-version">v1.0.3</span>)</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value" id="stat-legacy-rules">30</span>
+          <span class="stat-label">Deterministic Legacy Rules</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value" id="stat-eval-tasks">12</span>
+          <span class="stat-label">Calibrated Eval Tasks (<span id="stat-eval-rate">100%</span> golden)</span>
+        </article>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Explorer views">
+        <button
+          type="button"
+          role="tab"
+          id="tab-guides"
+          class="tab-btn active"
+          aria-selected="true"
+          aria-controls="panel-guides"
+          data-tab="guides"
+        >
+          Guides Explorer
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-rules"
+          class="tab-btn"
+          aria-selected="false"
+          aria-controls="panel-rules"
+          data-tab="rules"
+        >
+          Legacy Rules
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-evals"
+          class="tab-btn"
+          aria-selected="false"
+          aria-controls="panel-evals"
+          data-tab="evals"
+        >
+          Eval Benchmark &amp; CLI
+        </button>
+      </nav>
+
+      <section id="panel-guides" role="tabpanel" aria-labelledby="tab-guides" class="panel">
+        <div class="toolbar">
+          <label class="search-field">
+            <span class="sr-only">Search DX guides</span>
+            <input
+              id="guide-search"
+              type="search"
+              placeholder="Search guides by keyword, platform, or standard (e.g. sitecore, consent, checkout)..."
+              autocomplete="off"
+            />
+          </label>
+          <label class="select-field">
+            <span class="sr-only">Filter by category</span>
+            <select id="guide-category">
+              <option value="all">All 11 Categories</option>
+            </select>
+          </label>
+        </div>
+        <p class="result-meta" id="guide-count-label">Loading guides...</p>
+        <div id="guides-list" class="card-grid"></div>
+      </section>
+
+      <section id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" class="panel hidden">
+        <div class="toolbar">
+          <label class="search-field">
+            <span class="sr-only">Search legacy rules</span>
+            <input
+              id="rule-search"
+              type="search"
+              placeholder="Search rules by ID, message, keepWhen/dropWhen, or target guide..."
+              autocomplete="off"
+            />
+          </label>
+          <label class="select-field">
+            <span class="sr-only">Filter by severity</span>
+            <select id="rule-severity">
+              <option value="all">All Severities</option>
+              <option value="error">Error</option>
+              <option value="warning">Warning</option>
+              <option value="note">Note</option>
+            </select>
+          </label>
+        </div>
+        <p class="result-meta" id="rule-count-label">Loading rules...</p>
+        <div id="rules-list" class="rule-list"></div>
+      </section>
+
+      <section id="panel-evals" role="tabpanel" aria-labelledby="tab-evals" class="panel hidden">
+        <div class="eval-summary" id="eval-summary"></div>
+
+        <h2 class="section-heading">CLI &amp; GitHub Action Quick Reference</h2>
+        <div class="cli-grid">
+          <article class="cli-card">
+            <h3>Detect Project Stack (`doctor`)</h3>
+            <p>Inspects workspace dependencies, config markers, and legacy findings to recommend a delivery profile and priority guides.</p>
+            <pre><code>npx -y modern-dx-guidance@latest doctor . --json</code></pre>
+          </article>
+          <article class="cli-card">
+            <h3>Generate SARIF 2.1.0 &amp; Markdown Audits</h3>
+            <p>Produce GitHub Code Scanning SARIF reports or human-readable Markdown summaries with Modernization Score.</p>
+            <pre><code>npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output results.sarif
+npx -y modern-dx-guidance@latest legacy-scan . --format markdown --fail-on-findings</code></pre>
+          </article>
+          <article class="cli-card">
+            <h3>Reusable GitHub Action</h3>
+            <p>Run zero-dependency PR legacy scanning with outputs for <code>total-findings</code> and <code>modernization-score</code>.</p>
+            <pre><code>- uses: smithdak/modern-dx-guidance@v1
+  with:
+    path: "."
+    format: "sarif"
+    output-file: "modern-dx-results.sarif"</code></pre>
+          </article>
+          <article class="cli-card">
+            <h3>Reproducible Calibration Suite</h3>
+            <p>Verify 0% baseline / 100% golden pass calibration across 12 realistic DXP, commerce, and Martech tasks.</p>
+            <pre><code>npm run eval:calibrate -- --check</code></pre>
+          </article>
+        </div>
+
+        <h2 class="section-heading">Calibration Task Matrix</h2>
+        <div class="table-wrap">
+          <table class="eval-table">
+            <thead>
+              <tr>
+                <th>Task ID</th>
+                <th>Category</th>
+                <th>Expected Guides</th>
+                <th>Baseline</th>
+                <th>Golden</th>
+              </tr>
+            </thead>
+            <tbody id="eval-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Zero runtime dependencies &middot; Node.js &gt;= 22 &middot; Apache-2.0 &amp; CC-BY-4.0</span>
+        <span id="footer-meta">Loading metadata...</span>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+name: Guide Request
+description: Propose a new guide or update an existing guide for DXP, commerce, Martech, or consulting delivery.
+title: "[Guide]: "
+labels: ["documentation", "guidance"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a new engineering guide or documentation update. Note that non-coding Marketing Operations (media buying, campaign calendars, email copywriting, social scheduling) are out of scope.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Target Category
+      options:
+        - agency-presales
+        - agency-delivery
+        - agency-practice
+        - dxp
+        - commerce
+        - analytics
+        - cdp
+        - personalization
+        - privacy
+        - crm-integrations
+        - technical-seo
+    validations:
+      required: true
+  - type: input
+    id: guide_id
+    attributes:
+      label: Existing or Proposed Guide ID
+      description: Lowercase kebab-case guide filename stem (or existing guide ID if proposing an update).
+      placeholder: "e.g., composable-search-architecture"
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Engineering Scope & Rationale
+      description: Explain the current official SDK/standard, common agent hallucinations or anti-patterns, and target architecture.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official Documentation References
+      description: Links to official vendor specs, release notes, or standards (RFC/W3C/IAB).
+    validations:
+      required: true

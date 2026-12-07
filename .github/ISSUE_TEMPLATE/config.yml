@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Reporting
+    url: https://github.com/smithdak/modern-dx-guidance/security/advisories/new
+    about: Report security vulnerabilities privately via GitHub Security Advisories instead of opening a public issue.
+  - name: Contributing Guidelines
+    url: https://github.com/smithdak/modern-dx-guidance/blob/main/CONTRIBUTING.md
+    about: Read contributor standards, guide formatting rules, and preflight requirements.

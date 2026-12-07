@@ -1,0 +1,277 @@
+import { createHash } from "node:crypto";
+import { GUIDES } from "../rag/guides.ts";
+import {
+  LEGACY_RULES,
+  type LegacyFinding,
+  type RuleSeverity,
+} from "./rules.ts";
+import { toPosixPath, type LegacyScanResult } from "./scanner.ts";
+
+export interface ModernizationScore {
+  score: number;
+  grade: string;
+  triggeredRules: number;
+}
+
+const SEVERITY_WEIGHT: Record<RuleSeverity, number> = {
+  error: 10,
+  warning: 5,
+  note: 2,
+};
+
+const SEVERITY_RANK: Record<RuleSeverity, number> = {
+  error: 3,
+  warning: 2,
+  note: 1,
+};
+
+const RULE_MAP = new Map(LEGACY_RULES.map((rule) => [rule.ruleId, rule]));
+
+function resolveFindingSeverity(finding: LegacyFinding): RuleSeverity {
+  if (
+    finding.severity === "error" ||
+    finding.severity === "warning" ||
+    finding.severity === "note"
+  ) {
+    return finding.severity;
+  }
+  return RULE_MAP.get(finding.ruleId)?.severity ?? "warning";
+}
+
+function gradeFromScore(score: number): string {
+  if (score >= 95) return "A+";
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "F";
+}
+
+export function computeModernizationScore(
+  result: LegacyScanResult,
+): ModernizationScore {
+  const ruleCounts = new Map<string, { count: number; severity: RuleSeverity }>();
+
+  for (const group of result.guides) {
+    for (const finding of group.findings) {
+      const existing = ruleCounts.get(finding.ruleId);
+      const sev = resolveFindingSeverity(finding);
+      if (existing) {
+        existing.count += 1;
+        if (SEVERITY_RANK[sev] > SEVERITY_RANK[existing.severity]) {
+          existing.severity = sev;
+        }
+      } else {
+        ruleCounts.set(finding.ruleId, { count: 1, severity: sev });
+      }
+    }
+  }
+
+  let totalPenalty = 0;
+  for (const { count, severity } of ruleCounts.values()) {
+    const w = SEVERITY_WEIGHT[severity];
+    const rulePenalty = w + Math.min(count - 1, 4) * Math.ceil(w / 2);
+    totalPenalty += rulePenalty;
+  }
+
+  const score = Math.max(0, Math.min(100, 100 - totalPenalty));
+  return {
+    score,
+    grade: gradeFromScore(score),
+    triggeredRules: ruleCounts.size,
+  };
+}
+
+function formatInlineCode(value: string): string {
+  if (!value.includes("`")) {
+    return `\`${value}\``;
+  }
+  return `\`\` ${value} \`\``;
+}
+
+export function formatMarkdownReport(result: LegacyScanResult): string {
+  const score = computeModernizationScore(result);
+  const lines: string[] = [];
+
+  lines.push("## Modern DX Guidance — Legacy Pattern Audit");
+  lines.push("");
+  lines.push(
+    `- **Modernization Score:** ${score.score}/100 (${score.grade})`,
+  );
+  lines.push(`- **Total Findings:** ${result.totalFindings}`);
+  lines.push(`- **Scanned Files:** ${result.scannedFileCount}`);
+  lines.push(`- **Eligible Files:** ${result.eligibleFileCount}`);
+  lines.push(`- **Triggered Rules:** ${score.triggeredRules}`);
+
+  if (result.note) {
+    lines.push(`- **Note:** ${result.note}`);
+  }
+
+  lines.push("");
+
+  if (result.totalFindings === 0) {
+    lines.push(
+      "Clean audit: no deprecated DXP, commerce, or Martech patterns detected.",
+    );
+    return lines.join("\n") + "\n";
+  }
+
+  lines.push("### Summary by Guide");
+  lines.push("");
+  lines.push("| Guide ID | Findings | Max Severity | Retrieve Command |");
+  lines.push("| :--- | ---: | :--- | :--- |");
+
+  for (const group of result.guides) {
+    let maxSeverity: RuleSeverity = "note";
+    for (const f of group.findings) {
+      const sev = resolveFindingSeverity(f);
+      if (SEVERITY_RANK[sev] > SEVERITY_RANK[maxSeverity]) {
+        maxSeverity = sev;
+      }
+    }
+    lines.push(
+      `| \`${group.guideId}\` | ${group.count} | ${maxSeverity} | \`npx -y modern-dx-guidance@latest retrieve "${group.guideId}"\` |`,
+    );
+  }
+
+  lines.push("");
+  lines.push("### Detailed Findings");
+
+  for (const group of result.guides) {
+    lines.push("");
+    lines.push(
+      `#### \`${group.guideId}\` (${group.count} finding${group.count === 1 ? "" : "s"})`,
+    );
+    lines.push("");
+    for (const f of group.findings) {
+      const sev = resolveFindingSeverity(f);
+      const posixFile = toPosixPath(f.file);
+      lines.push(
+        `- \`${posixFile}:${f.line}\` \`[${f.ruleId}]\` **${sev}** — ${f.message}`,
+      );
+      if (f.snippet) {
+        lines.push(`  - snippet: ${formatInlineCode(f.snippet)}`);
+      }
+      lines.push(`  - keepWhen: ${f.keepWhen}`);
+      lines.push(`  - dropWhen: ${f.dropWhen}`);
+    }
+  }
+
+  return lines.join("\n") + "\n";
+}
+
+export function formatSarifReport(
+  result: LegacyScanResult,
+  toolVersion: string,
+): string {
+  const score = computeModernizationScore(result);
+  const guideCategoryMap = new Map<string, string>(
+    GUIDES.map((g) => [g.id, g.category]),
+  );
+  const ruleIndexById = new Map<string, number>(
+    LEGACY_RULES.map((r, idx) => [r.ruleId, idx]),
+  );
+
+  const sarifRules = LEGACY_RULES.map((rule) => {
+    const category = guideCategoryMap.get(rule.guideId);
+    const helpUri = category
+      ? `https://github.com/smithdak/modern-dx-guidance/blob/main/guides/${category}/${rule.guideId}.md`
+      : "https://github.com/smithdak/modern-dx-guidance#readme";
+
+    return {
+      id: rule.ruleId,
+      name: rule.ruleId,
+      shortDescription: {
+        text: rule.message,
+      },
+      fullDescription: {
+        text: `${rule.message} Keep when: ${rule.keepWhen} Drop when: ${rule.dropWhen}`,
+      },
+      helpUri,
+      help: {
+        text: `Retrieve guidance: npx -y modern-dx-guidance@latest retrieve "${rule.guideId}"`,
+        markdown:
+          `Retrieve guidance:\n\n` +
+          `\`\`\`sh\nnpx -y modern-dx-guidance@latest retrieve "${rule.guideId}"\n\`\`\`\n\n` +
+          `- **Keep when:** ${rule.keepWhen}\n` +
+          `- **Drop when:** ${rule.dropWhen}`,
+      },
+      defaultConfiguration: {
+        level: rule.severity,
+      },
+    };
+  });
+
+  const sarifResults: Array<Record<string, unknown>> = [];
+  for (const group of result.guides) {
+    for (const f of group.findings) {
+      const sev = resolveFindingSeverity(f);
+      const posixFile = toPosixPath(f.file);
+      const startLine = Math.max(1, f.line);
+      const fingerprint = createHash("sha256")
+        .update(`${f.ruleId}:${posixFile}:${startLine}:${f.snippet}`)
+        .digest("hex")
+        .slice(0, 16);
+
+      sarifResults.push({
+        ruleId: f.ruleId,
+        ruleIndex: ruleIndexById.get(f.ruleId) ?? 0,
+        level: sev,
+        message: {
+          text: `${f.message} (Guide: ${group.guideId})`,
+        },
+        locations: [
+          {
+            physicalLocation: {
+              artifactLocation: {
+                uri: posixFile,
+                uriBaseId: "%SRCROOT%",
+              },
+              region: {
+                startLine,
+                snippet: {
+                  text: f.snippet,
+                },
+              },
+            },
+          },
+        ],
+        partialFingerprints: {
+          primaryLocationLineHash: fingerprint,
+        },
+        properties: {
+          guideId: group.guideId,
+          keepWhen: f.keepWhen,
+          dropWhen: f.dropWhen,
+        },
+      });
+    }
+  }
+
+  const sarif = {
+    $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+    version: "2.1.0",
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: "modern-dx-guidance",
+            informationUri: "https://github.com/smithdak/modern-dx-guidance",
+            semanticVersion: toolVersion,
+            rules: sarifRules,
+          },
+        },
+        results: sarifResults,
+        properties: {
+          modernizationScore: score.score,
+          modernizationGrade: score.grade,
+          scannedFileCount: result.scannedFileCount,
+          eligibleFileCount: result.eligibleFileCount,
+          totalFindings: result.totalFindings,
+        },
+      },
+    ],
+  };
+
+  return JSON.stringify(sarif, null, 2) + "\n";
+}
