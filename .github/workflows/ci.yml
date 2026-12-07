@@ -58,4 +58,19 @@ jobs:
 
       - name: Verify built skills/ match git index
         shell: bash
-        run: git diff --exit-code --ignore-cr-at-eol skills/
+        run: |
+          git diff --exit-code --ignore-cr-at-eol skills/ ':(exclude)skills/modern-dx-guidance/gen/search-index.json.gz'
+          node -e '
+            const fs = require("node:fs");
+            const zlib = require("node:zlib");
+            const { execFileSync } = require("node:child_process");
+            const rel = "skills/modern-dx-guidance/gen/search-index.json.gz";
+            const headGz = execFileSync("git", ["show", `HEAD:${rel}`], { maxBuffer: 64 * 1024 * 1024 });
+            const workGz = fs.readFileSync(rel);
+            const headJson = zlib.gunzipSync(headGz).toString("utf8");
+            const workJson = zlib.gunzipSync(workGz).toString("utf8");
+            if (headJson !== workJson) {
+              console.error(`${rel} decompressed JSON differs from HEAD.`);
+              process.exit(1);
+            }
+          '
