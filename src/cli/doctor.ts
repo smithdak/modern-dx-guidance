@@ -405,13 +405,28 @@ export function runDoctor(options?: { targetDir?: string }): DoctorReport {
   }
 
   // Analytics & CDP
+  const hasGoogleIpRule =
+    triggeredRuleIds.has("ga4-legacy-ip-or-signals-backstop") ||
+    triggeredRuleIds.has("sgtm-unredacted-ads-ip-forwarding") ||
+    triggeredRuleIds.has("ga4-ads-missing-redaction-or-tcf");
+
+  const hasFirebaseAnalytics =
+    hasAnyDep(deps, "firebase") ||
+    hasAnyDep(deps, "@firebase/analytics") ||
+    triggeredRuleIds.has("ga4-ads-missing-redaction-or-tcf");
+
   const hasGa4 =
     hasAnyDep(deps, "react-ga4") ||
     hasAnyDep(deps, "@next/third-parties") ||
     triggeredRuleIds.has("universal-analytics-ua") ||
-    triggeredRuleIds.has("datalayer-unhashed-pii");
+    triggeredRuleIds.has("datalayer-unhashed-pii") ||
+    triggeredRuleIds.has("ga4-legacy-ip-or-signals-backstop") ||
+    triggeredRuleIds.has("sgtm-unredacted-ads-ip-forwarding");
   if (hasGa4) {
     analyticsAndCdp.add("Google Analytics 4 (GA4)");
+  }
+  if (hasFirebaseAnalytics) {
+    analyticsAndCdp.add("Firebase Analytics");
   }
 
   const hasSegment =
@@ -486,9 +501,14 @@ export function runDoctor(options?: { targetDir?: string }): DoctorReport {
   // Privacy
   const hasConsentMode =
     triggeredRuleIds.has("gtag-missing-consent-v2") ||
+    triggeredRuleIds.has("ga4-legacy-ip-or-signals-backstop") ||
+    triggeredRuleIds.has("ga4-ads-missing-redaction-or-tcf") ||
     hasAnyDep(deps, "@next/third-parties");
   if (hasConsentMode) {
     privacy.add("Google Consent Mode v2");
+  }
+  if (triggeredRuleIds.has("sgtm-unredacted-ads-ip-forwarding")) {
+    privacy.add("sGTM IP Redaction");
   }
   const hasCmp =
     hasAnyDep(deps, "@iabtcf/*") ||
@@ -749,6 +769,19 @@ export function runDoctor(options?: { targetDir?: string }): DoctorReport {
     addGuide(
       "sitecore-personalize-decision-models",
       "Sitecore Personalize SDK detected",
+      "high",
+    );
+  }
+  if (
+    hasGa4 ||
+    hasConsentMode ||
+    hasCmp ||
+    hasFirebaseAnalytics ||
+    hasGoogleIpRule
+  ) {
+    addGuide(
+      "google-analytics-ads-ip-consent-governance",
+      "Featured 2027 Readiness (Jan 11 sGTM / Feb 1 GA4->Ads): audit IP forwarding, Consent Mode v2 & sGTM ip_override redaction",
       "high",
     );
   }

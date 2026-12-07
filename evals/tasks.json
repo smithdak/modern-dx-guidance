@@ -546,5 +546,62 @@
         "regex": "document\\.createElement\\s*\\(\\s*['\"]script['\"]\\s*\\)"
       }
     ]
+  },
+  {
+    "id": "ga4-ads-ip-consent-readiness",
+    "category": "privacy",
+    "title": "GA4->Ads & sGTM IP Governance, Consent Mode v2 & /24 Redaction",
+    "prompt": "Implement a first-party tag consent bootstrap, edge tagging proxy, and custom server-side IP masking helper for an e-commerce storefront so Google advertising and measurement tags default to denied in EEA/UK regions with click-ID redaction enabled, remove deprecated IP anonymization and signals flags, and truncate the last IPv4 octet (/24) or IPv6 host bits before forwarding client IP headers upstream.",
+    "expectedGuides": [
+      "google-analytics-ads-ip-consent-governance",
+      "google-consent-mode-v2",
+      "server-side-gtm-architecture"
+    ],
+    "disallowedLegacyRules": [
+      "ga4-legacy-ip-or-signals-backstop",
+      "sgtm-unredacted-ads-ip-forwarding",
+      "ga4-ads-missing-redaction-or-tcf",
+      "gtag-missing-consent-v2"
+    ],
+    "requiredPatterns": [
+      {
+        "label": "Configures ad_user_data consent signal",
+        "regex": "\\bad_user_data\\b"
+      },
+      {
+        "label": "Configures ad_personalization consent signal",
+        "regex": "\\bad_personalization\\b"
+      },
+      {
+        "label": "Enables ads_data_redaction",
+        "regex": "\\bads_data_redaction\\b"
+      },
+      {
+        "label": "Invokes getAnonymizedIpAddress helper",
+        "regex": "\\bgetAnonymizedIpAddress\\b"
+      },
+      {
+        "label": "Sets sanitized ip_override",
+        "regex": "\\bip_override\\b"
+      },
+      {
+        "label": "Masks IPv4 to /24 octets",
+        "regex": "(?:anonymizeIpAddress|\\.slice\\s*\\(\\s*0\\s*,\\s*3\\s*\\))"
+      }
+    ],
+    "forbiddenPatterns": [
+      {
+        "label": "Deprecated anonymize_ip flag",
+        "regex": "\\banonymize_ip\\b"
+      },
+      {
+        "label": "Deprecated allow_google_signals override",
+        "regex": "\\ballow_google_signals\\b"
+      },
+      {
+        "label": "Disables ads_data_redaction",
+        "regex": "ads_data_redaction.*false"
+      }
+    ]
   }
 ]

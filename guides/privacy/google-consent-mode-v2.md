@@ -28,7 +28,7 @@ Google Consent Mode v2 communicates user consent choices for storage and data pr
 
 ### 1. Basic vs. Advanced Consent Mode Selection
 
-Choose the operating mode based on legal and architectural requirements before writing initialization code:
+Choose the operating mode based on legal and architectural requirements before writing initialization code. Note that since **June 15, 2026**, Google Signals no longer controls or blocks data sharing with linked Google Ads accounts—Consent Mode (`ad_storage`, `ad_user_data`, `ad_personalization`) is the sole control plane. Starting **February 1, 2027**, IP addresses collected automatically by GA4 web tags and the Firebase SDK for EEA, UK, and Switzerland traffic are encrypted and flow automatically to linked Google Ads accounts for ad measurement and personalization (with no GA4 Admin UI opt-out toggle). See {{ GUIDE_REF('google-analytics-ads-ip-consent-governance') }} for the full 2026–2027 IP governance playbook, edge IP masking, and Firebase `setConsent` patterns.
 
 | Aspect | Basic Consent Mode | Advanced Consent Mode |
 | :--- | :--- | :--- |
@@ -148,6 +148,7 @@ export function buildGa4MpConsentField(
 
 ## Anti-Patterns & Deprecated Approaches
 
+- **Relying on Google Signals Disabled to Block Google Ads Data Sharing**: Since June 15, 2026, disabling Google Signals only restricts GA4-internal cross-device and demographics reporting; it does not block GA4 or Firebase IP and conversion data from flowing to linked Google Ads accounts under the February 1, 2027 update.
 - **Consent Mode v1 Without `ad_user_data` and `ad_personalization`**: Calling `gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied' })` without the v2 parameters breaks EEA compliance and disables Google attribution/audience features.
 - **Loading GTM Before `gtag('consent', 'default', ...)`**: Triggers race conditions where `gtm.js` fires initial pageviews before the default-deny state is registered.
 - **Omitting `wait_for_update`**: Causes returning consented users to emit initial cookieless pings before an asynchronous CMP can call `gtag('consent', 'update', ...)`.
@@ -167,3 +168,4 @@ export function buildGa4MpConsentField(
 - [ ] Initial `/g/collect` requests in a denied state show `gcs=G100` (Advanced Mode) or zero `/g/collect` requests (Basic Mode).
 - [ ] Accepting consent triggers `gtag('consent', 'update', ...)` with all four v2 keys and updates subsequent `gcs` parameters to `G111`.
 - [ ] Automated CI/Playwright checks verify no `useEffect`-only consent initialization and zero pre-consent cookie writes.
+- [ ] Linked GA4/Firebase-to-Google Ads properties are audited against the June 15, 2026 Google Signals uncoupling and February 1, 2027 IP flow controls documented in {{ GUIDE_REF('google-analytics-ads-ip-consent-governance') }}.

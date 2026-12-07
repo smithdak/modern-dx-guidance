@@ -85,6 +85,7 @@ Apply this skill only to **software engineering deliverables**: DXP/CMS renderin
 | Segment / Sitecore CDP / AEP / ODP | `"cdp identity resolution"` |
 | Edge zero-flicker experimentation | `"edge zero flicker experimentation"` |
 | Consent Mode v2 / TCF / GPP / GPC | `"consent mode tcf gpp gpc"` |
+| **Featured:** GA4 -> Google Ads & sGTM IP (2027) | `"google analytics ads ip consent 2027 sgtm"` |
 | HubSpot / Marketo / SFMC webhooks | `"crm integrations webhooks idempotency"` |
 | JSON-LD / sitemaps / Merchant API v1 | `"structured data merchant api"` |
 | MCP tool boundaries & approval gates | `"mcp agentic tool boundaries"` |

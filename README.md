@@ -13,7 +13,7 @@
 <p align="center">
   <code>Node.js &gt;= 22</code> &middot;
   <code>Zero Runtime Dependencies</code> &middot;
-  <code>55 DX + 214 Web Guides</code> &middot;
+  <code>56 DX + 214 Web Guides</code> &middot;
   <code>6 Skill Packs</code> &middot;
   <code>10 Agent Ecosystems</code> &middot;
   <code>Apache-2.0 &amp; CC-BY-4.0</code>
@@ -24,7 +24,7 @@
   <a href="#why">Why</a> &middot;
   <a href="#whats-included">What's Included</a> &middot;
   <a href="#how-it-works">How It Works</a> &middot;
-  <a href="#legacy-pattern-scanner">Legacy Scanner (30 Rules)</a> &middot;
+  <a href="#legacy-pattern-scanner">Legacy Scanner (33 Rules)</a> &middot;
   <a href="#stack-detector-doctor">Doctor</a> &middot;
   <a href="#reproducible-eval-suite--docs-explorer">Evals &amp; Explorer</a> &middot;
   <a href="#available-skill-packs">Skill Packs</a> &middot;
@@ -73,6 +73,15 @@ npx -y modern-dx-guidance@latest legacy-scan . --format markdown
 
 </details>
 
+> [!IMPORTANT]
+> **Featured Playbook & Readiness Studio: 2027 GA4 → Google Ads & sGTM IP Changes**
+>
+> Building on **June 15, 2026** (Google Signals uncoupling from Ads data sharing) and **August 3, 2026** (IAB TCF v2.2 **Feature 3** registration), two hard architectural deadlines take effect with **no global GA4 or sGTM Admin UI opt-out toggle**:
+> - **Jan 11, 2027**: sGTM shifts to per-tag IP processing—Google Ads, DV360, SA360, and CM360 (Floodlight) server tags receive full visitor IPs by default unless redacted via `getAnonymizedIpAddress()` + `Augment event` `ip_override` Transformations or edge masking.
+> - **Feb 1, 2027**: GA4 web tags (`gtag.js`/GTM) and the Firebase SDK automatically send encrypted IP addresses for EEA/UK/CH traffic to linked Google Ads accounts, governed solely by Consent Mode v2 (`ad_storage`, `ad_user_data`, `ad_personalization`), IAB TCF v2.2 Feature 3, or unlinking.
+>
+> Read the full engineering playbook in [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md), run the interactive **IP Readiness Studio** in the [Docs Explorer](docs/index.html), or verify your codebase offline with `npx -y modern-dx-guidance@latest doctor .` and `npx -y modern-dx-guidance@latest legacy-scan . --format markdown`.
+
 ## Why
 
 Coding agents frequently default to legacy digital experience and Martech patterns because model training data is saturated with older integrations—generating `@sitecore-jss/*` and Experience Editor chromes on greenfield XM Cloud builds, deprecated Shopify `checkoutCreate` mutations, Adobe `AppMeasurement.js` / `at.js`, sunsetted Universal Analytics `UA-*` snippets, Consent Mode v1, HubSpot `hapikey` query auth, or render-blocking anti-flicker scripts.
@@ -88,7 +97,7 @@ Coding agents frequently default to legacy digital experience and Martech patter
 
 ## What's Included
 
-**55 authoritative DX guides across 11 domains** plus a vendored copy of Google's **`modern-web-guidance`** (**214 modern web platform guides**) for one cohesive, air-gapped install—built to be token-efficient, action-oriented, and aligned with current official documentation.
+**56 authoritative DX guides across 11 domains** plus a vendored copy of Google's **`modern-web-guidance`** (**214 modern web platform guides**) for one cohesive, air-gapped install—built to be token-efficient, action-oriented, and aligned with current official documentation.
 
 <table width="100%" style="border-collapse: collapse; border: none;">
   <tr style="border: none;">
@@ -129,8 +138,8 @@ Coding agents frequently default to legacy digital experience and Martech patter
       <p style="font-size: 0.9em; line-height: 1.4;">Zero-flicker edge experimentation, Vercel Flags SDK, Optimizely Feature Experimentation v6+, Sitecore Personalize, and LaunchDarkly.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;">
-      <h4>🔒 Privacy &amp; Consent (4)</h4>
-      <p style="font-size: 0.9em; line-height: 1.4;">Default-deny gating, Google Consent Mode v2, OneTrust/Cookiebot/Usercentrics CMPs, IAB TCF v2.2 &amp; GPP, and <code>Sec-GPC</code>/CCPA/GDPR enforcement.</p>
+      <h4>🔒 Privacy &amp; Consent (5)</h4>
+      <p style="font-size: 0.9em; line-height: 1.4;">Default-deny gating, Google Consent Mode v2, GA4/Ads &amp; sGTM 2027 IP governance, OneTrust/Cookiebot/Usercentrics CMPs, IAB TCF v2.2 &amp; GPP, and <code>Sec-GPC</code>/CCPA/GDPR enforcement.</p>
     </td>
   </tr>
   <tr style="border: none;">
@@ -146,10 +155,10 @@ Coding agents frequently default to legacy digital experience and Martech patter
   </tr>
 </table>
 
-_Explore an example guide:_ [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-xm-cloud-content-sdk.md) · [Google Consent Mode v2](guides/privacy/google-consent-mode-v2.md) · [commercetools Composable Checkout](guides/commerce/commercetools-composable-checkout.md)
+_Explore an example guide:_ [GA4 → Ads & sGTM 2027 IP Consent Governance (Featured)](guides/privacy/google-analytics-ads-ip-consent-governance.md) · [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-xm-cloud-content-sdk.md) · [Google Consent Mode v2](guides/privacy/google-consent-mode-v2.md) · [commercetools Composable Checkout](guides/commerce/commercetools-composable-checkout.md)
 
 <details>
-<summary><strong>Browse all 55 guides across 11 categories</strong></summary>
+<summary><strong>Browse all 56 guides across 11 categories</strong></summary>
 
 ### `agency-presales` (4)
 - **[agency-presales](guides/agency-presales/agency-presales.md)** — Agency Pre-Sales, Discovery & Solution Architecture
@@ -209,9 +218,10 @@ _Explore an example guide:_ [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-
 - **[sitecore-personalize-decision-models](guides/personalization/sitecore-personalize-decision-models.md)** — Sitecore Personalize Decision Models and Cloud SDK Integration
 - **[launchdarkly-feature-flags](guides/personalization/launchdarkly-feature-flags.md)** — LaunchDarkly Feature Flags, Multi-Contexts, and Edge Stores
 
-### `privacy` (4)
+### `privacy` (5)
 - **[privacy](guides/privacy/privacy.md)** — Privacy Engineering & Consent Enforcement Architecture
 - **[google-consent-mode-v2](guides/privacy/google-consent-mode-v2.md)** — Google Consent Mode v2 Implementation
+- **[google-analytics-ads-ip-consent-governance](guides/privacy/google-analytics-ads-ip-consent-governance.md)** *(Featured)* — Google Analytics to Google Ads & sGTM 2027 IP Consent Governance
 - **[cmp-tcf-gpp-implementation](guides/privacy/cmp-tcf-gpp-implementation.md)** — CMP Script Gating, IAB TCF v2.2 & IAB GPP Implementation
 - **[gpc-ccpa-gdpr-technical-enforcement](guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md)** — GPC, CCPA/CPRA & GDPR Technical Enforcement
 
@@ -247,7 +257,7 @@ _Explore an example guide:_ [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-
 
 ## Legacy Pattern Scanner
 
-Audit existing client codebases for deprecated DXP, commerce, and Martech APIs across **30 deterministic rules** using `legacy-scan` (or its `analyze` alias), with `keepWhen` / `dropWhen` false-positive guards and a computed **0–100 Modernization Score** (`A+`–`F`):
+Audit existing client codebases for deprecated DXP, commerce, and Martech APIs across **33 deterministic rules** using `legacy-scan` (or its `analyze` alias), with `keepWhen` / `dropWhen` false-positive guards and a computed **0–100 Modernization Score** (`A+`–`F`):
 
 ```sh
 # Human-readable text or Markdown audit report
@@ -276,7 +286,7 @@ Run `legacy-scan` directly in pull requests or upload SARIF results to GitHub Co
 ```
 
 <details>
-<summary><strong>Browse all 30 deterministic legacy-scan rules</strong></summary>
+<summary><strong>Browse all 33 deterministic legacy-scan rules</strong></summary>
 
 | Rule ID | Severity | Detects | Recommended Guide |
 | :--- | :--- | :--- | :--- |
@@ -305,6 +315,9 @@ Run `legacy-scan` directly in pull requests or upload SARIF results to GitHub Co
 | `gtag-missing-consent-v2` | `error` | `gtag('consent'|'config')` missing `ad_user_data` / `ad_personalization` | [`google-consent-mode-v2`](guides/privacy/google-consent-mode-v2.md) |
 | `unconsented-third-party-pixel` | `error` | Eager `fbq('init'`, `fbevents.js`, `snaptr('init'`, `ttq.load(` without CMP gating | [`cmp-tcf-gpp-implementation`](guides/privacy/cmp-tcf-gpp-implementation.md) |
 | `legacy-dnt-without-sec-gpc` | `warning` | `navigator.doNotTrack` / `dnt` header checks missing `Sec-GPC` / `globalPrivacyControl` | [`gpc-ccpa-gdpr-technical-enforcement`](guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md) |
+| `ga4-legacy-ip-or-signals-backstop` | `error` | Legacy `anonymize_ip` / Google Signals backstops without Consent Mode v2, or unmasked MP `ip_override` | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
+| `sgtm-unredacted-ads-ip-forwarding` | `error` | sGTM edge proxies forwarding raw IP headers or Google Ads / Floodlight tags missing `ip_override` redaction | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
+| `ga4-ads-missing-redaction-or-tcf` | `warning` | `ads_data_redaction: false`, default-denied `gtag` missing redaction, or Firebase missing `setConsent` | [`google-analytics-ads-ip-consent-governance`](guides/privacy/google-analytics-ads-ip-consent-governance.md) |
 | `hubspot-legacy-hapikey` | `error` | `hapikey=` query auth or HubSpot Contacts v1 endpoints | [`hubspot-crm-forms-webhooks`](guides/crm-integrations/hubspot-crm-forms-webhooks.md) |
 | `marketo-legacy-soap-or-unbounded` | `warning` | `MktowsClient` SOAP calls or unbounded `Promise.all` Marketo REST loops | [`marketo-engage-rest-integrations`](guides/crm-integrations/marketo-engage-rest-integrations.md) |
 | `sfmc-legacy-v1-auth-or-soap` | `error` | `auth.exacttargetapis.com/v1/requestToken` or `Service.asmx` SOAP endpoints | [`salesforce-marketing-cloud-apis`](guides/crm-integrations/salesforce-marketing-cloud-apis.md) |
@@ -324,8 +337,8 @@ npx -y modern-dx-guidance@latest doctor ./apps/storefront --json
 
 ## Reproducible Eval Suite & `docs/` Explorer
 
-- **Reproducible Evaluation Harness ([`evals/`](evals/README.md))**: Deterministic 12-task benchmark comparing legacy `baseline/` fixtures (`0%` pass rate) against compliant `golden/` implementations (`100%` pass rate) using [`evals/tasks.json`](evals/tasks.json) and `npm run eval:calibrate -- --check`.
-- **Static Docs Explorer ([`docs/`](docs/index.html))**: Zero-dependency vanilla HTML5/CSS3/JS explorer backed by `docs/data.json` (generated via `npm run build:docs`) and [`docs/llms.txt`](docs/llms.txt) for searching all 55 guides, inspecting all 30 legacy rules, and reviewing eval calibration results.
+- **Reproducible Evaluation Harness ([`evals/`](evals/README.md))**: Deterministic 13-task benchmark comparing legacy `baseline/` fixtures (`0%` pass rate) against compliant `golden/` implementations (`100%` pass rate) using [`evals/tasks.json`](evals/tasks.json) and `npm run eval:calibrate -- --check`.
+- **Static Docs Explorer ([`docs/`](docs/index.html))**: Zero-dependency vanilla HTML5/CSS3/JS explorer backed by `docs/data.json` (generated via `npm run build:docs`) and [`docs/llms.txt`](docs/llms.txt) for searching all 56 guides, inspecting all 33 legacy rules, and reviewing eval calibration results.
 
 ## Available Skill Packs
 
@@ -333,7 +346,7 @@ Install the unified default (`modern-dx-guidance` + `modern-web-guidance`), opt 
 
 | Skill Pack | Purpose | Source |
 | :--- | :--- | :--- |
-| `modern-dx-guidance` | Primary monoskill with offline hybrid search, `.mdgrc`-aware guide retrieval, catalog browser, and `legacy-scan` across all 55 DX guides | [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
+| `modern-dx-guidance` | Primary monoskill with offline hybrid search, `.mdgrc`-aware guide retrieval, catalog browser, and `legacy-scan` across all 56 DX guides | [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
 | `modern-web-guidance` | Vendored Google Chrome/Edge/Firefox/MDN skill with offline semantic + BM25 search and `legacy-scan` across 214 modern web platform guides | [`SKILL.md`](vendor/modern-web-guidance/skill/SKILL.md) |
 | `dxp-platform-architecture` | Multi-team governance, composable BFF/preview/revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS | [`SKILL.md`](skills-src/dxp-platform-architecture/SKILL.md) |
 | `composable-commerce-checkout` | Shopify Hydrogen & Functions, commercetools Composable Commerce & Checkout SDK, Adobe Commerce Drop-ins/API Mesh/App Builder, OrderCloud & Configured Commerce | [`SKILL.md`](skills-src/composable-commerce-checkout/SKILL.md) |
@@ -496,12 +509,12 @@ npx -y modern-dx-guidance@latest install --all --via-skills-cli
 
 | Directory | Role |
 | :--- | :--- |
-| [`guides/`](guides) | Authoritative Markdown guides (`11` categories, `55` guides) and primary [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
+| [`guides/`](guides) | Authoritative Markdown guides (`11` categories, `56` guides) and primary [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
 | [`skills-src/`](skills-src) | Source definitions and reference docs for the 4 standalone DX skill packs |
 | [`vendor/modern-web-guidance/`](vendor/modern-web-guidance) | Vendored Google `modern-web-guidance` bundle (synced via `npm run sync:web`, tracked in [`UPSTREAM.json`](vendor/modern-web-guidance/UPSTREAM.json)) |
 | [`src/`](src) | Zero-dependency TypeScript source (Node `>= 22` type stripping, `erasableSyntaxOnly: true`) |
 | [`skills/`](skills) | Generated distributable output created by `npm run build` (**do not hand-edit**) |
-| [`evals/`](evals/README.md) | Reproducible 12-task benchmark harness, baseline/golden fixtures, and calibration runner |
+| [`evals/`](evals/README.md) | Reproducible 13-task benchmark harness, baseline/golden fixtures, and calibration runner |
 | [`docs/`](docs/index.html) | Static zero-dependency GitHub Pages explorer (`npm run build:docs`) |
 | [`tests/`](tests) | End-to-end and unit test suite (`node:test`) covering CLI, installs, sync, manifests, links, and scanner |
 

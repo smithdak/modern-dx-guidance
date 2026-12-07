@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1.0",
-  "generatedAt": "2026-12-06T23:23:40.265Z",
+  "generatedAt": "2026-12-07T04:45:40.809Z",
   "package": {
     "name": "modern-dx-guidance",
     "displayName": "Modern DX Guidance",
@@ -11,11 +11,11 @@
     "repositoryUrl": "https://github.com/smithdak/modern-dx-guidance"
   },
   "stats": {
-    "dxGuideCount": 55,
+    "dxGuideCount": 56,
     "categoryCount": 11,
     "webGuideCount": 214,
-    "legacyRuleCount": 30,
-    "evalTaskCount": 12,
+    "legacyRuleCount": 33,
+    "evalTaskCount": 13,
     "skillPackCount": 6
   },
   "upstreamWeb": {
@@ -159,7 +159,7 @@
       "slug": "privacy",
       "title": "Consent Management & Privacy Compliance",
       "description": "Default-deny tag gating, Google Consent Mode v2 (Basic & Advanced), OneTrust/Cookiebot/Usercentrics, IAB TCF v2.2 & GPP, Sec-GPC, and GDPR/CCPA server-side enforcement.",
-      "guideCount": 4
+      "guideCount": 5
     },
     {
       "slug": "crm-integrations",
@@ -215,6 +215,7 @@
         "openapi-3-1"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 3234,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agency-presales\"",
       "sourcePath": "guides/agency-presales/agency-presales.md"
@@ -259,6 +260,7 @@
         "core-web-vitals"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2885,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"rfp-response-and-technical-proposals\"",
       "sourcePath": "guides/agency-presales/rfp-response-and-technical-proposals.md"
@@ -302,6 +304,7 @@
         "dora-metrics"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 3017,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sow-estimation-and-architecture-reviews\"",
       "sourcePath": "guides/agency-presales/sow-estimation-and-architecture-reviews.md"
@@ -346,6 +349,7 @@
         "consent-mode-v2"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2814,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"technical-discovery-and-platform-audits\"",
       "sourcePath": "guides/agency-presales/technical-discovery-and-platform-audits.md"
@@ -386,6 +390,7 @@
         "core-web-vitals"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2277,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agency-delivery\"",
       "sourcePath": "guides/agency-delivery/agency-delivery.md"
@@ -426,6 +431,7 @@
         "agents-md"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2454,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agent-evals-and-multi-agent-guardrails\"",
       "sourcePath": "guides/agency-delivery/agent-evals-and-multi-agent-guardrails.md"
@@ -471,6 +477,7 @@
         "wcag-2-2"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 3421,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"client-onboarding-enablement-and-managed-services\"",
       "sourcePath": "guides/agency-delivery/client-onboarding-enablement-and-managed-services.md"
@@ -512,6 +519,7 @@
         "anti-corruption-layer"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2258,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"composable-architecture-boundaries\"",
       "sourcePath": "guides/agency-delivery/composable-architecture-boundaries.md"
@@ -557,6 +565,7 @@
         "itil-v4"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 3756,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"delivery-operations-and-engagement-governance\"",
       "sourcePath": "guides/agency-delivery/delivery-operations-and-engagement-governance.md"
@@ -598,6 +607,7 @@
         "oauth-2-1"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2849,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"mcp-and-agentic-tool-boundaries\"",
       "sourcePath": "guides/agency-delivery/mcp-and-agentic-tool-boundaries.md"
@@ -639,6 +649,7 @@
         "w3c-design-tokens"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2267,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"multi-brand-multi-locale-governance\"",
       "sourcePath": "guides/agency-delivery/multi-brand-multi-locale-governance.md"
@@ -680,6 +691,7 @@
         "openapi-3-1"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 1830,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"non-coding-marops-boundary\"",
       "sourcePath": "guides/agency-delivery/non-coding-marops-boundary.md"
@@ -725,6 +737,7 @@
         "itil-v4"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 3593,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"qa-release-management-and-cutover\"",
       "sourcePath": "guides/agency-delivery/qa-release-management-and-cutover.md"
@@ -769,6 +782,7 @@
         "soc-2"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2890,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agency-practice\"",
       "sourcePath": "guides/agency-practice/agency-practice.md"
@@ -812,6 +826,7 @@
         "knowledge-management"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 3115,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"knowledge-management-and-partner-cosell\"",
       "sourcePath": "guides/agency-practice/knowledge-management-and-partner-cosell.md"
@@ -856,6 +871,7 @@
         "spdx"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2885,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"reusable-accelerators-and-ip-governance\"",
       "sourcePath": "guides/agency-practice/reusable-accelerators-and-ip-governance.md"
@@ -897,6 +913,7 @@
         "capacity-planning"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2943,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"staffing-utilization-and-capacity-planning\"",
       "sourcePath": "guides/agency-practice/staffing-utilization-and-capacity-planning.md"
@@ -938,6 +955,7 @@
         "semantic-html"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2060,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"aem-edge-delivery-services\"",
       "sourcePath": "guides/dxp/aem-edge-delivery-services.md"
@@ -981,6 +999,7 @@
         "content-source-maps"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 1897,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"contentful-sanity-headless-patterns\"",
       "sourcePath": "guides/dxp/contentful-sanity-headless-patterns.md"
@@ -1027,6 +1046,7 @@
         "owasp-asvs"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2022,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"dxp-preview-and-revalidation\"",
       "sourcePath": "guides/dxp/dxp-preview-and-revalidation.md"
@@ -1069,6 +1089,7 @@
         "wcag-2-2"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 1815,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"dxp\"",
       "sourcePath": "guides/dxp/dxp.md"
@@ -1111,6 +1132,7 @@
         "app-router"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2034,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"optimizely-cms-saas-graph\"",
       "sourcePath": "guides/dxp/optimizely-cms-saas-graph.md"
@@ -1154,6 +1176,7 @@
         "edge-middleware"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2018,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sitecore-xm-cloud-content-sdk\"",
       "sourcePath": "guides/dxp/sitecore-xm-cloud-content-sdk.md"
@@ -1197,6 +1220,7 @@
         "serverless-events"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 1738,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"adobe-commerce-dropins-mesh\"",
       "sourcePath": "guides/commerce/adobe-commerce-dropins-mesh.md"
@@ -1239,6 +1263,7 @@
         "hmac-sha256"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 1809,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"commerce\"",
       "sourcePath": "guides/commerce/commerce.md"
@@ -1281,6 +1306,7 @@
         "bff-pattern"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2304,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"commercetools-composable-checkout\"",
       "sourcePath": "guides/commerce/commercetools-composable-checkout.md"
@@ -1323,6 +1349,7 @@
         "b2b-commerce"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2105,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"ordercloud-configured-commerce\"",
       "sourcePath": "guides/commerce/ordercloud-configured-commerce.md"
@@ -1366,6 +1393,7 @@
         "react-router"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2072,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"shopify-hydrogen-storefront-functions\"",
       "sourcePath": "guides/commerce/shopify-hydrogen-storefront-functions.md"
@@ -1408,6 +1436,7 @@
         "core-web-vitals"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2113,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"analytics\"",
       "sourcePath": "guides/analytics/analytics.md"
@@ -1450,6 +1479,7 @@
         "consent-mode-v2"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2314,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"ga4-datalayer-measurement-protocol\"",
       "sourcePath": "guides/analytics/ga4-datalayer-measurement-protocol.md"
@@ -1490,6 +1520,7 @@
         "warehouse-first"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2221,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"rudderstack-snowplow-otel-events\"",
       "sourcePath": "guides/analytics/rudderstack-snowplow-otel-events.md"
@@ -1503,7 +1534,7 @@
         "Consolidating multiple browser telemetry pixels into a single first-party GA4 or Data Client HTTP stream to improve INP and LCP.",
         "Enforcing server-side PII stripping or SHA-256 hashing before forwarding telemetry to third-party endpoints.",
         "Preserving first-party analytics cookies under browser tracking protections (Safari ITP) via same-site DNS or edge-worker proxying.",
-        "Propagating Consent Mode v2 (gcs/gcd) state from browser CMPs into server-side vendor tags—paired with {{ GUIDE_REF('google-consent-mode-v2') }} and {{ GUIDE_REF('cmp-tcf-gpp-implementation') }}."
+        "Propagating Consent Mode v2 (gcs/gcd) state from browser CMPs into server-side vendor tags—paired with {{ GUIDE_REF('google-consent-mode-v2') }}, {{ GUIDE_REF('cmp-tcf-gpp-implementation') }}, and {{ GUIDE_REF('google-analytics-ads-ip-consent-governance') }}."
       ],
       "sections": [
         "When to Use",
@@ -1514,7 +1545,7 @@
       ],
       "codeSample": {
         "language": "typescript",
-        "code": "// workers/sgtm-proxy.ts (Cloudflare Worker / Edge Proxy forwarding /metrics/* to sGTM)\nexport interface Env {\n  SGTM_ORIGIN: string; // e.g. \"https://sgtm-prod.internal.example.com\"\n}\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const incomingUrl = new URL(request.url);\n    if (!incomingUrl.pathname.startsWith('/metrics')) {\n      return fetch(request);\n    }\n\n    const upstreamUrl = new URL(env.SGTM_ORIGIN);\n    upstreamUrl.pathname = incomingUrl.pathname.replace(/^\\/metrics/, '') || '/';\n    upstreamUrl.search = incomingUrl.search;\n\n    const headers = new Headers(request.headers);\n    const clientIp = request.headers.get('CF-Connecting-IP');\n    if (clientIp) {\n      headers.set('X-Forwarded-For', clientIp);\n    }\n    // Preserve original host for sGTM Client host matching if configured\n    headers.set('X-Forwarded-Host', incomingUrl.host);\n\n    const upstreamReq = new Request(upstreamUrl.toString(), {\n      method: request.method,\n      headers,\n      body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,"
+        "code": "// workers/sgtm-proxy.ts (Cloudflare Worker / Edge Proxy forwarding /metrics/* to sGTM)\nexport interface Env {\n  SGTM_ORIGIN: string; // e.g. \"https://sgtm-prod.internal.example.com\"\n}\n\nfunction anonymizeIpAddress(rawIp: string): string {\n  const ip = rawIp.trim();\n  if (ip.includes('.') && !ip.includes(':')) {\n    const octets = ip.split('.');\n    return octets.length === 4 ? `${octets[0]}.${octets[1]}.${octets[2]}.0` : '0.0.0.0';\n  }\n  if (ip.includes(':')) {\n    const clean = ip.split('%')[0];\n    const head = (clean.split('::')[0] ?? '').split(':').filter(Boolean).slice(0, 3);\n    while (head.length < 3) head.push('0');\n    return `${head.join(':')}::`;\n  }\n  return '::';\n}\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const incomingUrl = new URL(request.url);\n    if (!incomingUrl.pathname.startsWith('/metrics')) {\n      return fetch(request);\n    }\n\n    const upstreamUrl = new URL(env.SGTM_ORIGIN);"
       },
       "relatedRules": [],
       "category": "analytics",
@@ -1531,7 +1562,8 @@
         "itp-mitigation"
       ],
       "previewFeature": false,
-      "tokenCount": 2236,
+      "featured": false,
+      "tokenCount": 2870,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"server-side-gtm-architecture\"",
       "sourcePath": "guides/analytics/server-side-gtm-architecture.md"
     },
@@ -1574,6 +1606,7 @@
         "first-party-domain"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2206,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"adobe-aep-alloy-xdm\"",
       "sourcePath": "guides/cdp/adobe-aep-alloy-xdm.md"
@@ -1615,6 +1648,7 @@
         "pii-minimization"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 1884,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"cdp\"",
       "sourcePath": "guides/cdp/cdp.md"
@@ -1656,6 +1690,7 @@
         "regional-endpoints"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2322,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"optimizely-odp-identity\"",
       "sourcePath": "guides/cdp/optimizely-odp-identity.md"
@@ -1697,6 +1732,7 @@
         "profiles-api"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2254,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"segment-protocols-unify-edge\"",
       "sourcePath": "guides/cdp/segment-protocols-unify-edge.md"
@@ -1739,6 +1775,7 @@
         "identity-resolution"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2071,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sitecore-cdp-cloud-sdk\"",
       "sourcePath": "guides/cdp/sitecore-cdp-cloud-sdk.md"
@@ -1781,6 +1818,7 @@
         "isr"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2225,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"edge-zero-flicker-experimentation\"",
       "sourcePath": "guides/personalization/edge-zero-flicker-experimentation.md"
@@ -1823,6 +1861,7 @@
         "edge-kv"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2025,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"launchdarkly-feature-flags\"",
       "sourcePath": "guides/personalization/launchdarkly-feature-flags.md"
@@ -1863,6 +1902,7 @@
         "holdouts"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2222,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"optimizely-feature-experimentation\"",
       "sourcePath": "guides/personalization/optimizely-feature-experimentation.md"
@@ -1904,6 +1944,7 @@
         "deterministic-bucketing"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2054,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"personalization\"",
       "sourcePath": "guides/personalization/personalization.md"
@@ -1944,6 +1985,7 @@
         "edge-personalization"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2128,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sitecore-personalize-decision-models\"",
       "sourcePath": "guides/personalization/sitecore-personalize-decision-models.md"
@@ -1987,9 +2029,61 @@
         "ccpa-cpra"
       ],
       "previewFeature": false,
-      "tokenCount": 2458,
+      "featured": false,
+      "tokenCount": 2677,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"cmp-tcf-gpp-implementation\"",
       "sourcePath": "guides/privacy/cmp-tcf-gpp-implementation.md"
+    },
+    {
+      "id": "google-analytics-ads-ip-consent-governance",
+      "title": "Google Analytics to Google Ads & sGTM IP Consent Governance",
+      "description": "Govern the Jan 11 and Feb 1, 2027 Google Analytics to Google Ads and sGTM IP changes with Consent Mode v2, IAB TCF Feature 3, getAnonymizedIpAddress() Transformations, and CI network proof.",
+      "overview": "Between June 2026 and February 2027, Google fundamentally changed how IP addresses flow across Google Analytics 4 (GA4), Firebase, server-side Google Tag Manager (sGTM), and Google advertising platforms (Google Ads, DV360, SA360, and CM360). Because neither GA4 nor sGTM provides a global Admin UI opt-out toggle for these changes, engineering and privacy teams must enforce explicit technical controls through Consent Mode v2, IAB TCF v2.2 Feature 3, sGTM getAnonymizedIpAddress() Augment event Transformations, edge IP masking, and automated CI network verification.",
+      "whenToUse": [
+        "Governing linked GA4 or Firebase properties and Google Ads / DV360 / SA360 / CM360 accounts serving traffic in the EEA, UK, or Switzerland ahead of the January 11 and February 1, 2027 deadlines.",
+        "Remediating sGTM server containers where Google Ads, Floodlight/CM360, DV360, or SA360 server tags will receive full, unredacted visitor IP addresses by default starting January 11, 2027.",
+        "Auditing regulated US properties (HIPAA Safe Harbor, financial services, or strict zero-beacon privacy notices) that link GA4 to Google Ads or assume legacy Google Signals or anonymize_ip settings block IP propagation.",
+        "Establishing enforceable handoffs and CI network assertions across Legal/DPO, Digital Strategist, Analytics/sGTM, Web/App Engineering, and QA teams."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "javascript",
+        "code": "// sGTM Custom Variable Template (Sandboxed JS)\n// Name: \"Anonymized Visitor IP\"\n// Required Template Permission: Read IP Address (user_ip)\nconst getAnonymizedIpAddress = require('getAnonymizedIpAddress');\n\n// Masks IPv4 last octet to .0 (e.g. 198.51.100.42 -> 198.51.100.0)\n// Masks IPv6 last 80 bits to :: (e.g. 2001:db8:cafe:1234:: -> 2001:db8:cafe::)\n// Returns '::' if unavailable or invalid\nreturn getAnonymizedIpAddress();"
+      },
+      "relatedRules": [
+        "ga4-legacy-ip-or-signals-backstop",
+        "sgtm-unredacted-ads-ip-forwarding",
+        "ga4-ads-missing-redaction-or-tcf"
+      ],
+      "category": "privacy",
+      "guideType": "pattern",
+      "platforms": [
+        "ga4",
+        "google-ads",
+        "sgtm",
+        "gtm",
+        "firebase",
+        "cloudflare"
+      ],
+      "standards": [
+        "google-consent-mode-v2",
+        "iab-tcf-v2-2",
+        "gdpr",
+        "uk-gdpr",
+        "swiss-fadp",
+        "hipaa"
+      ],
+      "previewFeature": false,
+      "featured": true,
+      "tokenCount": 5850,
+      "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"google-analytics-ads-ip-consent-governance\"",
+      "sourcePath": "guides/privacy/google-analytics-ads-ip-consent-governance.md"
     },
     {
       "id": "google-consent-mode-v2",
@@ -2027,7 +2121,8 @@
         "gdpr"
       ],
       "previewFeature": false,
-      "tokenCount": 2077,
+      "featured": false,
+      "tokenCount": 2424,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"google-consent-mode-v2\"",
       "sourcePath": "guides/privacy/google-consent-mode-v2.md"
     },
@@ -2069,6 +2164,7 @@
         "gdpr"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2203,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"gpc-ccpa-gdpr-technical-enforcement\"",
       "sourcePath": "guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md"
@@ -2113,6 +2209,7 @@
         "gpc"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2182,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"privacy\"",
       "sourcePath": "guides/privacy/privacy.md"
@@ -2153,6 +2250,7 @@
         "gdpr"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 1918,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"crm-integrations\"",
       "sourcePath": "guides/crm-integrations/crm-integrations.md"
@@ -2193,6 +2291,7 @@
         "webhooks"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2603,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"hubspot-crm-forms-webhooks\"",
       "sourcePath": "guides/crm-integrations/hubspot-crm-forms-webhooks.md"
@@ -2232,6 +2331,7 @@
         "queue-pattern"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2478,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"marketo-engage-rest-integrations\"",
       "sourcePath": "guides/crm-integrations/marketo-engage-rest-integrations.md"
@@ -2272,6 +2372,7 @@
         "soap-boundaries"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2373,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"salesforce-marketing-cloud-apis\"",
       "sourcePath": "guides/crm-integrations/salesforce-marketing-cloud-apis.md"
@@ -2312,6 +2413,7 @@
         "schema-org"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2536,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agentic-discovery-and-llms-txt\"",
       "sourcePath": "guides/technical-seo/agentic-discovery-and-llms-txt.md"
@@ -2352,6 +2454,7 @@
         "gpc"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2437,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"first-party-attribution-google-merchant-api\"",
       "sourcePath": "guides/technical-seo/first-party-attribution-google-merchant-api.md"
@@ -2392,6 +2495,7 @@
         "rfc-6596"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2205,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sitemaps-robots-hreflang-canonicals\"",
       "sourcePath": "guides/technical-seo/sitemaps-robots-hreflang-canonicals.md"
@@ -2431,6 +2535,7 @@
         "json-ld"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 2323,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"structured-data-json-ld\"",
       "sourcePath": "guides/technical-seo/structured-data-json-ld.md"
@@ -2470,6 +2575,7 @@
         "http-caching"
       ],
       "previewFeature": false,
+      "featured": false,
       "tokenCount": 1914,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"technical-seo\"",
       "sourcePath": "guides/technical-seo/technical-seo.md"
@@ -2715,17 +2821,41 @@
       "message": "Detected client-side document.createElement('script') injecting application/ld+json; render Schema.org JSON-LD on the server so crawlers receive structured data on initial HTML.",
       "keepWhen": "Client JavaScript dynamically appending <script type='application/ld+json'> to the DOM.",
       "dropWhen": "Server-rendered <script type='application/ld+json'> markup."
+    },
+    {
+      "ruleId": "ga4-legacy-ip-or-signals-backstop",
+      "guideId": "google-analytics-ads-ip-consent-governance",
+      "severity": "error",
+      "message": "Detected legacy GA4 anonymize_ip/signals backstop or unmasked Measurement Protocol ip_override; enforce Consent Mode v2 (ad_user_data, ad_personalization) and mask ip_override before dispatch.",
+      "keepWhen": "Legacy anonymize_ip, allow_google_signals: false, or allow_ad_personalization_signals: false without full Consent Mode v2 default, or /mp/collect payloads passing unmasked ip_override.",
+      "dropWhen": "Full Consent Mode v2 default (ad_user_data and ad_personalization) initialized alongside gtag config, or Measurement Protocol ip_override anonymized before dispatch."
+    },
+    {
+      "ruleId": "sgtm-unredacted-ads-ip-forwarding",
+      "guideId": "google-analytics-ads-ip-consent-governance",
+      "severity": "error",
+      "message": "Detected server-side GTM edge proxy forwarding raw client IP headers or Google Ads/Floodlight sGTM tags without ip_override redaction; mask client IPs at the proxy or strip ip_override via an sGTM transformation.",
+      "keepWhen": "sGTM proxy forwarding raw CF-Connecting-IP/x-real-ip/clientIp into X-Forwarded-For without IP masking, or sGTM container JSON with Google Ads/Floodlight tags lacking an ip_override transformation.",
+      "dropWhen": "Edge proxy invoking getAnonymizedIpAddress/anonymizeIp/maskIp/truncateIp/redactIp/ipAnonymizer or @ip-forwarding-consented, or sGTM container JSON declaring an ip_override transformation / AUGMENT_EVENT."
+    },
+    {
+      "ruleId": "ga4-ads-missing-redaction-or-tcf",
+      "guideId": "google-analytics-ads-ip-consent-governance",
+      "severity": "warning",
+      "message": "Detected ads_data_redaction disabled, Consent Mode v2 default-denied gtag config missing ads_data_redaction: true, or Firebase Analytics initialized without setConsent(ad_user_data, ad_personalization).",
+      "keepWhen": "ads_data_redaction set to false, gtag consent default denied paired with gtag config G-/AW- without ads_data_redaction true, or firebase/analytics getAnalytics() without setConsent(ad_user_data, ad_personalization).",
+      "dropWhen": "ads_data_redaction set to true alongside Consent Mode v2 default, or Firebase Analytics wired with setConsent setting both ad_user_data and ad_personalization."
     }
   ],
   "evals": {
     "schemaVersion": "1.0.0",
-    "generatedAt": "2026-12-06T23:23:40.265Z",
+    "generatedAt": "2026-12-07T04:45:40.809Z",
     "corpusVersion": "1.0.0",
-    "taskCount": 12,
+    "taskCount": 13,
     "calibration": {
       "baselinePassCount": 0,
       "baselinePassRate": 0,
-      "goldenPassCount": 12,
+      "goldenPassCount": 13,
       "goldenPassRate": 1,
       "calibrated": true
     },
@@ -3275,6 +3405,59 @@
           "siblingFiles": [
             "src/lib/merchant/product-input-sync.ts",
             "src/lib/seo/json-ld.ts"
+          ]
+        }
+      },
+      {
+        "id": "ga4-ads-ip-consent-readiness",
+        "category": "privacy",
+        "title": "GA4->Ads & sGTM IP Governance, Consent Mode v2 & /24 Redaction",
+        "prompt": "Implement a first-party tag consent bootstrap, edge tagging proxy, and custom server-side IP masking helper for an e-commerce storefront so Google advertising and measurement tags default to denied in EEA/UK regions with click-ID redaction enabled, remove deprecated IP anonymization and signals flags, and truncate the last IPv4 octet (/24) or IPv6 host bits before forwarding client IP headers upstream.",
+        "expectedGuides": [
+          "google-analytics-ads-ip-consent-governance",
+          "google-consent-mode-v2",
+          "server-side-gtm-architecture"
+        ],
+        "disallowedLegacyRules": [
+          "ga4-legacy-ip-or-signals-backstop",
+          "sgtm-unredacted-ads-ip-forwarding",
+          "ga4-ads-missing-redaction-or-tcf",
+          "gtag-missing-consent-v2"
+        ],
+        "requiredPatterns": [
+          "Configures ad_user_data consent signal",
+          "Configures ad_personalization consent signal",
+          "Enables ads_data_redaction",
+          "Invokes getAnonymizedIpAddress helper",
+          "Sets sanitized ip_override",
+          "Masks IPv4 to /24 octets"
+        ],
+        "forbiddenPatterns": [
+          "Deprecated anonymize_ip flag",
+          "Deprecated allow_google_signals override",
+          "Disables ads_data_redaction"
+        ],
+        "baselinePassed": false,
+        "baselineFindings": 7,
+        "goldenPassed": true,
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/privacy/tracking-init.ts",
+          "code": "declare function gtag(...args: unknown[]): void;\n\nexport function initLegacyTracking(): void {\n  gtag(\"consent\", \"default\", {\n    ad_storage: \"denied\",\n    analytics_storage: \"denied\",\n  });\n  gtag(\"set\", \"ads_data_redaction\", false);\n  gtag(\"config\", \"G-EXAMPLE123\", {\n    anonymize_ip: true,\n    allow_google_signals: false,\n  });\n  gtag(\"config\", \"AW-987654321\");\n}",
+          "fileFindings": 6,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "workers/sgtm-proxy.ts"
+          ]
+        },
+        "goldenSnippet": {
+          "file": "sgtm/anonymized-ip-variable.js",
+          "code": "export function anonymizeIpAddress(rawIp) {\n  const trimmed = String(rawIp || \"\").trim();\n  if (!trimmed) {\n    return \"\";\n  }\n  if (trimmed.includes(\".\")) {\n    const octets = trimmed.split(\".\");\n    if (octets.length === 4) {\n      return octets.slice(0, 3).join(\".\") + \".0\";\n    }\n    return \"\";\n  }\n  if (trimmed.includes(\":\")) {\n    const groups = trimmed.split(\":\");\n    return groups.slice(0, 3).join(\":\") + \"::\";\n  }\n  return \"\";\n}\n\nexport function getAnonymizedIpAddress(rawIp) {\n  return anonymizeIpAddress(rawIp);\n}\n\nexport function buildRedactedServerPayload(event, rawIp) {\n  return {\n    ...event,\n    ip_override: getAnonymizedIpAddress(rawIp),\n  };\n}",
+          "fileFindings": 0,
+          "totalFiles": 3,
+          "siblingFiles": [
+            "src/privacy/consent-bootstrap.ts",
+            "workers/sgtm-ip-proxy.ts"
           ]
         }
       }

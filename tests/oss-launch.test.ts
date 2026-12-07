@@ -155,6 +155,7 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     const html = readRepoFile("docs/index.html");
     const css = readRepoFile("docs/styles.css");
     const appJs = readRepoFile("docs/app.js");
+    const ipReadinessJs = readRepoFile("docs/ip-readiness.js");
     const legacyRulesJs = readRepoFile("docs/legacy-rules.js");
     const dataRaw = readRepoFile("docs/data.json");
 
@@ -163,6 +164,7 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     assert.equal(/<link(?![^>]*\brel=["']canonical["'])[^>]+href=["']https?:\/\//i.test(html), false);
     assert.ok(css.length > 200);
     assert.equal(/\binnerHTML\b/.test(appJs), false, "docs/app.js must avoid innerHTML for XSS safety");
+    assert.equal(/\binnerHTML\b/.test(ipReadinessJs), false, "docs/ip-readiness.js must avoid innerHTML for XSS safety");
     const cssWithoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
     assert.equal(
       /\btransition:\s*all\b/i.test(cssWithoutComments),
@@ -272,14 +274,23 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     const expected = buildDocsData(REPO_ROOT);
 
     assert.deepEqual(parsed, expected, "docs/data.json is out of sync with buildDocsData(); run npm run build:docs");
-    assert.equal(parsed.stats.dxGuideCount, 55);
+    assert.equal(parsed.stats.dxGuideCount, 56);
     assert.equal(parsed.stats.categoryCount, VALID_CATEGORIES.length);
     assert.equal(parsed.stats.legacyRuleCount, LEGACY_RULES.length);
-    assert.equal(parsed.stats.legacyRuleCount, 30);
-    assert.equal(parsed.stats.evalTaskCount, 12);
-    assert.equal(parsed.guides.length, 55);
-    assert.equal(parsed.rules.length, 30);
-    assert.equal(parsed.evals.tasks.length, 12);
+    assert.equal(parsed.stats.legacyRuleCount, 33);
+    assert.equal(parsed.stats.evalTaskCount, 13);
+    assert.equal(parsed.guides.length, 56);
+    assert.equal(parsed.rules.length, 33);
+    assert.equal(parsed.evals.tasks.length, 13);
+    const featuredIpGuide = parsed.guides.find(
+      (g) => g.id === "google-analytics-ads-ip-consent-governance",
+    );
+    assert.ok(featuredIpGuide, "docs/data.json must include google-analytics-ads-ip-consent-governance");
+    assert.equal(
+      featuredIpGuide.featured,
+      true,
+      "google-analytics-ads-ip-consent-governance must have featured: true in docs/data.json",
+    );
     assert.equal(
       parsed.ecosystems.filter((e) => e.id !== "all").length,
       10,

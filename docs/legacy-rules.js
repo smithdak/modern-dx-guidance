@@ -356,6 +356,39 @@ export const LEGACY_RULES                                  = [
     dropWhen:
       "Server-rendered <script type='application/ld+json'> markup.",
   },
+  {
+    ruleId: "ga4-legacy-ip-or-signals-backstop",
+    guideId: "google-analytics-ads-ip-consent-governance",
+    severity: "error",
+    message:
+      "Detected legacy GA4 anonymize_ip/signals backstop or unmasked Measurement Protocol ip_override; enforce Consent Mode v2 (ad_user_data, ad_personalization) and mask ip_override before dispatch.",
+    keepWhen:
+      "Legacy anonymize_ip, allow_google_signals: false, or allow_ad_personalization_signals: false without full Consent Mode v2 default, or /mp/collect payloads passing unmasked ip_override.",
+    dropWhen:
+      "Full Consent Mode v2 default (ad_user_data and ad_personalization) initialized alongside gtag config, or Measurement Protocol ip_override anonymized before dispatch.",
+  },
+  {
+    ruleId: "sgtm-unredacted-ads-ip-forwarding",
+    guideId: "google-analytics-ads-ip-consent-governance",
+    severity: "error",
+    message:
+      "Detected server-side GTM edge proxy forwarding raw client IP headers or Google Ads/Floodlight sGTM tags without ip_override redaction; mask client IPs at the proxy or strip ip_override via an sGTM transformation.",
+    keepWhen:
+      "sGTM proxy forwarding raw CF-Connecting-IP/x-real-ip/clientIp into X-Forwarded-For without IP masking, or sGTM container JSON with Google Ads/Floodlight tags lacking an ip_override transformation.",
+    dropWhen:
+      "Edge proxy invoking getAnonymizedIpAddress/anonymizeIp/maskIp/truncateIp/redactIp/ipAnonymizer or @ip-forwarding-consented, or sGTM container JSON declaring an ip_override transformation / AUGMENT_EVENT.",
+  },
+  {
+    ruleId: "ga4-ads-missing-redaction-or-tcf",
+    guideId: "google-analytics-ads-ip-consent-governance",
+    severity: "warning",
+    message:
+      "Detected ads_data_redaction disabled, Consent Mode v2 default-denied gtag config missing ads_data_redaction: true, or Firebase Analytics initialized without setConsent(ad_user_data, ad_personalization).",
+    keepWhen:
+      "ads_data_redaction set to false, gtag consent default denied paired with gtag config G-/AW- without ads_data_redaction true, or firebase/analytics getAnalytics() without setConsent(ad_user_data, ad_personalization).",
+    dropWhen:
+      "ads_data_redaction set to true alongside Consent Mode v2 default, or Firebase Analytics wired with setConsent setting both ad_user_data and ad_personalization.",
+  },
 ];
 
 const RULE_BY_ID = new Map                              (
@@ -1141,6 +1174,210 @@ export function scanFileContent(
           guideId: "structured-data-json-ld",
           finding: makeFinding("client-only-json-ld-injection", relFile, line, lines),
         });
+      }
+    }
+  }
+
+  // Shared Consent Mode v2 default check for Rules 31 and 33
+  const defaultConsentRegex = /\bgtag\s*\(\s*['"]consent['"]\s*,\s*['"]default['"]/g;
+  let hasFullDefaultConsentV2 = false;
+  let hasDeniedDefaultConsent = false;
+  let dcMatch                        ;
+  while ((dcMatch = defaultConsentRegex.exec(normalized)) !== null) {
+    const openParen = normalized.indexOf("(", dcMatch.index);
+    const callBlock = extractBalancedCallBlock(normalized, openParen);
+    if (/\bad_user_data\b/.test(callBlock) && /\bad_personalization\b/.test(callBlock)) {
+      hasFullDefaultConsentV2 = true;
+    }
+    if (/['"]denied['"]/.test(callBlock)) {
+      hasDeniedDefaultConsent = true;
+    }
+  }
+
+  // Rule 31: ga4-legacy-ip-or-signals-backstop
+  const rule31MatchedLines = new Set        ();
+  if (!hasFullDefaultConsentV2) {
+    const legacyBackstopFindings = scanRegexPerLine(
+      "ga4-legacy-ip-or-signals-backstop",
+      "google-analytics-ads-ip-consent-governance",
+      relFile,
+      lines,
+      /(?:['"]anonymize_ip['"]|\banonymize_ip)\s*:\s*true\b|['"]anonymize_ip['"]\s*,\s*true\b|(?:['"]allow_google_signals['"]|\ballow_google_signals)\s*:\s*false\b|['"]allow_google_signals['"]\s*,\s*false\b|(?:['"]allow_ad_personalization_signals['"]|\ballow_ad_personalization_signals)\s*:\s*false\b|['"]allow_ad_personalization_signals['"]\s*,\s*false\b/,
+    );
+    for (const item of legacyBackstopFindings) {
+      rule31MatchedLines.add(item.finding.line);
+      findings.push(item);
+    }
+  }
+  const hasMpCollect = /\/mp\/collect\b/.test(normalized);
+  const hasMpIpAnonymizer =
+    /(?:\b(?:getAnonymizedIpAddress|anonymizeIp|maskIp|truncateIp|redactIp)|@ip-override-consented)/.test(
+      normalized,
+    );
+  if (hasMpCollect && !hasMpIpAnonymizer) {
+    for (let idx = 0; idx < lines.length; idx++) {
+      if (/\bip_override\b|['"]ip_override['"]/.test(lines[idx])) {
+        const line = idx + 1;
+        if (!rule31MatchedLines.has(line)) {
+          rule31MatchedLines.add(line);
+          findings.push({
+            guideId: "google-analytics-ads-ip-consent-governance",
+            finding: makeFinding(
+              "ga4-legacy-ip-or-signals-backstop",
+              relFile,
+              line,
+              lines,
+            ),
+          });
+        }
+      }
+    }
+  }
+
+  // Rule 32: sgtm-unredacted-ads-ip-forwarding
+  const hasSgtmIpAnonymizer =
+    /(?:\b(?:getAnonymizedIpAddress|anonymizeIp|maskIp|truncateIp|redactIp|ipAnonymizer)|@ip-forwarding-consented)/.test(
+      normalized,
+    );
+  if (!hasSgtmIpAnonymizer) {
+    const hasSgtmProxyContext =
+      /\bSGTM_ORIGIN\b|\bsgtm\b|\bserver_container_url\b|\bgtm-server\b|\/metrics\b/i.test(
+        normalized,
+      );
+    if (hasSgtmProxyContext) {
+      const rule32ProxyLines = new Set        ();
+      const xffRegex = /x-forwarded-for/gi;
+      let xffMatch                        ;
+      while ((xffMatch = xffRegex.exec(normalized)) !== null) {
+        const windowStart = Math.max(0, xffMatch.index - 500);
+        const windowEnd = Math.min(normalized.length, xffMatch.index + 300);
+        const nearby = normalized.slice(windowStart, windowEnd);
+        if (/(?:cf-connecting-ip|x-real-ip|\bclientIp\b)/i.test(nearby)) {
+          const line = lineNumberAtIndex(normalized, xffMatch.index);
+          if (!rule32ProxyLines.has(line)) {
+            rule32ProxyLines.add(line);
+            findings.push({
+              guideId: "google-analytics-ads-ip-consent-governance",
+              finding: makeFinding(
+                "sgtm-unredacted-ads-ip-forwarding",
+                relFile,
+                line,
+                lines,
+              ),
+            });
+          }
+        }
+      }
+    }
+
+    const isSgtmExportJson =
+      relFile.toLowerCase().endsWith(".json") &&
+      /"containerVersion"\s*:/.test(normalized) &&
+      /"tag"\s*:/.test(normalized);
+    if (isSgtmExportJson) {
+      const hasIpOverrideTransform =
+        /"ip_override"|ip_override/.test(normalized) &&
+        (/"transformation"\s*:/.test(normalized) || /\bAUGMENT_EVENT\b/.test(normalized));
+      if (!hasIpOverrideTransform) {
+        findings.push(
+          ...scanRegexPerLine(
+            "sgtm-unredacted-ads-ip-forwarding",
+            "google-analytics-ads-ip-consent-governance",
+            relFile,
+            lines,
+            /"(?:sgtm_ads_ct|awct|sp|flc|fls|gads_conversion|gads_remarketing|floodlight_counter|floodlight_sales)"/,
+          ),
+        );
+      }
+    }
+  }
+
+  // Rule 33: ga4-ads-missing-redaction-or-tcf
+  const rule33MatchedLines = new Set        ();
+  const redactionFalseFindings = scanRegexPerLine(
+    "ga4-ads-missing-redaction-or-tcf",
+    "google-analytics-ads-ip-consent-governance",
+    relFile,
+    lines,
+    /\bgtag\s*\(\s*['"]set['"]\s*,\s*['"]ads_data_redaction['"]\s*,\s*false\b|(?:['"]ads_data_redaction['"]|\bads_data_redaction)\s*:\s*false\b/,
+  );
+  for (const item of redactionFalseFindings) {
+    rule33MatchedLines.add(item.finding.line);
+    findings.push(item);
+  }
+
+  const hasAdsDataRedactionTrue = /\bads_data_redaction\b[\s\S]{0,40}\btrue\b/.test(
+    normalized,
+  );
+  if (hasDeniedDefaultConsent && !hasAdsDataRedactionTrue) {
+    const gtagAdsConfigRegex =
+      /\bgtag\s*\(\s*['"]config['"]\s*,\s*['"](?:AW|G)-[A-Z0-9-]+['"]/g;
+    let cfgAdsMatch                        ;
+    while ((cfgAdsMatch = gtagAdsConfigRegex.exec(normalized)) !== null) {
+      const line = lineNumberAtIndex(normalized, cfgAdsMatch.index);
+      if (!rule33MatchedLines.has(line)) {
+        rule33MatchedLines.add(line);
+        findings.push({
+          guideId: "google-analytics-ads-ip-consent-governance",
+          finding: makeFinding(
+            "ga4-ads-missing-redaction-or-tcf",
+            relFile,
+            line,
+            lines,
+          ),
+        });
+      }
+    }
+  }
+
+  const hasFirebaseAnalytics =
+    /['"]@?firebase\/analytics(?:\/[^'"]*)?['"]|\bgetAnalytics\s*\(/.test(
+      normalized,
+    );
+  if (hasFirebaseAnalytics) {
+    const setConsentRegex = /\bsetConsent\s*\(/g;
+    let hasValidFirebaseConsent = false;
+    let scMatch                        ;
+    while ((scMatch = setConsentRegex.exec(normalized)) !== null) {
+      const openParen = normalized.indexOf("(", scMatch.index);
+      const callBlock = extractBalancedCallBlock(normalized, openParen);
+      if (callBlock.includes("{")) {
+        if (
+          /\bad_user_data\b/.test(callBlock) &&
+          /\bad_personalization\b/.test(callBlock)
+        ) {
+          hasValidFirebaseConsent = true;
+          break;
+        }
+      } else if (
+        /\bad_user_data\b/.test(normalized) &&
+        /\bad_personalization\b/.test(normalized)
+      ) {
+        hasValidFirebaseConsent = true;
+        break;
+      }
+    }
+    if (!hasValidFirebaseConsent) {
+      for (let idx = 0; idx < lines.length; idx++) {
+        if (
+          /['"]@?firebase\/analytics(?:\/[^'"]*)?['"]|\bgetAnalytics\s*\(/.test(
+            lines[idx],
+          )
+        ) {
+          const line = idx + 1;
+          if (!rule33MatchedLines.has(line)) {
+            rule33MatchedLines.add(line);
+            findings.push({
+              guideId: "google-analytics-ads-ip-consent-governance",
+              finding: makeFinding(
+                "ga4-ads-missing-redaction-or-tcf",
+                relFile,
+                line,
+                lines,
+              ),
+            });
+          }
+        }
       }
     }
   }

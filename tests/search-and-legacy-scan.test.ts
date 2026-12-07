@@ -284,6 +284,7 @@ describe("Deterministic legacy-scan across all 10 rules, dropWhen guards, path n
           `  ad_personalization: 'denied',`,
           `  wait_for_update: 500`,
           `});`,
+          `gtag('set', 'ads_data_redaction', true);`,
           `gtag('config', 'G-VALID9999');`,
         ].join("\n"),
         "utf8",
@@ -379,9 +380,9 @@ describe("Deterministic legacy-scan across all 10 rules, dropWhen guards, path n
   });
 });
 
-describe("Expanded 30-rule legacy-scan, dropWhen guards, reporters, and CLI flags", () => {
-  it("defines 30 rules with valid guideIds and static parseLegacyRules double-quoted literal formatting", () => {
-    assert.equal(LEGACY_RULES.length, 30, `Expected 30 legacy rules, got ${LEGACY_RULES.length}`);
+describe("Expanded 33-rule legacy-scan, dropWhen guards, reporters, and CLI flags", () => {
+  it("defines 33 rules with valid guideIds and static parseLegacyRules double-quoted literal formatting", () => {
+    assert.equal(LEGACY_RULES.length, 33, `Expected 33 legacy rules, got ${LEGACY_RULES.length}`);
 
     const ruleIds = new Set<string>();
     for (const rule of LEGACY_RULES) {
@@ -414,12 +415,12 @@ describe("Expanded 30-rule legacy-scan, dropWhen guards, reporters, and CLI flag
     const parsedEntries = Array.from(rulesSource.matchAll(literalEntryPattern));
     assert.equal(
       parsedEntries.length,
-      30,
-      `Static parseLegacyRules regex must match all 30 entries cleanly, matched ${parsedEntries.length}`,
+      33,
+      `Static parseLegacyRules regex must match all 33 entries cleanly, matched ${parsedEntries.length}`,
     );
   });
 
-  it("detects rules 11..30 accurately and enforces dropWhen false-positive guards", async () => {
+  it("detects rules 11..33 accurately and enforces dropWhen false-positive guards", async () => {
     const tmpDir = makeTempDir("mdg-scan-30rules-");
     try {
       const writeFixture = (relPath: string, content: string): void => {
@@ -474,6 +475,41 @@ describe("Expanded 30-rule legacy-scan, dropWhen guards, reporters, and CLI flag
         "src/seo/jsonld.ts",
         `const s = document.createElement('script');\ns.type = 'application/ld+json';\n`,
       );
+      // 31. ga4-legacy-ip-or-signals-backstop (legacy flags + unmasked MP ip_override)
+      writeFixture(
+        "src/analytics/legacy-ip.ts",
+        `gtag('config', 'G-LEGACY123', { anonymize_ip: true, allow_google_signals: false });\n`,
+      );
+      writeFixture(
+        "src/analytics/mp-ip.ts",
+        `await fetch("https://www.google-analytics.com/mp/collect?measurement_id=G-123&api_secret=sec", { method: "POST", body: JSON.stringify({ client_id: "1.2", ip_override: reqIp }) });\n`,
+      );
+      // 32. sgtm-unredacted-ads-ip-forwarding (edge proxy + sGTM JSON)
+      writeFixture(
+        "workers/sgtm-proxy.ts",
+        `const SGTM_ORIGIN = "https://sgtm.example.com";\nheaders.set("X-Forwarded-For", req.headers.get("CF-Connecting-IP") ?? "");\n`,
+      );
+      writeFixture(
+        "sgtm/container.json",
+        JSON.stringify({
+          containerVersion: {
+            tag: [{ name: "Google Ads Conversion", type: "awct" }],
+          },
+        }),
+      );
+      // 33. ga4-ads-missing-redaction-or-tcf (disabled redaction, denied default missing redaction, Firebase without setConsent)
+      writeFixture(
+        "src/privacy/redaction-disabled.ts",
+        `gtag('set', 'ads_data_redaction', false);\n`,
+      );
+      writeFixture(
+        "src/privacy/missing-redaction.ts",
+        `gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });\ngtag('config', 'AW-123456789');\n`,
+      );
+      writeFixture(
+        "src/privacy/firebase-analytics.ts",
+        `import { getAnalytics } from "firebase/analytics";\nexport const analytics = getAnalytics(app);\n`,
+      );
 
       const res = await runLegacyScanCli([tmpDir, "--json"]);
       assert.equal(res.exitCode, 0, res.stderr);
@@ -509,6 +545,9 @@ describe("Expanded 30-rule legacy-scan, dropWhen guards, reporters, and CLI flag
         ["marketo-legacy-soap-or-unbounded", "marketo-engage-rest-integrations"],
         ["sfmc-legacy-v1-auth-or-soap", "salesforce-marketing-cloud-apis"],
         ["client-only-json-ld-injection", "structured-data-json-ld"],
+        ["ga4-legacy-ip-or-signals-backstop", "google-analytics-ads-ip-consent-governance"],
+        ["sgtm-unredacted-ads-ip-forwarding", "google-analytics-ads-ip-consent-governance"],
+        ["ga4-ads-missing-redaction-or-tcf", "google-analytics-ads-ip-consent-governance"],
       ];
 
       for (const [ruleId, guideId] of expectedRules20) {
@@ -550,6 +589,37 @@ describe("Expanded 30-rule legacy-scan, dropWhen guards, reporters, and CLI flag
         writeClean("marketo-limited.ts", `import pLimit from "p-limit";\nconst limit = pLimit(4);\nPromise.all(ids.map((id) => limit(() => fetch("https://mkt.example.com/rest/v1/leads.json"))));\n`);
         writeClean("sfmc-boundary.ts", `// SOAP_BOUNDARY: QueryDefinition retrieval\nconst soapUrl = "https://webservice.exacttarget.com/Service.asmx";\n`);
         writeClean("seo-ssr.html", `<script type="application/ld+json">{"@context":"https://schema.org"}</script>\n`);
+        writeClean(
+          "ga4-ip-consented.ts",
+          `gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });\ngtag('set', 'ads_data_redaction', true);\ngtag('config', 'AW-123456789', { allow_google_signals: false });\n`,
+        );
+        writeClean(
+          "mp-ip-masked.ts",
+          `const maskedIp = getAnonymizedIpAddress(reqIp);\nawait fetch("https://www.google-analytics.com/mp/collect?measurement_id=G-123&api_secret=sec", { method: "POST", body: JSON.stringify({ client_id: "1.2", ip_override: maskedIp }) });\n`,
+        );
+        writeClean(
+          "sgtm-proxy-masked.ts",
+          `const SGTM_ORIGIN = "https://sgtm.example.com";\nconst masked = getAnonymizedIpAddress(req.headers.get("CF-Connecting-IP") ?? "");\nheaders.set("X-Forwarded-For", masked);\n`,
+        );
+        writeClean(
+          "sgtm-container-transformed.json",
+          JSON.stringify({
+            containerVersion: {
+              tag: [{ name: "Google Ads Conversion", type: "awct" }],
+              transformation: [
+                {
+                  name: "Strip IP Override",
+                  type: "AUGMENT_EVENT",
+                  parameter: [{ key: "ip_override", value: "" }],
+                },
+              ],
+            },
+          }),
+        );
+        writeClean(
+          "firebase-consented.ts",
+          `import { getAnalytics, setConsent } from "firebase/analytics";\nsetConsent({ ad_storage: "denied", analytics_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });\nexport const analytics = getAnalytics(app);\n`,
+        );
 
         const cleanRes = await runLegacyScanCli([cleanDir, "--json"]);
         assert.equal(cleanRes.exitCode, 0, cleanRes.stderr);
@@ -621,7 +691,7 @@ describe("Expanded 30-rule legacy-scan, dropWhen guards, reporters, and CLI flag
       assert.equal(sarif.version, "2.1.0");
       assert.equal(sarif.runs[0].tool.driver.name, "modern-dx-guidance");
       assert.equal(sarif.runs[0].tool.driver.semanticVersion, "1.0.0");
-      assert.equal(sarif.runs[0].tool.driver.rules.length, 30);
+      assert.equal(sarif.runs[0].tool.driver.rules.length, 33);
       assert.ok(sarif.runs[0].results.length >= 4);
       assert.equal(sarif.runs[0].properties.modernizationScore, 78);
       assert.equal(sarif.runs[0].properties.modernizationGrade, "C");

@@ -73,6 +73,8 @@ export function loadScriptIfConsented(opts: GatedScriptOptions): Promise<void> {
 
 In TCF v2.2, **`getTCData` is deprecated**; always register an `addEventListener` callback and react when `eventStatus` is `'tcloaded'` or `'useractioncomplete'`.
 
+> **IAB TCF v2.2 Feature 3 (Google EEA / UK / Switzerland IP Disclosures)**: Following Google's August 3, 2026 privacy update, Google registered under **IAB TCF v2.2 Feature 3** (*"Identify devices based on information transmitted automatically"*) for EEA, UK, and Switzerland traffic. Ensure your CMP TCF template surfaces Feature 3 alongside ad measurement and personalization purposes and synchronizes TC string updates with {{ GUIDE_REF('google-analytics-ads-ip-consent-governance') }}.
+
 ```typescript
 // lib/privacy/tcf-v2-adapter.ts
 export interface TcfConsentSnapshot {
@@ -243,3 +245,4 @@ Normalize vendor-specific events into your unified consent bus and trigger {{ GU
 - [ ] `__gpp('ping', ...)` and `__gpp('addEventListener', ...)` resolve `signalStatus === 'ready'` and populate `gppString` and `applicableSections`.
 - [ ] Third-party analytics, CDP, and personalization scripts are dynamically gated by the normalized consent adapter and never execute prior to consent in opt-in regions.
 - [ ] Vendor CMP category IDs are mapped in a single adapter module and synchronized with Google Consent Mode v2 updates.
+- [ ] EEA, UK, and Switzerland TCF CMP configurations disclose **IAB TCF v2.2 Feature 3** (*"Identify devices based on information transmitted automatically"*) per {{ GUIDE_REF('google-analytics-ads-ip-consent-governance') }}.

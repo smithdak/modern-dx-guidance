@@ -1,4 +1,5 @@
 import { LEGACY_RULES, scanFileContent } from "./legacy-rules.js";
+import { initReadinessStudio } from "./ip-readiness.js";
 
 const DATA_URL = "./data.json";
 const THEME_STORAGE_KEY = "modern-dx-guidance-theme";
@@ -11,6 +12,7 @@ const DOMAIN_LABELS = {
 };
 
 const SCANNER_PRESET_IDS = [
+  ["ga4-ads-ip-consent-readiness", "GA4 → Ads IP"],
   ["sitecore-xmcloud-page-route", "Sitecore"], ["shopify-cart-checkout-migration", "Shopify"],
   ["google-consent-mode-v2-default", "Consent v2"], ["adobe-aep-alloy-migration", "Adobe AEP"],
   ["hubspot-crm-webhook-v3", "HubSpot"], ["edge-zero-flicker-flags", "Anti-Flicker"],
@@ -680,7 +682,13 @@ function switchTab(tabName, scrollToWorkbench = false) {
       syncScrollFade(tabRoot);
     }
   }
-  for (const [name, id] of [["guides", "panel-guides"], ["scanner", "panel-scanner"], ["benchmarks", "panel-benchmarks"], ["cli", "panel-cli"]]) {
+  for (const [name, id] of [
+    ["guides", "panel-guides"],
+    ["readiness", "panel-readiness"],
+    ["scanner", "panel-scanner"],
+    ["benchmarks", "panel-benchmarks"],
+    ["cli", "panel-cli"],
+  ]) {
     byId(id)?.classList.toggle("hidden", name !== tabName);
   }
   requestAnimationFrame(syncAllScrollFades);
@@ -790,6 +798,7 @@ function renderGuides() {
     ].join(" ").toLowerCase();
     return haystack.includes(query);
   });
+  filtered.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
   countEl.textContent =
     filtered.length === state.data.guides.length
@@ -803,9 +812,12 @@ function renderGuides() {
   }
 
   for (const guide of filtered) {
+    const asideItems = [];
+    if (guide.featured) asideItems.push(el("span", "badge badge-domain", "Featured"));
+    asideItems.push(el("span", "guide-row-domain", formatDomainLabel(guide.category)), el("span", "guide-row-arrow", "→"));
     const row = el("button", "guide-row", [
       el("div", "guide-row-main", [el("h3", "guide-row-title", guide.title || guide.id), el("p", "guide-row-desc", guide.description)]),
-      el("div", "guide-row-aside", [el("span", "guide-row-domain", formatDomainLabel(guide.category)), el("span", "guide-row-arrow", "→")]),
+      el("div", "guide-row-aside", asideItems),
     ], { type: "button" });
     row.addEventListener("click", () => openGuideDrawer(guide.id, row));
     listEl.appendChild(row);
@@ -887,7 +899,7 @@ function runLiveScan() {
       el("div", "finding-clean", [
         el("span", "finding-clean-icon", [createSvgIcon(["M5 13l4 4L19 7"], 15)]),
         el("strong", "", content.trim() ? "Zero legacy patterns detected" : "Ready to check"),
-        el("p", "", content.trim() ? "This snippet clears all 30 deterministic checks and false-positive guards." : "Pick a fixture above or paste code to scan locally."),
+        el("p", "", content.trim() ? `This snippet clears all ${state.data?.stats?.legacyRuleCount || 33} deterministic checks and false-positive guards.` : "Pick a fixture above or paste code to scan locally."),
       ]),
     );
     listEl.scrollTop = 0;
@@ -986,6 +998,9 @@ function initScannerPlayground() {
     editor.focus();
   });
 
+  const tasks = state.data?.evals?.tasks || [];
+  const initialPreset = SCANNER_PRESET_IDS.find((p) => tasks.some((t) => t.id === p.id)) || SCANNER_PRESET_IDS[0];
+  state.scannerPresetId = initialPreset.id;
   loadScannerPreset(state.scannerPresetId, false);
 }
 
@@ -1227,6 +1242,7 @@ function openGuideDrawer(guideId, triggerEl) {
   if (!guide || Object.values(els).some((n) => !n)) return;
 
   clearNode(els.badges);
+  if (guide.featured) els.badges.appendChild(el("span", "badge badge-pass", "Featured Playbook"));
   els.badges.append(
     el("span", "badge badge-domain", formatDomainLabel(guide.category)),
     el("span", "badge", guide.guideType),
@@ -1400,8 +1416,10 @@ function buildCommandItems(query) {
     if (score > 0) scored.push({ score, item });
   };
 
+  const ruleCount = state.data?.stats?.legacyRuleCount || 33;
   for (const act of [
-    { kind: "Action", title: "Open Live Legacy Checker", sub: "Scan code against all 30 deterministic checks", opensModal: false, action: () => switchTab("scanner", true) },
+    { kind: "Featured", title: "Open GA4 → Ads IP Readiness Studio (2027)", sub: "Jan 11 sGTM & Feb 1 GA4/Firebase readiness brief, checklist & code", opensModal: false, action: () => switchTab("readiness", true) },
+    { kind: "Action", title: "Open Live Legacy Checker", sub: `Scan code against all ${ruleCount} deterministic checks`, opensModal: false, action: () => switchTab("scanner", true) },
     { kind: "Action", title: "Copy install command", sub: DEFAULT_INSTALL_CMD, opensModal: false, action: () => void copyWithFeedback(DEFAULT_INSTALL_CMD, null) },
     { kind: "Action", title: "Toggle Light / Dark theme", sub: "Switch between Light and Dark appearance", opensModal: false, action: () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true) },
   ]) {
@@ -1581,6 +1599,8 @@ function hydrateGlobalMetadata(data) {
     if (node) node.textContent = text;
   };
   setText("hero-meta-line", `${data.stats.dxGuideCount} guides · ${data.stats.webGuideCount} web guides · ${data.stats.legacyRuleCount} checks · ${ecoCount} agents`);
+  setText("scanner-rule-count-meta", `${data.stats.legacyRuleCount} checks`);
+  setText("rules-disclosure-summary", `Browse all ${data.stats.legacyRuleCount} checks`);
   setText("web-corpus-footnote", `Includes ${data.stats.webGuideCount} vendored web platform guides from Google’s modern-web-guidance (v${data.upstreamWeb.version}) for complete offline frontend + DX coverage.`);
   setText("footer-meta", `v${data.package.version} · web@${data.upstreamWeb.version}`);
 
@@ -1639,6 +1659,28 @@ async function init() {
   };
   document.fonts?.ready?.then(syncLayout);
 
+  byId("spotlight-open-studio")?.addEventListener("click", () => switchTab("readiness", true));
+  byId("spotlight-open-guide")?.addEventListener("click", (e) => openGuideDrawer("google-analytics-ads-ip-consent-governance", e.currentTarget));
+  initReadinessStudio({
+    container: byId("panel-readiness"),
+    onCopy: copyWithFeedback,
+    onOpenGuide: openGuideDrawer,
+    onOpenScanner: (taskId) => {
+      switchTab("scanner", true);
+      if (state.data?.evals?.tasks?.some((t) => t.id === taskId)) loadScannerPreset(taskId, false);
+      else {
+        const ed = byId("scanner-code-input");
+        const fn = byId("scanner-filename");
+        if (fn) fn.value = "src/analytics/ga4-consent.ts";
+        if (ed) ed.value = "gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });\n// sGTM Google Ads tag without ip_override transformation";
+        runLiveScan();
+      }
+    },
+    onNotify: (msg) => showToast(msg, "success"),
+    renderHighlightedCode,
+  });
+
+  const initialTab = ["#ip-readiness", "#readiness"].includes(window.location.hash.toLowerCase()) ? "readiness" : "guides";
   try {
     const res = await fetch(DATA_URL);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1650,7 +1692,7 @@ async function init() {
     renderRules();
     renderEvals();
     initCliBuilder();
-    switchTab("guides", false);
+    switchTab(initialTab, false);
     requestAnimationFrame(syncLayout);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

@@ -24,6 +24,7 @@ export interface RawGuideRecord {
   platforms?: string[];
   standards?: string[];
   previewFeature: boolean;
+  featured: boolean;
   body: string;
   relPath: string;
 }
@@ -109,6 +110,7 @@ export function collectSourceGuides(repoRoot: string): RawGuideRecord[] {
       const platforms = toStringArray(parsed.data.platforms);
       const standards = toStringArray(parsed.data.standards);
       const previewFeature = parsed.data.previewFeature === true;
+      const featured = parsed.data.featured === true;
 
       records.push({
         id,
@@ -118,6 +120,7 @@ export function collectSourceGuides(repoRoot: string): RawGuideRecord[] {
         platforms,
         standards,
         previewFeature,
+        featured,
         body: parsed.body,
         relPath,
       });
@@ -163,6 +166,7 @@ export function buildGuides(repoRoot: string): BuildGuidesResult {
       ...(rec.platforms ? { platforms: rec.platforms } : {}),
       ...(rec.standards ? { standards: rec.standards } : {}),
       previewFeature: rec.previewFeature,
+      ...(rec.featured ? { featured: true } : {}),
       tokenCount,
     };
     guideEntries.push(entry);

@@ -37,6 +37,7 @@ export interface DocsGuideEntry {
   platforms: string[];
   standards: string[];
   previewFeature: boolean;
+  featured: boolean;
   tokenCount: number;
   retrieveCommand: string;
   sourcePath: string;
@@ -140,6 +141,7 @@ interface RawBuiltGuide {
   platforms?: string[];
   standards?: string[];
   previewFeature?: boolean;
+  featured?: boolean;
   tokenCount?: number;
 }
 
@@ -531,6 +533,7 @@ export function buildDocsData(repoRoot: string): DocsData {
       platforms: Array.isArray(g.platforms) ? g.platforms : [],
       standards: Array.isArray(g.standards) ? g.standards : [],
       previewFeature: Boolean(g.previewFeature),
+      featured: Boolean(g.featured),
       tokenCount: typeof g.tokenCount === "number" ? g.tokenCount : 0,
       retrieveCommand: `npx -y modern-dx-guidance@latest retrieve "${g.id}"`,
       sourcePath,

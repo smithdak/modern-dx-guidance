@@ -12,6 +12,7 @@ export interface GuideEntry {
   platforms?: string[];
   standards?: string[];
   previewFeature?: boolean;
+  featured?: boolean;
   tokenCount: number;
 }
 

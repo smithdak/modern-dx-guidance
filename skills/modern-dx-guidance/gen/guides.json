@@ -629,7 +629,7 @@
       "itp-mitigation"
     ],
     "previewFeature": false,
-    "tokenCount": 2236
+    "tokenCount": 2870
   },
   {
     "id": "adobe-aep-alloy-xdm",
@@ -827,7 +827,32 @@
       "ccpa-cpra"
     ],
     "previewFeature": false,
-    "tokenCount": 2458
+    "tokenCount": 2677
+  },
+  {
+    "id": "google-analytics-ads-ip-consent-governance",
+    "description": "Govern the Jan 11 and Feb 1, 2027 Google Analytics to Google Ads and sGTM IP changes with Consent Mode v2, IAB TCF Feature 3, getAnonymizedIpAddress() Transformations, and CI network proof.",
+    "category": "privacy",
+    "guideType": "pattern",
+    "platforms": [
+      "ga4",
+      "google-ads",
+      "sgtm",
+      "gtm",
+      "firebase",
+      "cloudflare"
+    ],
+    "standards": [
+      "google-consent-mode-v2",
+      "iab-tcf-v2-2",
+      "gdpr",
+      "uk-gdpr",
+      "swiss-fadp",
+      "hipaa"
+    ],
+    "previewFeature": false,
+    "featured": true,
+    "tokenCount": 5850
   },
   {
     "id": "google-consent-mode-v2",
@@ -844,7 +869,7 @@
       "gdpr"
     ],
     "previewFeature": false,
-    "tokenCount": 2077
+    "tokenCount": 2424
   },
   {
     "id": "gpc-ccpa-gdpr-technical-enforcement",

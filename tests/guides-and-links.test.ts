@@ -20,7 +20,7 @@ const EXPECTED_GUIDE_COUNTS: Record<string, number> = {
   analytics: 4,
   cdp: 5,
   personalization: 5,
-  privacy: 4,
+  privacy: 5,
   "crm-integrations": 4,
   "technical-seo": 5,
 };
@@ -54,6 +54,7 @@ interface GuideFrontmatter {
   category?: string;
   "guide-type"?: string;
   previewFeature?: boolean;
+  featured?: boolean;
   "last-verified"?: string;
 }
 
@@ -146,7 +147,7 @@ function assertNoNonCodingMarops(text: string, context: string): void {
 }
 
 describe("Guidance corpus, built skills, markdown links, and negative-scope integrity", () => {
-  it("validates all 55 source guides (frontmatter, 7 required body elements, GUIDE_REF targets, and negative scope)", () => {
+  it("validates all 56 source guides (frontmatter, 7 required body elements, GUIDE_REF targets, and negative scope)", () => {
     assert.equal(VALID_CATEGORIES.length, 11);
 
     const allGuideIds = new Set<string>();
@@ -209,6 +210,13 @@ describe("Guidance corpus, built skills, markdown links, and negative-scope inte
             `${fullPath}: core guide previewFeature must be false`,
           );
         }
+        if (typedFields.featured !== undefined) {
+          assert.equal(
+            typeof typedFields.featured,
+            "boolean",
+            `${fullPath}: featured frontmatter must be a boolean`,
+          );
+        }
 
         // Check 7 body structure elements
         const nonFenceBody = stripFencedCodeBlocks(body);
@@ -254,7 +262,7 @@ describe("Guidance corpus, built skills, markdown links, and negative-scope inte
       }
     }
 
-    assert.equal(allGuideIds.size, 55, "Total guide count must be 55");
+    assert.equal(allGuideIds.size, 56, "Total guide count must be 56");
 
     // Verify all {{ GUIDE_REF(...) }} macros reference valid guide IDs
     const guideRefRegex = /\{\{\s*GUIDE_REF\(\s*['"]([a-z0-9-]+)['"]\s*\)\s*\}\}/g;

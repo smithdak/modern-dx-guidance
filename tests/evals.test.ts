@@ -63,9 +63,9 @@ const FORBIDDEN_PROMPT_LEAKS = [
 ];
 
 describe("Reproducible evals/ benchmark suite", () => {
-  it("defines 12 valid tasks across all 8 required categories with existing guides, rules, and natural prompts", () => {
+  it("defines 13 valid tasks across all 8 required categories with existing guides, rules, and natural prompts", () => {
     const tasks = loadEvalTasks(REPO_ROOT);
-    assert.equal(tasks.length, 12);
+    assert.equal(tasks.length, 13);
 
     const categories = new Set(tasks.map((t) => t.category));
     for (const reqCat of REQUIRED_CATEGORIES) {
@@ -115,9 +115,9 @@ describe("Reproducible evals/ benchmark suite", () => {
     }
   });
 
-  it("calibrates baseline fixtures at 0/12 (0%) and golden fixtures at 12/12 (100%, 0 findings)", () => {
+  it("calibrates baseline fixtures at 0/13 (0%) and golden fixtures at 13/13 (100%, 0 findings)", () => {
     const baseline = gradeSuiteFixtures(REPO_ROOT, "baseline");
-    assert.equal(baseline.taskCount, 12);
+    assert.equal(baseline.taskCount, 13);
     assert.equal(baseline.passCount, 0);
     assert.equal(baseline.passRate, 0);
     for (const res of baseline.results) {
@@ -138,8 +138,8 @@ describe("Reproducible evals/ benchmark suite", () => {
     }
 
     const golden = gradeSuiteFixtures(REPO_ROOT, "golden");
-    assert.equal(golden.taskCount, 12);
-    assert.equal(golden.passCount, 12);
+    assert.equal(golden.taskCount, 13);
+    assert.equal(golden.passCount, 13);
     assert.equal(golden.passRate, 1);
     assert.equal(golden.totalFindings, 0);
     for (const res of golden.results) {
@@ -174,7 +174,7 @@ describe("Reproducible evals/ benchmark suite", () => {
 
       const summary = gradeCandidateWorkspace(tasks, tmpWorkspace);
       assert.equal(summary.mode, "candidate");
-      assert.equal(summary.taskCount, 12);
+      assert.equal(summary.taskCount, 13);
       assert.equal(summary.passCount, 1);
       assert.equal(summary.results[0].passed, true);
       assert.equal(summary.results[1].passed, false);
@@ -192,13 +192,13 @@ describe("Reproducible evals/ benchmark suite", () => {
     const beforeBytes = fs.readFileSync(resultsPath);
     const parsed = JSON.parse(beforeBytes.toString("utf8")) as EvalResultsArtifact;
     assert.equal(parsed.schemaVersion, "1.0.0");
-    assert.equal(parsed.taskCount, 12);
+    assert.equal(parsed.taskCount, 13);
     assert.equal(parsed.calibration.baselinePassCount, 0);
     assert.equal(parsed.calibration.baselinePassRate, 0);
-    assert.equal(parsed.calibration.goldenPassCount, 12);
+    assert.equal(parsed.calibration.goldenPassCount, 13);
     assert.equal(parsed.calibration.goldenPassRate, 1);
     assert.equal(parsed.calibration.calibrated, true);
-    assert.equal(parsed.tasks.length, 12);
+    assert.equal(parsed.tasks.length, 13);
     assert.ok(Array.isArray(parsed.runs));
 
     const proc = spawnSync(

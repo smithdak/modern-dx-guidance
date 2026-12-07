@@ -44,6 +44,7 @@ export async function sendGa4Purchase(params: {
 ## 2. Server-Side GTM (sGTM), RudderStack, Snowplow & OpenTelemetry
 
 - **sGTM**: Host the server container on a first-party subdomain (`https://metrics.<brand>.com`), validate incoming GA4 Client requests, apply **Transformations** to drop raw PII (emails, phone numbers, full street addresses) before dispatching downstream tags, and preserve `gcs`/`gcd` consent signals.
+- **sGTM IP governance (Jan 11, 2027)**: sGTM shifts to per-tag IP processing where Google Ads, DV360, SA360, and CM360 tags receive full visitor IPs by default—configure a Custom Variable Template calling `require('getAnonymizedIpAddress')()` paired with an `Augment event` Transformation overwriting `ip_override` scoped to Google advertising tags, and mask `X-Forwarded-For` at the edge proxy on `Sec-GPC: 1` or denied consent.
 - **RudderStack & Snowplow**: Enforce schema contracts via RudderStack Tracking Plans or Snowplow `@snowplow/browser-tracker` self-describing Iglu JSON schemas (`iglu:com.example/checkout_step/jsonschema/1-0-0`), correlating frontend actions to backend spans with W3C `traceparent` headers.
 
 ## 3. CDPs & Identity Resolution

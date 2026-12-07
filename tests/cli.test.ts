@@ -126,7 +126,7 @@ describe("CLI black-box behavior (built modern-dx.mjs)", () => {
       id: string;
       description: string;
     }>;
-    assert.equal(allItems.length, 55, "catalog must contain all 55 guides");
+    assert.equal(allItems.length, 56, "catalog must contain all 56 guides");
     for (const item of allItems) {
       assert.deepEqual(Object.keys(item).sort(), ["description", "id"]);
     }
@@ -178,7 +178,7 @@ describe("CLI black-box behavior (built modern-dx.mjs)", () => {
     assert.equal(multiCatRepeat.status, 0);
     assert.equal(multiCatComma.stdout, multiCatRepeat.stdout);
     const multiItems = assertSingleLinePerElementJsonArray(multiCatComma.stdout) as Array<{ id: string }>;
-    assert.equal(multiItems.length, 8);
+    assert.equal(multiItems.length, 9);
 
     const catsRes = runCli(["list", "--categories"]);
     assert.equal(catsRes.status, 0);

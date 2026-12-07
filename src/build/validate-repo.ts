@@ -4,7 +4,7 @@ import { isValidCategory, VALID_CATEGORIES } from "../core/categories.ts";
 import { parseFrontmatter } from "../core/frontmatter.ts";
 import { extractGuideRefs } from "../core/macros.ts";
 
-const EXPECTED_GUIDE_COUNT = 55;
+const EXPECTED_GUIDE_COUNT = 56;
 
 const REQUIRED_SECTIONS = [
   "## When to Use",
@@ -361,6 +361,15 @@ function validateGuides(repoRoot: string, errors: string[]): Set<string> {
       ) {
         errors.push(
           `Frontmatter "previewFeature" in ${relPath} must be a boolean`,
+        );
+      }
+
+      if (
+        data.featured !== undefined &&
+        typeof data.featured !== "boolean"
+      ) {
+        errors.push(
+          `Frontmatter "featured" in ${relPath} must be a boolean`,
         );
       }
 
@@ -1290,7 +1299,7 @@ export function validateRepo(repoRoot: string): {
 } {
   const errors: string[] = [];
 
-  // 1. Validate all 55 guides & GUIDE_REF links & negative-scope rules
+  // 1. Validate all 56 guides & GUIDE_REF links & negative-scope rules
   const validIds = validateGuides(repoRoot, errors);
 
   // 1b. Validate agency consulting-lifecycle role-coverage subsections across all 11 new guides

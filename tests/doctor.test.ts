@@ -260,4 +260,64 @@ describe("Offline workspace doctor stack detector & recommender", () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("detects Firebase Analytics, GA4 IP backstops, and sGTM IP forwarding and recommends google-analytics-ads-ip-consent-governance at high priority", () => {
+    const tmpDir = makeTempDir("mdg-doc-ga4-ip-");
+    try {
+      fs.writeFileSync(
+        path.join(tmpDir, "package.json"),
+        JSON.stringify({
+          name: "ga4-sgtm-ip-storefront",
+          dependencies: {
+            firebase: "11.0.0",
+          },
+        }),
+        "utf8",
+      );
+      fs.mkdirSync(path.join(tmpDir, "src"), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmpDir, "src", "firebase-init.ts"),
+        [
+          `import { getAnalytics } from "firebase/analytics";`,
+          `export const analytics = getAnalytics({} as never);`,
+          `gtag("config", "G-IPTEST123", { anonymize_ip: true });`,
+        ].join("\n"),
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, "src", "sgtm-proxy.ts"),
+        [
+          `const SGTM_ORIGIN = "https://sgtm.example.com";`,
+          `export function buildHeaders(req: Request) {`,
+          `  const headers = new Headers(req.headers);`,
+          `  headers.set("X-Forwarded-For", req.headers.get("CF-Connecting-IP") ?? "");`,
+          `  return { SGTM_ORIGIN, headers };`,
+          `}`,
+        ].join("\n"),
+        "utf8",
+      );
+
+      const report = runDoctor({ targetDir: tmpDir });
+      assert.ok(report.detectedStack.analyticsAndCdp.includes("Firebase Analytics"));
+      assert.ok(report.detectedStack.analyticsAndCdp.includes("Google Analytics 4 (GA4)"));
+      assert.ok(report.detectedStack.privacy.includes("Google Consent Mode v2"));
+      assert.ok(report.detectedStack.privacy.includes("sGTM IP Redaction"));
+      assert.ok(
+        report.legacyScanSummary.topRuleIds.includes("ga4-legacy-ip-or-signals-backstop"),
+      );
+      assert.ok(
+        report.legacyScanSummary.topRuleIds.includes("sgtm-unredacted-ads-ip-forwarding"),
+      );
+      assert.ok(
+        report.legacyScanSummary.topRuleIds.includes("ga4-ads-missing-redaction-or-tcf"),
+      );
+      const featuredRec = report.recommendedGuides.find(
+        (g) => g.id === "google-analytics-ads-ip-consent-governance",
+      );
+      assert.ok(featuredRec, "Expected google-analytics-ads-ip-consent-governance recommendation");
+      assert.equal(featuredRec.priority, "high");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });

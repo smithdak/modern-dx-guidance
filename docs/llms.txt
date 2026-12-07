@@ -2,6 +2,10 @@
 
 > Offline engineering guidance, deterministic legacy checks, and coding-agent skills for delivering modern digital and agentic experiences across small-to-large multi-team engagements—covering composable DXP, commerce, privacy-first Martech, and frontier agentic delivery, bundled with Google's `modern-web-guidance` (zero runtime dependencies, Node.js >= 22).
 
+## Featured Playbook
+
+- **[google-analytics-ads-ip-consent-governance](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/google-analytics-ads-ip-consent-governance.md)**: Featured playbook for the **Jan 11, 2027** (sGTM per-tag full IP default for Google Ads/DV360/SA360/CM360) and **Feb 1, 2027** (GA4/Firebase EEA/UK/CH encrypted IP flow to linked Google Ads) changes—building on **June 15, 2026** (Google Signals uncoupling) and **Aug 3, 2026** (IAB TCF v2.2 Feature 3). Includes an interactive **IP Readiness Studio** in the [Static Docs Explorer](https://smithdak.github.io/modern-dx-guidance/) and automated checks via `doctor` and `legacy-scan`.
+
 ## Quickstart & CLI
 
 Install the unified bundle (`modern-dx-guidance` + `modern-web-guidance`) into `.agents/skills/`:
@@ -22,20 +26,20 @@ npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output modern-dx
 
 ## Machine-Readable Index
 
-- [Corpus & Rule Index JSON](https://smithdak.github.io/modern-dx-guidance/data.json): Complete machine-readable catalog of 55 DX guides, 214 vendored web guides, 30 deterministic legacy-scan rules, and 12 calibrated evals.
+- [Corpus & Rule Index JSON](https://smithdak.github.io/modern-dx-guidance/data.json): Complete machine-readable catalog of 56 DX guides, 214 vendored web guides, 33 deterministic legacy-scan rules, and 13 calibrated evals.
 - [Static Docs Explorer](https://smithdak.github.io/modern-dx-guidance/): Offline-ready browser workbench for searching guides, running live legacy checks, and generating `.mdgrc` policies.
 - [GitHub Repository](https://github.com/smithdak/modern-dx-guidance): Source repository (Apache-2.0 for first-party DX code/guides; Apache-2.0 & CC-BY-4.0 for vendored web guidance).
 
 ## Skill Packs (6)
 
-- `modern-dx-guidance` (`guides/modern-dx-guidance/SKILL.md`): Primary monoskill with offline hybrid search (`BM25 + TF-IDF + RRF k=60`), `.mdgrc`-aware guide retrieval, catalog browser, `doctor`, and `legacy-scan` across all 55 DX guides.
+- `modern-dx-guidance` (`guides/modern-dx-guidance/SKILL.md`): Primary monoskill with offline hybrid search (`BM25 + TF-IDF + RRF k=60`), `.mdgrc`-aware guide retrieval, catalog browser, `doctor`, and `legacy-scan` across all 56 DX guides.
 - `modern-web-guidance` (`vendor/modern-web-guidance/skill/SKILL.md`): Vendored GoogleChrome `modern-web-guidance` skill across 214 modern HTML, CSS, browser API, accessibility, and Core Web Vitals guides.
 - `dxp-platform-architecture` (`skills-src/dxp-platform-architecture/SKILL.md`): Multi-team governance, composable BFF/preview/revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM Edge Delivery Services.
 - `composable-commerce-checkout` (`skills-src/composable-commerce-checkout/SKILL.md`): Shopify Hydrogen & Functions, commercetools Composable Commerce & Checkout SDK, Adobe Commerce Drop-ins/API Mesh/App Builder, OrderCloud & Configured Commerce.
 - `martech-privacy-telemetry` (`skills-src/martech-privacy-telemetry/SKILL.md`): Consent Mode v2, TCF/GPP/`Sec-GPC`, GA4 Measurement Protocol v2, server-side GTM, RudderStack/Snowplow/OTel, Segment/Sitecore CDP/AEP/ODP, Edge flags, HubSpot/Marketo/SFMC, JSON-LD & Merchant API v1.
 - `agency-consulting-operations` (`skills-src/agency-consulting-operations/SKILL.md`): Pre-sales/RFPs/discovery/SOWs/ARB, delivery operations/QA/release/managed services, agentic tool boundaries/evals, and practice ops/accelerators/partner co-sell.
 
-## DX Guides by Domain (11 Domains, 55 Guides)
+## DX Guides by Domain (11 Domains, 56 Guides)
 
 ### `agency-presales` (4)
 
@@ -103,10 +107,11 @@ npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output modern-dx
 - [sitecore-personalize-decision-models](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/personalization/sitecore-personalize-decision-models.md): Sitecore Personalize Decision Models and Cloud SDK Integration (`guides/personalization/sitecore-personalize-decision-models.md`)
 - [launchdarkly-feature-flags](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/personalization/launchdarkly-feature-flags.md): LaunchDarkly Feature Flags, Multi-Contexts & Edge Stores (`guides/personalization/launchdarkly-feature-flags.md`)
 
-### `privacy` (4)
+### `privacy` (5)
 
 - [privacy](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/privacy.md): Privacy Engineering & Consent Enforcement Architecture (`guides/privacy/privacy.md`)
 - [google-consent-mode-v2](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/google-consent-mode-v2.md): Google Consent Mode v2 Implementation (`guides/privacy/google-consent-mode-v2.md`)
+- [google-analytics-ads-ip-consent-governance](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/google-analytics-ads-ip-consent-governance.md): Featured — Google Analytics to Google Ads & sGTM 2027 IP Consent Governance (`guides/privacy/google-analytics-ads-ip-consent-governance.md`)
 - [cmp-tcf-gpp-implementation](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/cmp-tcf-gpp-implementation.md): CMP Script Gating, IAB TCF v2.2 & IAB GPP Implementation (`guides/privacy/cmp-tcf-gpp-implementation.md`)
 - [gpc-ccpa-gdpr-technical-enforcement](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md): GPC, CCPA/CPRA & GDPR Technical Enforcement (`guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md`)
 

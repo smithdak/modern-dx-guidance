@@ -124,14 +124,26 @@ describe("Installer E2E in fresh isolated temporary workspaces", () => {
       const listRes = runScript(installedCli, ["list"], { cwd: tmpWorkspace, env });
       assert.equal(listRes.status, 0, `isolated list failed: ${listRes.stderr}`);
       const listParsed = JSON.parse(listRes.stdout) as Array<{ id: string }>;
-      assert.equal(listParsed.length, 55);
+      assert.equal(listParsed.length, 56);
 
       const retrieveRes = runScript(installedCli, ["retrieve", "google-consent-mode-v2"], {
         cwd: tmpWorkspace,
         env,
       });
       assert.equal(retrieveRes.status, 0, `isolated retrieve failed: ${retrieveRes.stderr}`);
-      assert.match(retrieveRes.stdout, /--- Guide for google-consent-mode-v2 ---/);
+      let retrieveBody = retrieveRes.stdout;
+      const retrieveSpill = retrieveBody.match(
+        /saved to ([^\r\n]+) to prevent CLI stdout truncation/i,
+      );
+      if (retrieveSpill) {
+        const spillPath = retrieveSpill[1].trim();
+        try {
+          retrieveBody = fs.readFileSync(spillPath, "utf8");
+        } finally {
+          fs.rmSync(spillPath, { force: true });
+        }
+      }
+      assert.match(retrieveBody, /--- Guide for google-consent-mode-v2 ---/);
 
       // Create fixture source file inside tmpWorkspace and verify legacy-scan ignores installed .agents/skills/
       const srcFile = path.join(tmpWorkspace, "src", "tracking.ts");

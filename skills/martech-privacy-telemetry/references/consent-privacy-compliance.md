@@ -40,6 +40,14 @@ export function isGpcOptOut(headers: Headers): boolean {
 }
 ```
 
+## 4. 2027 GA4 -> Google Ads & sGTM IP Consent Governance
+
+- **June 15, 2026 (Google Signals uncoupling)**: Google Signals no longer suppresses Google Ads data collection from GA4; Consent Mode v2 (`ad_storage`, `ad_user_data`, `ad_personalization`) is the sole Ads control.
+- **August 3, 2026 (IAB TCF v2.2 Feature 3)**: EEA/UK/CH properties using TCF must disclose **Feature 3** ("Precise geolocation data, and identification through device scanning") or configure explicit vendor consent exclusions.
+- **Jan 11, 2027 (sGTM per-tag full IP default)**: Server-side GTM shifts to per-tag IP processing where Google Ads, DV360, SA360, and CM360 tags receive full visitor IP addresses by default unless overridden via an `Augment event` `ip_override` Transformation.
+- **Feb 1, 2027 (GA4/Firebase -> Google Ads IP flow)**: GA4 and Firebase begin forwarding encrypted visitor IP addresses to linked Google Ads accounts in EEA/UK/CH when `ad_user_data` and `ad_personalization` are granted.
+- **Mandatory controls**: Run synchronous default-deny Consent Mode v2 with `gtag("set", "ads_data_redaction", true)` before tags load, wire Firebase `Analytics.setConsent(...)` in native apps, and enforce Basic Consent Mode (or unlink GA4 -> Google Ads) for HIPAA-covered or strict zero-beacon postures.
+
 ## Anti-Patterns & Deprecated Approaches
 
 - **Do NOT use Consent Mode v1** omitting `ad_user_data` and `ad_personalization`.

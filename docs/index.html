@@ -9,7 +9,7 @@
     <title>Modern DX Guidance — Digital &amp; Agentic Engineering Corpus</title>
     <meta
       name="description"
-      content="55 offline DX guides, 214 web guides, and 30 deterministic checks for delivering modern digital and agentic experiences across small-to-large teams."
+      content="56 offline DX guides, 214 web guides, and 33 deterministic checks for delivering modern digital and agentic experiences across small-to-large teams."
     />
     <link rel="canonical" href="https://smithdak.github.io/modern-dx-guidance/" />
     <meta property="og:type" content="website" />
@@ -61,7 +61,7 @@
         "license": "https://opensource.org/licenses/Apache-2.0",
         "url": "https://smithdak.github.io/modern-dx-guidance/",
         "codeRepository": "https://github.com/smithdak/modern-dx-guidance",
-        "description": "55 offline DX guides, 214 web guides, and 30 deterministic checks for delivering modern digital and agentic experiences across small-to-large teams.",
+        "description": "56 offline DX guides, 214 web guides, and 33 deterministic checks for delivering modern digital and agentic experiences across small-to-large teams.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -189,13 +189,27 @@
           </div>
 
           <p class="hero-meta-line hero-enter hero-enter-actions" id="hero-meta-line">
-            55 guides &middot; 214 web guides &middot; 30 checks &middot; 10 agents
+            56 guides &middot; 214 web guides &middot; 33 checks &middot; 10 agents
           </p>
         </div>
       </section>
 
       <section class="workbench-section" id="workbench" aria-label="Guidance Workbench">
         <div class="container">
+          <div class="featured-spotlight" id="featured-spotlight">
+            <div class="spotlight-copy">
+              <span class="badge badge-domain">Featured &middot; 2027 Deadlines</span>
+              <h2 class="spotlight-title">Google Analytics &rarr; Google Ads &amp; sGTM IP Governance</h2>
+              <p class="spotlight-desc">
+                Prepare any project for Jan 11, 2027 (sGTM per-tag full IP default) and Feb 1, 2027 (GA4/Firebase EEA/UK/CH IP flow to linked Google Ads).
+              </p>
+            </div>
+            <div class="spotlight-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="spotlight-open-studio">Open Readiness Studio &rarr;</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="spotlight-open-guide">Inspect Playbook</button>
+            </div>
+          </div>
+
           <div class="tabs-center">
             <div class="clip-tabs scroll-fade-x" id="main-tabs" role="tablist" aria-label="Sections">
               <div class="clip-tabs-track" data-clip-track>
@@ -210,6 +224,18 @@
                   data-tab="guides"
                 >
                   Guides
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-readiness"
+                  class="clip-tab-btn"
+                  tabindex="-1"
+                  aria-selected="false"
+                  aria-controls="panel-readiness"
+                  data-tab="readiness"
+                >
+                  IP Readiness
                 </button>
                 <button
                   type="button"
@@ -249,6 +275,7 @@
                 </button>
                 <div class="clip-tabs-overlay" data-clip-overlay aria-hidden="true">
                   <span class="clip-tab-clone">Guides</span>
+                  <span class="clip-tab-clone">IP Readiness</span>
                   <span class="clip-tab-clone">Scanner</span>
                   <span class="clip-tab-clone">Benchmarks</span>
                   <span class="clip-tab-clone">Install</span>
@@ -333,13 +360,16 @@
             </p>
           </section>
 
+          <!-- PANEL 1B: IP READINESS STUDIO -->
+          <section id="panel-readiness" role="tabpanel" aria-labelledby="tab-readiness" class="panel hidden"></section>
+
           <!-- PANEL 2: SCANNER -->
           <section id="panel-scanner" role="tabpanel" aria-labelledby="tab-scanner" class="panel hidden">
             <div class="panel-header-row">
               <div>
                 <h2 class="panel-heading">Live legacy checker</h2>
                 <p class="panel-sub">
-                  Runs all 30 deterministic checks and multi-line false-positive guards directly in your browser.
+                  Runs all 33 deterministic checks and multi-line false-positive guards directly in your browser.
                 </p>
               </div>
               <div class="score-inline" id="live-score-readout" aria-live="polite">
@@ -391,14 +421,14 @@
               <div class="scanner-results-pane" aria-live="polite">
                 <div class="pane-bar">
                   <span class="pane-label" id="scanner-findings-summary">0 findings</span>
-                  <span class="pane-meta">30 checks</span>
+                  <span class="pane-meta" id="scanner-rule-count-meta">33 checks</span>
                 </div>
                 <div class="live-findings-list scroll-fade-y" id="live-findings-list"></div>
               </div>
             </div>
 
             <details class="quiet-disclosure" id="rules-disclosure">
-              <summary>Browse all 30 checks</summary>
+              <summary id="rules-disclosure-summary">Browse all 33 checks</summary>
               <div class="disclosure-body">
                 <div class="controls-bar">
                   <label class="search-wrap">
@@ -431,7 +461,7 @@
           <section id="panel-benchmarks" role="tabpanel" aria-labelledby="tab-benchmarks" class="panel hidden">
             <div class="panel-header-row">
               <div>
-                <h2 class="panel-heading" id="bench-heading">12 calibrated benchmarks</h2>
+                <h2 class="panel-heading" id="bench-heading">13 calibrated benchmarks</h2>
                 <p class="panel-sub" id="bench-summary-copy">
                   0% legacy baseline pass &rarr; 100% modern golden pass. Click any benchmark to inspect the before/after code.
                 </p>
@@ -491,9 +521,9 @@
                   <div class="builder-group">
                     <span class="builder-label">Skill bundle</span>
                     <div class="pill-group" id="cli-bundle-chips" role="group" aria-label="Skill bundle">
-                      <button type="button" class="pill-btn active" data-bundle="unified" aria-pressed="true">Unified (269)</button>
+                      <button type="button" class="pill-btn active" data-bundle="unified" aria-pressed="true">Unified (270)</button>
                       <button type="button" class="pill-btn" data-bundle="all" aria-pressed="false">All 6 packs</button>
-                      <button type="button" class="pill-btn" data-bundle="dx-only" aria-pressed="false">DX only (55)</button>
+                      <button type="button" class="pill-btn" data-bundle="dx-only" aria-pressed="false">DX only (56)</button>
                     </div>
                   </div>
 

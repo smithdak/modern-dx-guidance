@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-06T23:23:40.265Z",
+  "generatedAt": "2026-12-07T04:45:40.809Z",
   "corpusVersion": "1.0.0",
-  "taskCount": 12,
+  "taskCount": 13,
   "calibration": {
     "baselinePassCount": 0,
     "baselinePassRate": 0,
-    "goldenPassCount": 12,
+    "goldenPassCount": 13,
     "goldenPassRate": 1,
     "calibrated": true
   },
@@ -141,6 +141,19 @@
       ],
       "baselinePassed": false,
       "baselineFindings": 2,
+      "goldenPassed": true,
+      "goldenFindings": 0
+    },
+    {
+      "id": "ga4-ads-ip-consent-readiness",
+      "category": "privacy",
+      "expectedGuides": [
+        "google-analytics-ads-ip-consent-governance",
+        "google-consent-mode-v2",
+        "server-side-gtm-architecture"
+      ],
+      "baselinePassed": false,
+      "baselineFindings": 7,
       "goldenPassed": true,
       "goldenFindings": 0
     }
