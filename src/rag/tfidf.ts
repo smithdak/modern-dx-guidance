@@ -20,6 +20,10 @@ export function extractUnigramsAndBigrams(tokens: string[]): string[] {
   return terms;
 }
 
+function round6(value: number): number {
+  return Math.round(value * 1e6) / 1e6;
+}
+
 export function buildTfIdfIndex(
   docs: Array<{ id: string; tokens: string[] }>,
 ): TfIdfIndexData {
@@ -41,7 +45,7 @@ export function buildTfIdfIndex(
 
   const idf: Record<string, number> = Object.create(null);
   for (const [term, df] of Object.entries(docFreq)) {
-    idf[term] = Math.log((1 + docCount) / (1 + df)) + 1;
+    idf[term] = round6(Math.log((1 + docCount) / (1 + df)) + 1);
   }
 
   const normalizedDocs: TfIdfDocumentRecord[] = [];
@@ -56,7 +60,7 @@ export function buildTfIdfIndex(
     const norm = Math.sqrt(normSq);
     if (norm > 0) {
       for (const term of Object.keys(vec)) {
-        vec[term] = vec[term] / norm;
+        vec[term] = round6(vec[term] / norm);
       }
     }
     normalizedDocs.push({ id: doc.id, vec });

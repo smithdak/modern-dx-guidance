@@ -70,7 +70,16 @@ jobs:
             const headJson = zlib.gunzipSync(headGz).toString("utf8");
             const workJson = zlib.gunzipSync(workGz).toString("utf8");
             if (headJson !== workJson) {
-              console.error(`${rel} decompressed JSON differs from HEAD.`);
+              let idx = 0;
+              const minLen = Math.min(headJson.length, workJson.length);
+              while (idx < minLen && headJson[idx] === workJson[idx]) {
+                idx++;
+              }
+              const start = Math.max(0, idx - 40);
+              const end = idx + 40;
+              console.error(`${rel} decompressed JSON differs from HEAD at char ${idx}.`);
+              console.error("HEAD:", JSON.stringify(headJson.slice(start, end)));
+              console.error("WORK:", JSON.stringify(workJson.slice(start, end)));
               process.exit(1);
             }
           '

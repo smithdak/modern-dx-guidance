@@ -27,6 +27,10 @@ export interface BM25IndexData {
   docs: BM25DocumentRecord[];
 }
 
+function round6(value: number): number {
+  return Math.round(value * 1e6) / 1e6;
+}
+
 export function buildBM25Index(
   docs: Array<{ id: string; tokens: string[] }>,
   k1 = 1.5,
@@ -53,10 +57,10 @@ export function buildBM25Index(
     });
   }
 
-  const avgdl = docCount > 0 ? totalLen / docCount : 0;
+  const avgdl = docCount > 0 ? round6(totalLen / docCount) : 0;
   const idf: Record<string, number> = Object.create(null);
   for (const [term, df] of Object.entries(docFreq)) {
-    idf[term] = Math.log(1 + (docCount - df + 0.5) / (df + 0.5));
+    idf[term] = round6(Math.log(1 + (docCount - df + 0.5) / (df + 0.5)));
   }
 
   return {
