@@ -1,6 +1,6 @@
 # AGENTS.md — Coding Agent Instructions for `modern-dx-guidance`
 
-This repository builds and distributes **Modern DX Guidance**, an offline-first guidance corpus, legacy-pattern scanner, and multi-agent skill suite for composable DXP, enterprise commerce, and engineering-facing Martech.
+This repository builds and distributes **Modern DX Guidance**, an offline-first guidance corpus, legacy-pattern scanner, and multi-agent skill suite for modern digital experience and agentic engineering across composable DXP, commerce, and privacy-first Martech.
 
 ## Repository Architecture
 

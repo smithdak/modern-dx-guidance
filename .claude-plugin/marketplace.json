@@ -1,6 +1,6 @@
 {
   "name": "modern-dx",
-  "description": "Modern DXP, composable commerce, and engineering-facing Martech guidance plugins for enterprise digital experience delivery teams.",
+  "description": "Modern digital experience and agentic engineering plugins for small-to-large multi-team delivery.",
   "owner": {
     "name": "Modern DX Guidance Contributors"
   },
@@ -8,7 +8,7 @@
     {
       "name": "modern-dx-guidance",
       "source": "./",
-      "description": "Authoritative modern DXP, composable commerce, and engineering-facing Martech guidance and AI coding-agent skills.",
+      "description": "Offline engineering guidance, legacy checks, and coding-agent skills for modern digital and agentic experiences.",
       "version": "1.0.0"
     }
   ]

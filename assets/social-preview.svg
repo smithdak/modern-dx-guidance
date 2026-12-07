@@ -1,161 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Modern DX Guidance social preview">
-  <defs>
-    <clipPath id="stage-clip">
-      <rect x="684" y="128" width="520" height="332" rx="12" />
-    </clipPath>
-  </defs>
+  <!-- Serene Obsidian canvas -->
+  <rect width="1280" height="640" fill="#0a0a0b" />
 
-  <!-- Studio Obsidian canvas -->
-  <rect width="1280" height="640" fill="#090a0d" />
+  <!-- Subtle precision frame -->
+  <rect x="44" y="44" width="1192" height="552" rx="22" fill="#111114" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1" />
 
-  <!-- Outer precision frame -->
-  <rect x="36" y="36" width="1208" height="568" rx="22" fill="#111319" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.5" />
+  <!-- Top brand row -->
+  <g transform="translate(104, 100)">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="#0a0a0b" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
+    <rect x="6" y="6" width="12.5" height="12.5" rx="3.5" fill="#f8fafc" />
+    <rect x="21.5" y="6" width="12.5" height="12.5" rx="3.5" fill="#2563eb" />
+    <rect x="6" y="21.5" width="12.5" height="12.5" rx="3.5" fill="#475569" />
+    <circle cx="27.75" cy="27.75" r="6.25" fill="#10b981" />
+    <path d="M24.8 27.9l2 2 4-4.1" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
 
-  <!-- Top header rail inside card -->
-  <g transform="translate(72, 68)">
-    <!-- 4-quadrant composable brand mark matching docs/favicon.svg & assets/logo.svg -->
-    <rect x="0" y="0" width="42" height="42" rx="10" fill="#0f172a" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
-    <rect x="6" y="6" width="13.5" height="13.5" rx="3.5" fill="#f8fafc" />
-    <rect x="22.5" y="6" width="13.5" height="13.5" rx="3.5" fill="#2563eb" />
-    <rect x="6" y="22.5" width="13.5" height="13.5" rx="3.5" fill="#475569" />
-    <circle cx="29.25" cy="29.25" r="6.75" fill="#10b981" />
-    <path d="M26 29.4l2.2 2.2 4.4-4.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-
-    <text x="56" y="27" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="21" font-weight="600" letter-spacing="-0.02em">
+    <text x="54" y="26" fill="#f2f2f4" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="600" letter-spacing="-0.02em">
       Modern DX Guidance
     </text>
-
-    <!-- Version pill -->
-    <rect x="268" y="9" width="66" height="24" rx="12" fill="#151821" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1" />
-    <text x="301" y="25" text-anchor="middle" fill="#a1a8b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="500">
-      v1.0.0
-    </text>
   </g>
 
-  <!-- Right-aligned trust metadata on header rail -->
-  <text x="1216" y="95" text-anchor="end" fill="#959eb0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="500">
-    Zero runtime deps · Node.js &gt;= 22 · Apache-2.0
+  <!-- Centered editorial stack -->
+  <g transform="translate(104, 212)">
+    <text x="0" y="0" fill="#f2f2f4" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="58" font-weight="600" letter-spacing="-0.032em">
+      Modern guidance for
+    </text>
+    <text x="0" y="68" fill="#f2f2f4" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="58" font-weight="600" letter-spacing="-0.032em">
+      digital &amp; agentic teams.
+    </text>
+
+    <text x="0" y="124" fill="#9d9da8" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="400">
+      Built for delivering modern digital and agentic experiences
+    </text>
+    <text x="0" y="156" fill="#9d9da8" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="400">
+      across small-to-large multi-team client engagements.
+    </text>
+
+    <!-- Single clean install command pill -->
+    <g transform="translate(0, 198)">
+      <rect x="0" y="0" width="548" height="56" rx="12" fill="#0a0a0b" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
+      <text x="22" y="34" fill="#8a8a96" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">$</text>
+      <text x="44" y="34" fill="#f2f2f4" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">npx -y modern-dx-guidance@latest install</text>
+    </g>
+  </g>
+
+  <!-- Subtle hairline footer -->
+  <line x1="104" y1="518" x2="1176" y2="518" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
+  <text x="104" y="554" fill="#8a8a96" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15.5" font-weight="500">
+    52 DX guides  ·  214 web guides  ·  30 checks  ·  10 agent ecosystems  ·  Zero dependencies
   </text>
-
-  <!-- Subtle header hairline -->
-  <line x1="72" y1="128" x2="640" y2="128" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
-
-  <!-- Left column: Thesis & Install CLI -->
-  <g transform="translate(72, 178)">
-    <text x="0" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="49" font-weight="600" letter-spacing="-0.032em">
-      Modern DX guidance
-    </text>
-    <text x="0" y="55" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="49" font-weight="600" letter-spacing="-0.032em">
-      for coding agents.
-    </text>
-
-    <text x="0" y="102" fill="#a1a8b8" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="400">
-      Verified offline patterns for composable DXP, enterprise
-    </text>
-    <text x="0" y="130" fill="#a1a8b8" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="400">
-      commerce, and privacy-first Martech — with a 30-rule
-    </text>
-    <text x="0" y="158" fill="#a1a8b8" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="400">
-      deterministic legacy scanner and 12 calibrated evals.
-    </text>
-
-    <!-- CLI install pill -->
-    <g transform="translate(0, 194)">
-      <rect x="0" y="0" width="568" height="58" rx="12" fill="#0b0d12" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.25" />
-      <text x="20" y="35" fill="#959eb0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">$</text>
-      <text x="40" y="35" fill="#ff9492" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">npx</text>
-      <text x="78" y="35" fill="#79c0ff" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">-y</text>
-      <text x="108" y="35" fill="#eef2f6" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">modern-dx-guidance@latest install</text>
-    </g>
-
-    <!-- Inline telemetry strip (matches docs hero telemetry strip) -->
-    <line x1="0" y1="286" x2="568" y2="286" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1" />
-    <g transform="translate(0, 326)">
-      <text x="0" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">52</text>
-      <text x="0" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">DX Guides</text>
-
-      <text x="112" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">214</text>
-      <text x="112" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Vendored Web</text>
-
-      <text x="242" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">30</text>
-      <text x="242" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Legacy Rules</text>
-
-      <text x="360" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">12</text>
-      <text x="392" y="0" fill="#6ee7b7" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600">100%</text>
-      <text x="360" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Golden Evals</text>
-
-      <text x="478" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">10</text>
-      <text x="478" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Ecosystems</text>
-    </g>
-  </g>
-
-  <!-- Right column: Signature Legacy vs Modern Comparison Stage mirror -->
-  <g>
-    <!-- Outer stage housing -->
-    <rect x="672" y="116" width="544" height="356" rx="18" fill="#0b0d12" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.5" />
-
-    <!-- Clipped split panes -->
-    <g clip-path="url(#stage-clip)">
-      <!-- Left pane: Legacy baseline -->
-      <rect x="684" y="128" width="260" height="332" fill="#140f13" />
-      <rect x="684" y="128" width="260" height="40" fill="#1c1317" />
-      <line x1="684" y1="168" x2="944" y2="168" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
-      <circle cx="702" cy="148" r="4" fill="#fda4af" />
-      <text x="714" y="152" fill="#fda4af" font-family="'Schibsted Grotesk', -apple-system, sans-serif" font-size="13" font-weight="600">Legacy · 1 in file</text>
-
-      <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">
-        <text x="698" y="196" fill="#8b949e">// Deprecated JSS SDK</text>
-        <text x="698" y="218"><tspan fill="#ff9492">import</tspan><tspan fill="#eef2f6"> { </tspan><tspan fill="#d2a8ff">SitecoreContext</tspan><tspan fill="#eef2f6"> } </tspan><tspan fill="#ff9492">from</tspan></text>
-        <text x="712" y="240" fill="#a5d6ff">"&#64;sitecore-jss/sitecore-jss";</text>
-        <text x="698" y="308"><tspan fill="#ff9492">export async function</tspan></text>
-        <text x="698" y="330"><tspan fill="#d2a8ff">getStaticProps</tspan><tspan fill="#eef2f6">(ctx) {</tspan></text>
-        <text x="712" y="352"><tspan fill="#ff9492">const</tspan><tspan fill="#eef2f6"> svc = </tspan><tspan fill="#ff9492">new</tspan></text>
-        <text x="726" y="374"><tspan fill="#d2a8ff">RestLayoutService</tspan><tspan fill="#eef2f6">();</tspan></text>
-        <text x="712" y="396"><tspan fill="#ff9492">return</tspan><tspan fill="#eef2f6"> svc.</tspan><tspan fill="#d2a8ff">fetch</tspan><tspan fill="#eef2f6">(ctx);</tspan></text>
-        <text x="698" y="418" fill="#eef2f6">}</text>
-      </g>
-
-      <!-- Right pane: Modern golden -->
-      <rect x="944" y="128" width="260" height="332" fill="#0b0d12" />
-      <rect x="944" y="128" width="260" height="40" fill="#13161e" />
-      <line x1="944" y1="168" x2="1204" y2="168" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
-      <circle cx="964" cy="148" r="4" fill="#6ee7b7" />
-      <text x="976" y="152" fill="#6ee7b7" font-family="'Schibsted Grotesk', -apple-system, sans-serif" font-size="13" font-weight="600">Modern · 0 findings</text>
-
-      <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">
-        <text x="964" y="196" fill="#8b949e">// Content SDK App Router</text>
-        <text x="964" y="218"><tspan fill="#ff9492">import</tspan><tspan fill="#eef2f6"> { </tspan><tspan fill="#d2a8ff">defineConfig</tspan><tspan fill="#eef2f6"> } </tspan><tspan fill="#ff9492">from</tspan></text>
-        <text x="978" y="240" fill="#a5d6ff">"@sitecore-content-sdk/nextjs";</text>
-        <text x="964" y="308"><tspan fill="#ff9492">export default</tspan><tspan fill="#d2a8ff"> defineConfig</tspan><tspan fill="#eef2f6">({</tspan></text>
-        <text x="978" y="330" fill="#eef2f6">api: {</text>
-        <text x="992" y="352"><tspan fill="#eef2f6">edge: { contextId: </tspan><tspan fill="#7ee787">env</tspan><tspan fill="#eef2f6">.ID },</tspan></text>
-        <text x="978" y="374" fill="#eef2f6">},</text>
-        <text x="978" y="396"><tspan fill="#eef2f6">defaultSite: </tspan><tspan fill="#a5d6ff">"main"</tspan><tspan fill="#eef2f6">,</tspan></text>
-        <text x="964" y="418" fill="#eef2f6">});</text>
-      </g>
-
-      <!-- Crisp divider line + grab handle positioned cleanly in the code stanza break -->
-      <line x1="944" y1="128" x2="944" y2="460" stroke="#ffffff" stroke-opacity="0.26" stroke-width="2" />
-      <circle cx="944" cy="276" r="14" fill="#ffffff" />
-      <path d="M940 271l-4 5 4 5M948 271l4 5-4 5" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    </g>
-
-    <!-- Rule chips + status row under stage -->
-    <g transform="translate(672, 492)">
-      <rect x="0" y="0" width="184" height="30" rx="15" fill="#f43f5e" fill-opacity="0.16" />
-      <text x="92" y="19.5" text-anchor="middle" fill="#fda4af" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500">
-        sitecore-legacy-jss
-      </text>
-
-      <rect x="194" y="0" width="214" height="30" rx="15" fill="#10b981" fill-opacity="0.15" />
-      <text x="301" y="19.5" text-anchor="middle" fill="#6ee7b7" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500">
-        0% baseline -&gt; 100% golden
-      </text>
-    </g>
-
-    <!-- Subtle bottom note -->
-    <text x="672" y="556" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="500">
-      Hybrid BM25 + TF-IDF RRF search · SARIF 2.1.0 CI action · Offline-first
-    </text>
-  </g>
 </svg>

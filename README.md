@@ -5,9 +5,9 @@
 <h1 align="center">Modern DX Guidance</h1>
 
 <p align="center">
-  Authoritative engineering guidance, architectural patterns, a deterministic legacy-pattern scanner, and AI coding-agent skills for <strong>modern Digital Experience Platforms (DXP), composable commerce, and engineering-facing Martech</strong>—bundled together with Google's <a href="https://github.com/GoogleChrome/modern-web-guidance"><code>modern-web-guidance</code></a> for a complete offline-ready frontend + DX stack.
+  Offline engineering guidance, deterministic legacy checks, and AI coding-agent skills for <strong>modern digital experience and agentic engineering</strong>—covering composable DXP, commerce, privacy-first Martech, and frontier agentic delivery, bundled with Google's <a href="https://github.com/GoogleChrome/modern-web-guidance"><code>modern-web-guidance</code></a>.
   <br />
-  <sub>Built for digital experience and commerce consulting practices delivering large multi-team client engagements.</sub>
+  <sub>Built for delivering modern digital and agentic experiences across small-to-large multi-team client engagements.</sub>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 npx -y modern-dx-guidance@latest install
 ```
 
-Installs both **`modern-dx-guidance`** (DXP, commerce, Martech) and vendored **`modern-web-guidance`** (modern HTML, CSS, browser APIs, accessibility, CWV) into `.agents/skills/` with zero external runtime dependencies (requires **Node.js 22 or later**). Pass `--dx-only` to install only DX skills, or see [Alternative Installation Methods](#alternative-installation-methods).
+Installs both **`modern-dx-guidance`** (modern digital experience, commerce, Martech, and multi-team agentic delivery) and vendored **`modern-web-guidance`** (modern HTML, CSS, browser APIs, accessibility, CWV) into `.agents/skills/` with zero external runtime dependencies (requires **Node.js 22 or later**). Pass `--dx-only` to install only DX skills, or see [Alternative Installation Methods](#alternative-installation-methods).
 
 ### Try it without installing
 
@@ -75,12 +75,12 @@ npx -y modern-dx-guidance@latest legacy-scan . --format markdown
 
 ## Why
 
-Coding agents frequently default to legacy DXP, commerce, and Martech patterns because model training data is saturated with older integrations—generating `@sitecore-jss/*` and Experience Editor chromes on greenfield XM Cloud builds, deprecated Shopify `checkoutCreate` mutations, Adobe `AppMeasurement.js` / `at.js`, sunsetted Universal Analytics `UA-*` snippets, Consent Mode v1, HubSpot `hapikey` query auth, or render-blocking anti-flicker scripts.
+Coding agents frequently default to legacy digital experience and Martech patterns because model training data is saturated with older integrations—generating `@sitecore-jss/*` and Experience Editor chromes on greenfield XM Cloud builds, deprecated Shopify `checkoutCreate` mutations, Adobe `AppMeasurement.js` / `at.js`, sunsetted Universal Analytics `UA-*` snippets, Consent Mode v1, HubSpot `hapikey` query auth, or render-blocking anti-flicker scripts.
 
-**Modern DX Guidance** puts verified, current implementation patterns directly into your agent's context window:
+**Modern DX Guidance** puts verified, current engineering patterns directly into your agent's context window:
 
-- **Current Official SDKs & Standards**: Steers agents toward verified modern platform APIs (`@sitecore-content-sdk/nextjs`, Shopify Cart API & Functions, commercetools Checkout SDK, `@adobe/alloy`, Consent Mode v2, Google Merchant API v1) instead of deprecated patterns.
-- **Enterprise Delivery Guardrails**: Encodes multi-team agency practices—BFF secret isolation, secure preview & on-demand revalidation, zero-flicker edge experimentation, consent-first dispatch, and HMAC-verified idempotent webhooks.
+- **Current Official SDKs & Standards**: Steers agents toward verified modern APIs (`@sitecore-content-sdk/nextjs`, Shopify Cart API & Functions, commercetools Checkout SDK, `@adobe/alloy`, Consent Mode v2, Google Merchant API v1) instead of deprecated patterns.
+- **Small-to-Large Multi-Team Delivery Guardrails**: Encodes production digital experience and agentic engineering practices—BFF secret isolation, secure preview & on-demand revalidation, zero-flicker edge experimentation, consent-first dispatch, and HMAC-verified idempotent webhooks.
 - **Offline & Zero-Dependency**: Runs locally in milliseconds using built-in Node.js modules with no API keys, external databases, or third-party runtime dependencies.
 
 > [!NOTE]
@@ -229,7 +229,7 @@ _Explore an example guide:_ [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-
 
 ## How It Works
 
-1. **Activate**: Your coding agent loads the `modern-dx-guidance` skill (or one of the domain-specific packs) when working on DXP, commerce, or engineering-facing Martech tasks.
+1. **Activate**: Your coding agent loads the `modern-dx-guidance` skill (or one of the domain-specific packs) when working on modern digital experience, commerce, Martech, or multi-team agentic delivery tasks.
 2. **Local Hybrid Search**: The agent runs `modern-dx-guidance search "<query>"` (or `list -c <category>`), ranking guides locally from a gzip-compressed index using **Okapi BM25 + TF-IDF cosine similarity + Reciprocal Rank Fusion (`k=60`)**—with zero outbound search requests or API keys.
 3. **Retrieve & Apply**: The agent runs `modern-dx-guidance retrieve "<guide-ids>"` to pull curated architectures, anti-patterns, and verification checklists into context—honoring any `.mdgrc` delivery profile policy banner. Output larger than 9.5 KB in a terminal spills to a temp Markdown file so nothing is truncated.
 

@@ -202,8 +202,9 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
       "docs/app.js must use tabRoot.scrollTo() rather than activeBtn.scrollIntoView() so mobile page load stays at scrollY=0",
     );
     assert.ok(
-      /\.badge-plat\s*\{[^}]*display:\s*block\s*;/.test(cssWithoutComments),
-      "docs/styles.css must render .badge-plat as block so text-overflow: ellipsis works inside flex rows",
+      /\.editorial-list\s*\{/.test(cssWithoutComments) &&
+        /\.quiet-disclosure\s*\{/.test(cssWithoutComments),
+      "docs/styles.css must define calm .editorial-list rows and .quiet-disclosure progressive disclosures",
     );
     assert.ok(
       /\.popover-menu\[data-align=["']left["']\]/.test(cssWithoutComments),

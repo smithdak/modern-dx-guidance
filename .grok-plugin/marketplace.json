@@ -7,7 +7,7 @@
     {
       "name": "modern-dx-guidance",
       "source": "./",
-      "description": "Authoritative modern DXP, composable commerce, and engineering-facing Martech guidance and AI coding-agent skills.",
+      "description": "Offline engineering guidance, legacy checks, and coding-agent skills for modern digital and agentic experiences.",
       "version": "1.0.0"
     }
   ]

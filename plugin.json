@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "modern-dx-guidance",
   "version": "1.0.0",
-  "description": "Authoritative modern DXP, composable commerce, and engineering-facing Martech guidance and AI coding-agent skills for digital experience and commerce delivery teams.",
+  "description": "Offline engineering guidance, legacy checks, and coding-agent skills for delivering modern digital and agentic experiences across small-to-large multi-team engagements.",
   "author": "Modern DX Guidance Contributors",
   "license": "Apache-2.0",
   "skills": [

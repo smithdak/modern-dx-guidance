@@ -2,28 +2,28 @@ import { LEGACY_RULES, scanFileContent } from "./legacy-rules.js";
 
 const DATA_URL = "./data.json";
 const THEME_STORAGE_KEY = "modern-dx-guidance-theme";
+const DEFAULT_INSTALL_CMD = "npx -y modern-dx-guidance@latest install";
 
-const HERO_INSTALL_COMMANDS = {
-  npx: "npx -y modern-dx-guidance@latest install",
-  pnpm: "pnpx modern-dx-guidance@latest install",
-  local: "node skills/modern-dx-guidance/modern-dx.mjs search \"sitecore xm cloud\"",
-  action: "- uses: smithdak/modern-dx-guidance@v1",
+const DOMAIN_LABELS = {
+  "agency-presales": "Pre-Sales",
+  "agency-delivery": "Delivery",
+  "agency-practice": "Practice",
+  dxp: "DXP",
+  commerce: "Commerce",
+  analytics: "Analytics",
+  cdp: "CDP",
+  personalization: "Personalization",
+  privacy: "Privacy",
+  "crm-integrations": "CRM",
+  "technical-seo": "SEO",
 };
 
-const STAGE_TASK_IDS = [
+const SCANNER_PRESET_IDS = [
   { id: "sitecore-xmcloud-page-route", label: "Sitecore" },
   { id: "shopify-cart-checkout-migration", label: "Shopify" },
   { id: "google-consent-mode-v2-default", label: "Consent v2" },
-  { id: "edge-zero-flicker-flags", label: "Edge Flags" },
   { id: "adobe-aep-alloy-migration", label: "Adobe AEP" },
-];
-
-const SCANNER_PRESET_IDS = [
-  { id: "sitecore-xmcloud-page-route", label: "Sitecore JSS" },
-  { id: "google-consent-mode-v2-default", label: "Consent Mode v2" },
-  { id: "shopify-cart-checkout-migration", label: "Shopify Checkout" },
-  { id: "adobe-aep-alloy-migration", label: "Adobe AppMeasurement" },
-  { id: "hubspot-crm-webhook-v3", label: "HubSpot hapikey" },
+  { id: "hubspot-crm-webhook-v3", label: "HubSpot" },
   { id: "edge-zero-flicker-flags", label: "Anti-Flicker" },
 ];
 
@@ -39,10 +39,6 @@ function pluralize(count, singular, plural) {
 const state = {
   data: null,
   activeTab: "guides",
-  heroInstallMode: "npx",
-  stageTaskId: STAGE_TASK_IDS[0].id,
-  stageMode: "split",
-  stageSplitPct: 50,
   guideQuery: "",
   guideCategory: "all",
   guideType: "all",
@@ -86,7 +82,7 @@ function safeSetPointerCapture(node, pointerId) {
       node.setPointerCapture(pointerId);
     }
   } catch {
-    // Ignore non-active / synthetic pointer ids
+    // Ignore synthetic or inactive pointer IDs
   }
 }
 
@@ -161,7 +157,6 @@ function wireTablistKeyboard(container, selector, onSelect) {
 function computeRecentVelocity(samples, now) {
   if (!samples || samples.length < 2) return 0;
   const latest = samples[samples.length - 1];
-  // If pointer paused before release, momentum decays to 0
   if (now - latest.t > 80) return 0;
   let anchor = samples[0];
   for (let i = samples.length - 1; i >= 0; i--) {
@@ -170,7 +165,7 @@ function computeRecentVelocity(samples, now) {
   }
   const dt = latest.t - anchor.t;
   if (dt < 8) return 0;
-  return (latest.p - anchor.p) / dt; // px/ms
+  return (latest.p - anchor.p) / dt;
 }
 
 function el(tag, className, text) {
@@ -187,7 +182,7 @@ function clearNode(node) {
 }
 
 /* ============================================================================
-   PURE-DOM ZERO-DEPENDENCY SYNTAX HIGHLIGHTER (Pure DOM nodes / XSS-safe)
+   PURE-DOM ZERO-DEPENDENCY SYNTAX HIGHLIGHTER (XSS-safe text nodes)
    ============================================================================ */
 function inferLanguageFromPath(filePath) {
   const lower = (filePath || "").toLowerCase();
@@ -301,7 +296,6 @@ function renderHighlightedCode(codeEl, source, langHint = "ts") {
       return null;
     });
   } else {
-    // TypeScript, JavaScript, TSX, JSX, C#
     const re =
       /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_$][A-Za-z0-9_$]*\b)(?=\s*\()|(\b[A-Z][A-Za-z0-9_]*\b)|(\b[A-Za-z_$][A-Za-z0-9_$]*\b)/g;
     appendTokensByRegex(frag, text, re, (m) => {
@@ -328,7 +322,7 @@ function renderHighlightedCode(codeEl, source, langHint = "ts") {
 }
 
 /* ============================================================================
-   REUSABLE EASED SCROLL-EDGE FADE CONTROLLER (Horizontal & Vertical)
+   EASED SCROLL-EDGE FADES
    ============================================================================ */
 const scrollFadeEntries = new Map();
 
@@ -476,7 +470,7 @@ function applyTheme(theme, persist) {
 }
 
 /* ============================================================================
-   DUPLICATED CLIP-PATH TAB INDICATOR (Seamless color + pill crossfade)
+   DUPLICATED CLIP-PATH TAB INDICATOR
    ============================================================================ */
 const clipTabContainers = new Set();
 
@@ -494,8 +488,7 @@ function syncClipTabs(container) {
 
   const left = activeBtn.offsetLeft;
   const right = Math.max(0, trackWidth - (activeBtn.offsetLeft + activeBtn.offsetWidth));
-  const radius = container.classList.contains("mini-tabs") ? "6px" : "8px";
-  overlay.style.clipPath = `inset(0px ${right}px 0px ${left}px round ${radius})`;
+  overlay.style.clipPath = `inset(0px ${right}px 0px ${left}px round 8px)`;
 }
 
 function registerClipTabs(container) {
@@ -510,7 +503,6 @@ function registerClipTabs(container) {
 
 /* ============================================================================
    SONNER-STYLE STACKED TOAST SYSTEM
-   (@starting-style + interruptible 400ms ease + hover/tab pause + swipe velocity)
    ============================================================================ */
 const toasts = [];
 let toastSeq = 0;
@@ -528,7 +520,6 @@ function layoutToasts() {
   const active = toasts.filter((t) => !t.removed);
   let cumulativeY = 0;
 
-  // Newest toast sits at index 0 (front-most)
   for (let i = 0; i < active.length; i++) {
     const item = active[i];
     if (i >= 3) {
@@ -624,7 +615,6 @@ function showToast(message, tone = "success") {
 
   closeBtn.addEventListener("click", () => dismissToast(entry));
 
-  // Pointer-capture horizontal swipe-to-dismiss with recent-window velocity (> 0.11 px/ms)
   let tracking = false;
   let dragging = false;
   let startX = 0;
@@ -656,7 +646,6 @@ function showToast(message, tone = "success") {
     while (samples.length > 2 && now - samples[0].t > 100) {
       samples.shift();
     }
-    // Damping when dragging left (opposite of dismiss right)
     dx = raw < 0 ? -rubberband(-raw, 180, 0.35) : raw;
     li.style.transform = `translate3d(${dx}px, var(--toast-y, 0px), 0) scale(var(--toast-scale, 1))`;
     li.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 220));
@@ -684,11 +673,11 @@ function showToast(message, tone = "success") {
 
   li.addEventListener("pointerup", endSwipe);
   li.addEventListener("pointercancel", endSwipe);
+  li.addEventListener("lostpointercapture", endSwipe);
 
   toasts.unshift(entry);
   toaster.appendChild(li);
 
-  // Trim excess old toasts gracefully
   while (toasts.filter((t) => !t.removed).length > 4) {
     const oldest = [...toasts].reverse().find((t) => !t.removed);
     if (oldest) dismissToast(oldest);
@@ -765,7 +754,7 @@ async function copyWithFeedback(text, buttonEl, toastLabel) {
     const shortPreview = text.replace(/\s+/g, " ").trim();
     showToast(
       toastLabel ||
-        `Copied: ${shortPreview.length > 54 ? `${shortPreview.slice(0, 51)}…` : shortPreview}`,
+        `Copied: ${shortPreview.length > 52 ? `${shortPreview.slice(0, 49)}…` : shortPreview}`,
       "success",
     );
   } catch {
@@ -787,7 +776,6 @@ function initTooltips() {
   function placeTooltip(target) {
     const text = target.getAttribute("data-tooltip");
     if (!text) return;
-    // Reset coordinates before measuring so previous right-edge placement never squishes wrapping
     portal.style.left = "0px";
     portal.style.top = "0px";
     portal.textContent = text;
@@ -873,369 +861,23 @@ function initTooltips() {
 }
 
 /* ============================================================================
-   HERO INSTALL BAR + INTERACTIVE LEGACY/MODERN CLIP-PATH COMPARISON STAGE
+   HERO INSTALL PILL
    ============================================================================ */
-function initHeroInstallBar() {
-  const container = document.getElementById("hero-install-tabs");
+function initHeroInstall() {
   const cmdEl = document.getElementById("hero-install-cmd");
-  const promptEl = document.getElementById("hero-cmd-prompt");
   const copyBtn = document.getElementById("hero-copy-btn");
-  if (!container || !cmdEl || !copyBtn) return;
-
-  const buttons = [...container.querySelectorAll("[data-install-mode]")];
-  const selectInstallBtn = (btn) => {
-    const mode = btn.dataset.installMode || "npx";
-    state.heroInstallMode = mode;
-    for (const b of buttons) {
-      const selected = b === btn;
-      b.setAttribute("aria-selected", selected ? "true" : "false");
-      b.tabIndex = selected ? 0 : -1;
-    }
-    cmdEl.textContent = HERO_INSTALL_COMMANDS[mode] || HERO_INSTALL_COMMANDS.npx;
-    cmdEl.scrollLeft = 0;
-    requestAnimationFrame(() => syncScrollFade(cmdEl));
-    if (promptEl) {
-      if (mode === "action") {
-        promptEl.textContent = "yml";
-        promptEl.dataset.kind = "yml";
-      } else {
-        promptEl.textContent = "$";
-        delete promptEl.dataset.kind;
-      }
-    }
-    syncClipTabs(container);
-  };
-
-  for (const btn of buttons) {
-    btn.addEventListener("click", () => selectInstallBtn(btn));
+  if (cmdEl) {
+    attachScrollFade(cmdEl, "x");
   }
-
-  wireTablistKeyboard(container, "[data-install-mode]", selectInstallBtn);
-
-  copyBtn.addEventListener("click", () => {
-    const cmd = HERO_INSTALL_COMMANDS[state.heroInstallMode] || HERO_INSTALL_COMMANDS.npx;
-    void copyWithFeedback(cmd, copyBtn);
-  });
-
-  attachScrollFade(cmdEl, "x");
-  registerClipTabs(container);
-}
-
-function applyStageCompositorSplit(pct) {
-  const legacyLayer = document.getElementById("stage-legacy-layer");
-  const modernLayer = document.getElementById("stage-modern-layer");
-  const dividerRail = document.getElementById("stage-divider-rail");
-  const divider = document.getElementById("stage-divider");
-
-  const clamped = Math.max(22, Math.min(78, pct));
-  state.stageSplitPct = clamped;
-
-  if (legacyLayer) {
-    legacyLayer.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
-  }
-  if (modernLayer) {
-    modernLayer.style.transform = `translate3d(${clamped}%, 0, 0)`;
-  }
-  if (dividerRail) {
-    dividerRail.style.transform = `translate3d(${clamped}%, 0, 0)`;
-  }
-  if (divider) {
-    divider.setAttribute("aria-valuenow", String(Math.round(clamped)));
-  }
-}
-
-function applyStageSettledSplit(pct) {
-  const clamped = Math.max(22, Math.min(78, pct));
-  state.stageSplitPct = clamped;
-  const legacyLayer = document.getElementById("stage-legacy-layer");
-  const modernLayer = document.getElementById("stage-modern-layer");
-  const dividerRail = document.getElementById("stage-divider-rail");
-  const divider = document.getElementById("stage-divider");
-
-  if (state.stageMode === "split") {
-    if (legacyLayer) {
-      legacyLayer.style.clipPath = "";
-      legacyLayer.style.left = "0%";
-      legacyLayer.style.width = `${clamped}%`;
-    }
-    if (modernLayer) {
-      modernLayer.style.transform = "";
-      modernLayer.style.left = `${clamped}%`;
-      modernLayer.style.width = `${100 - clamped}%`;
-    }
-    if (dividerRail) {
-      dividerRail.style.transform = `translate3d(${clamped}%, 0, 0)`;
-    }
-  } else {
-    if (legacyLayer) {
-      legacyLayer.style.clipPath = "";
-      legacyLayer.style.left = "";
-      legacyLayer.style.width = "";
-    }
-    if (modernLayer) {
-      modernLayer.style.transform = "";
-      modernLayer.style.left = "";
-      modernLayer.style.width = "";
-    }
-  }
-  if (divider) {
-    divider.setAttribute("aria-valuenow", String(Math.round(clamped)));
-  }
-}
-
-function setStageMode(mode) {
-  state.stageMode = mode;
-  const viewport = document.getElementById("stage-viewport");
-  if (viewport) {
-    viewport.dataset.mode = mode;
-    viewport.dataset.dragging = "false";
-  }
-  applyStageSettledSplit(state.stageSplitPct);
-  for (const btn of document.querySelectorAll("[data-stage-mode]")) {
-    const active = btn.dataset.stageMode === mode;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-pressed", active ? "true" : "false");
-  }
-}
-
-function getSnippetFileFindings(snippet) {
-  if (!snippet) return 0;
-  if (typeof snippet.fileFindings === "number") return snippet.fileFindings;
-  return scanFileContent(snippet.file || "snippet.ts", snippet.code || "", {}).length;
-}
-
-function formatLegacyFindingsBadge(task, snippet) {
-  const fileFindings = getSnippetFileFindings(snippet);
-  const totalFindings = task.baselineFindings;
-  const totalFiles = snippet?.totalFiles || 1;
-  const siblings = snippet?.siblingFiles || [];
-
-  if (fileFindings === totalFindings || totalFiles <= 1) {
-    return {
-      text: `Legacy · ${pluralize(fileFindings, "finding", "findings")}`,
-      tooltip: `${pluralize(fileFindings, "finding", "findings")} detected in ${snippet?.file || "baseline fixture"}`,
-      isMultiFileDiff: false,
-      footerText: "",
-    };
-  }
-  const siblingNote = siblings.length > 0 ? ` (+ ${siblings.join(", ")})` : "";
-  return {
-    text: `Legacy · ${fileFindings} in file`,
-    tooltip: `${pluralize(fileFindings, "finding", "findings")} in ${snippet.file}; ${totalFindings} total across ${totalFiles} fixture files${siblingNote}`,
-    isMultiFileDiff: true,
-    footerText: `${totalFindings} in fixture`,
-  };
-}
-
-function renderStageContent() {
-  if (!state.data) return;
-  const task = state.data.evals.tasks.find((t) => t.id === state.stageTaskId) || state.data.evals.tasks[0];
-  if (!task) return;
-
-  const legacyFile = document.getElementById("stage-legacy-file");
-  const legacyCode = document.getElementById("stage-legacy-code");
-  const legacyBadge = document.getElementById("stage-legacy-badge");
-  const legacyStatus = document.getElementById("stage-legacy-status");
-  const modernFile = document.getElementById("stage-modern-file");
-  const modernCode = document.getElementById("stage-modern-code");
-  const modernBadge = document.getElementById("stage-modern-badge");
-  const modernStatus = document.getElementById("stage-modern-status");
-  const rulesRow = document.getElementById("stage-rules-row");
-  const inspectBtn = document.getElementById("stage-inspect-guide");
-
-  const baseFilePath = task.baselineSnippet?.file || "legacy.ts";
-  const goldFilePath = task.goldenSnippet?.file || "modern.ts";
-
-  if (legacyFile) legacyFile.textContent = baseFilePath;
-  if (legacyCode) {
-    renderHighlightedCode(
-      legacyCode,
-      task.baselineSnippet?.code || "// No baseline snippet",
-      inferLanguageFromPath(baseFilePath),
-    );
-  }
-  const legacyInfo = formatLegacyFindingsBadge(task, task.baselineSnippet);
-  if (legacyBadge) legacyBadge.textContent = legacyInfo.text;
-  if (legacyStatus) legacyStatus.setAttribute("data-tooltip", legacyInfo.tooltip);
-
-  if (modernFile) modernFile.textContent = goldFilePath;
-  if (modernCode) {
-    renderHighlightedCode(
-      modernCode,
-      task.goldenSnippet?.code || "// No golden snippet",
-      inferLanguageFromPath(goldFilePath),
-    );
-  }
-  const goldFiles = task.goldenSnippet?.totalFiles || 1;
-  if (modernBadge) modernBadge.textContent = `Modern · ${pluralize(task.goldenFindings, "finding", "findings")}`;
-  if (modernStatus) {
-    modernStatus.setAttribute(
-      "data-tooltip",
-      goldFiles > 1
-        ? `0 findings across all ${goldFiles} golden fixture files`
-        : `0 findings in ${goldFilePath}`,
-    );
-  }
-
-  if (rulesRow) {
-    clearNode(rulesRow);
-    for (const ruleId of (task.disallowedLegacyRules || []).slice(0, 2)) {
-      const chip = el("button", "stage-rule-chip", ruleId);
-      chip.type = "button";
-      chip.setAttribute("data-tooltip", `Inspect legacy rule ${ruleId} in Scanner`);
-      chip.addEventListener("click", () => {
-        jumpToRule(ruleId);
-      });
-      rulesRow.appendChild(chip);
-    }
-    if (legacyInfo.isMultiFileDiff && legacyInfo.footerText) {
-      const fixturePill = el("span", "stage-fixture-pill", legacyInfo.footerText);
-      fixturePill.setAttribute("data-tooltip", legacyInfo.tooltip);
-      rulesRow.appendChild(fixturePill);
-    }
-  }
-
-  if (inspectBtn) {
-    const primaryGuideId = task.expectedGuides[0];
-    inspectBtn.onclick = () => {
-      if (primaryGuideId) openGuideDrawer(primaryGuideId, inspectBtn);
-    };
-  }
-}
-
-function initHeroStage() {
-  const presetsWrap = document.getElementById("stage-presets");
-  const viewport = document.getElementById("stage-viewport");
-  const divider = document.getElementById("stage-divider");
-
-  if (presetsWrap) {
-    clearNode(presetsWrap);
-    const selectPresetBtn = (btn) => {
-      state.stageTaskId = btn.dataset.taskId || STAGE_TASK_IDS[0].id;
-      for (const sibling of presetsWrap.querySelectorAll(".stage-preset-btn")) {
-        const match = sibling === btn;
-        sibling.classList.toggle("active", match);
-        sibling.setAttribute("aria-selected", match ? "true" : "false");
-        sibling.tabIndex = match ? 0 : -1;
-      }
-      renderStageContent();
-    };
-    for (const preset of STAGE_TASK_IDS) {
-      const isSelected = preset.id === state.stageTaskId;
-      const btn = el(
-        "button",
-        `stage-preset-btn${isSelected ? " active" : ""}`,
-        preset.label,
-      );
-      btn.type = "button";
-      btn.dataset.taskId = preset.id;
-      btn.setAttribute("role", "tab");
-      btn.tabIndex = isSelected ? 0 : -1;
-      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
-      btn.addEventListener("click", () => selectPresetBtn(btn));
-      presetsWrap.appendChild(btn);
-    }
-    wireTablistKeyboard(presetsWrap, ".stage-preset-btn", selectPresetBtn);
-    attachScrollFade(presetsWrap, "x");
-  }
-
-  for (const btn of document.querySelectorAll("[data-stage-mode]")) {
-    btn.addEventListener("click", () => {
-      setStageMode(btn.dataset.stageMode || "split");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      void copyWithFeedback(DEFAULT_INSTALL_CMD, copyBtn);
     });
   }
-
-  // 1:1 pointer-captured horizontal scrubber using GPU clip-path + translate3d (zero layout reflow per frame)
-  const frame = document.getElementById("stage-frame");
-  const legacyLayer = document.getElementById("stage-legacy-layer");
-  const modernLayer = document.getElementById("stage-modern-layer");
-  if (viewport && frame && divider) {
-    viewport.dataset.dragging = "false";
-    let dragging = false;
-    let dragRect = null;
-
-    const updateFromClientX = (clientX) => {
-      const rect = dragRect || frame.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      const pct = ((clientX - rect.left) / rect.width) * 100;
-      applyStageCompositorSplit(pct);
-    };
-
-    divider.addEventListener("pointerdown", (e) => {
-      if (state.stageMode !== "split") return;
-      dragging = true;
-      dragRect = frame.getBoundingClientRect();
-      viewport.dataset.dragging = "true";
-      if (legacyLayer) {
-        legacyLayer.style.left = "";
-        legacyLayer.style.width = "";
-      }
-      if (modernLayer) {
-        modernLayer.style.left = "";
-        modernLayer.style.width = "";
-      }
-      safeSetPointerCapture(divider, e.pointerId);
-      updateFromClientX(e.clientX);
-    });
-
-    divider.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      updateFromClientX(e.clientX);
-    });
-
-    const stopDrag = (e) => {
-      if (!dragging) return;
-      dragging = false;
-      dragRect = null;
-      viewport.dataset.dragging = "false";
-      safeReleasePointerCapture(divider, e.pointerId);
-      applyStageSettledSplit(state.stageSplitPct);
-    };
-
-    divider.addEventListener("pointerup", stopDrag);
-    divider.addEventListener("pointercancel", stopDrag);
-    divider.addEventListener("lostpointercapture", stopDrag);
-
-    window.addEventListener(
-      "resize",
-      () => {
-        if (!dragging) return;
-        if (window.innerWidth <= 760) {
-          dragging = false;
-          dragRect = null;
-          viewport.dataset.dragging = "false";
-          applyStageSettledSplit(state.stageSplitPct);
-        } else {
-          dragRect = frame.getBoundingClientRect();
-        }
-      },
-      { passive: true },
-    );
-
-    divider.addEventListener("keydown", (e) => {
-      if (state.stageMode !== "split") return;
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        applyStageSettledSplit(state.stageSplitPct - 5);
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        applyStageSettledSplit(state.stageSplitPct + 5);
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        applyStageSettledSplit(22);
-      } else if (e.key === "End") {
-        e.preventDefault();
-        applyStageSettledSplit(78);
-      }
-    });
-  }
-
-  applyStageSettledSplit(50);
-  renderStageContent();
 }
 
 /* ============================================================================
-   MAIN WORKBENCH TABS
+   MAIN WORKBENCH TABS (Horizontal-only scroll sync; zero mobile scroll jump)
    ============================================================================ */
 function switchTab(tabName, scrollToWorkbench = false) {
   state.activeTab = tabName;
@@ -1250,22 +892,13 @@ function switchTab(tabName, scrollToWorkbench = false) {
     }
     syncClipTabs(tabRoot);
     if (activeBtn && tabRoot.scrollWidth > tabRoot.clientWidth) {
-      const maxScroll = Math.max(0, tabRoot.scrollWidth - tabRoot.clientWidth);
       const targetLeft = Math.max(
         0,
-        Math.min(maxScroll, activeBtn.offsetLeft - (tabRoot.clientWidth - activeBtn.offsetWidth) / 2),
+        activeBtn.offsetLeft - (tabRoot.clientWidth - activeBtn.offsetWidth) / 2,
       );
-      if (Math.abs(tabRoot.scrollLeft - targetLeft) > 1) {
-        tabRoot.scrollTo({
-          left: targetLeft,
-          behavior: scrollToWorkbench ? "auto" : scrollBehavior(),
-        });
-      }
+      tabRoot.scrollTo({ left: targetLeft, behavior: scrollBehavior() });
+      syncScrollFade(tabRoot);
     }
-  }
-
-  for (const navBtn of document.querySelectorAll("[data-jump-tab]")) {
-    navBtn.classList.toggle("active", navBtn.dataset.jumpTab === tabName);
   }
 
   const panels = [
@@ -1281,31 +914,22 @@ function switchTab(tabName, scrollToWorkbench = false) {
     }
   }
 
-  const metaEl = document.getElementById("workbench-status-meta");
-  if (metaEl) {
-    const metaCopy = {
-      guides: "Hybrid BM25 + TF-IDF RRF offline index",
-      scanner: "30 deterministic rules · multi-line dropWhen guards",
-      benchmarks: "12 calibrated tasks · 0% baseline → 100% golden",
-      cli: "12 manifests across 10 coding-agent ecosystems",
-    };
-    metaEl.textContent = metaCopy[tabName] || "";
-  }
+  requestAnimationFrame(syncAllScrollFades);
 
   if (scrollToWorkbench) {
     const wb = document.getElementById("workbench");
     if (wb) wb.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   }
-  requestAnimationFrame(syncAllScrollFades);
 }
 
 /* ============================================================================
-   PANEL 1: GUIDES ATLAS (Origin-aware type popover + eased domain rail)
+   PANEL 1: GUIDES (Origin-aware type popover + quiet domain rail + hairline list)
    ============================================================================ */
 function initTypePopover() {
   const trigger = document.getElementById("guide-type-trigger");
   const menu = document.getElementById("guide-type-menu");
   const label = document.getElementById("guide-type-label");
+  const anchor = document.getElementById("type-filter-anchor");
   if (!trigger || !menu || !label) return;
 
   const options = [...menu.querySelectorAll(".popover-option")];
@@ -1317,14 +941,17 @@ function initTypePopover() {
     pattern: "Type: Pattern",
   };
 
+  function syncMenuAlignment() {
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const menuWidth = Math.max(menu.offsetWidth || 214, 214);
+    const fitsRightAligned = rect.right - menuWidth >= 12;
+    const fitsLeftAligned = rect.left + menuWidth <= window.innerWidth - 12;
+    menu.dataset.align = fitsRightAligned || !fitsLeftAligned ? "right" : "left";
+  }
+
   function setMenuOpen(open) {
-    if (open) {
-      const rect = trigger.getBoundingClientRect();
-      const menuWidth = Math.min(Math.max(menu.offsetWidth || 230, 230), window.innerWidth - 32);
-      const fitsRight = rect.right - menuWidth >= 8;
-      const fitsLeft = rect.left + menuWidth <= window.innerWidth - 8;
-      menu.dataset.align = !fitsRight && fitsLeft ? "left" : "right";
-    }
+    if (open) syncMenuAlignment();
     menu.dataset.state = open ? "open" : "closed";
     trigger.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) {
@@ -1377,7 +1004,6 @@ function initTypePopover() {
     }
   });
 
-  const anchor = document.getElementById("type-filter-anchor");
   if (anchor) {
     anchor.addEventListener("focusout", (e) => {
       if (menu.dataset.state === "open" && !anchor.contains(e.relatedTarget)) {
@@ -1393,9 +1019,8 @@ function initTypePopover() {
   });
 }
 
-function syncDomainRailFades() {
-  const rail = document.getElementById("domain-rail");
-  if (rail) syncScrollFade(rail);
+function formatDomainLabel(slug) {
+  return DOMAIN_LABELS[slug] || slug;
 }
 
 function renderDomainRail() {
@@ -1403,38 +1028,30 @@ function renderDomainRail() {
   if (!rail || !state.data) return;
   clearNode(rail);
 
-  const allPill = el("button", `pill-btn${state.guideCategory === "all" ? " active" : ""}`);
-  allPill.type = "button";
-  allPill.setAttribute("aria-pressed", state.guideCategory === "all" ? "true" : "false");
-  allPill.append(
-    document.createTextNode("All domains"),
-    el("span", "pill-count", String(state.data.guides.length)),
-  );
-  allPill.addEventListener("click", () => {
+  const allTab = el("button", `domain-tab${state.guideCategory === "all" ? " active" : ""}`, "All");
+  allTab.type = "button";
+  allTab.setAttribute("aria-pressed", state.guideCategory === "all" ? "true" : "false");
+  allTab.addEventListener("click", () => {
     state.guideCategory = "all";
     renderDomainRail();
     renderGuides();
   });
-  rail.appendChild(allPill);
+  rail.appendChild(allTab);
 
   for (const cat of state.data.categories) {
     const active = state.guideCategory === cat.slug;
-    const pill = el("button", `pill-btn${active ? " active" : ""}`);
-    pill.type = "button";
-    pill.setAttribute("aria-pressed", active ? "true" : "false");
-    pill.setAttribute("data-tooltip", cat.title);
-    pill.append(
-      document.createTextNode(cat.slug),
-      el("span", "pill-count", String(cat.guideCount)),
-    );
-    pill.addEventListener("click", () => {
+    const tab = el("button", `domain-tab${active ? " active" : ""}`, formatDomainLabel(cat.slug));
+    tab.type = "button";
+    tab.setAttribute("aria-pressed", active ? "true" : "false");
+    tab.setAttribute("data-tooltip", `${cat.title} (${cat.guideCount})`);
+    tab.addEventListener("click", () => {
       state.guideCategory = cat.slug;
       renderDomainRail();
       renderGuides();
     });
-    rail.appendChild(pill);
+    rail.appendChild(tab);
   }
-  requestAnimationFrame(syncDomainRailFades);
+  requestAnimationFrame(() => syncScrollFade(rail));
 }
 
 function renderGuides() {
@@ -1460,6 +1077,7 @@ function renderGuides() {
       g.description,
       g.overview,
       g.category,
+      formatDomainLabel(g.category),
       g.guideType,
       ...(g.platforms || []),
       ...(g.standards || []),
@@ -1470,18 +1088,17 @@ function renderGuides() {
     return haystack.includes(query);
   });
 
-  countEl.textContent = `Showing ${pluralize(filtered.length, "guide", "guides")} of ${state.data.guides.length}`;
+  countEl.textContent =
+    filtered.length === state.data.guides.length
+      ? `${state.data.guides.length} guides`
+      : `Showing ${pluralize(filtered.length, "guide", "guides")} of ${state.data.guides.length}`;
   clearNode(listEl);
 
   if (filtered.length === 0) {
     const empty = el("div", "empty-state");
     empty.append(
-      el("strong", "", "No guides match the active filters"),
-      el(
-        "p",
-        "",
-        "Try clearing the search query, switching guide type back to All, or selecting another domain.",
-      ),
+      el("strong", "", "No matching guides"),
+      el("p", "", "Try clearing the search query or switching back to all domains."),
     );
     const btn = el("button", "btn btn-secondary btn-sm", "Reset filters");
     btn.type = "button";
@@ -1492,63 +1109,24 @@ function renderGuides() {
   }
 
   for (const guide of filtered) {
-    const card = el("article", "guide-card");
+    const row = el("button", "guide-row");
+    row.type = "button";
+    row.addEventListener("click", () => openGuideDrawer(guide.id, row));
 
-    const top = el("div", "guide-card-top");
-    const topLeft = el("div", "badge-row");
-    topLeft.append(
-      el("span", "badge badge-domain", guide.category),
-      el("span", "badge", guide.guideType),
+    const main = el("div", "guide-row-main");
+    main.append(
+      el("h3", "guide-row-title", guide.title || guide.id),
+      el("p", "guide-row-desc", guide.description),
     );
-    const tokenBadge = el("span", "badge badge-mono", `~${guide.tokenCount.toLocaleString()} tok`);
-    top.append(topLeft, tokenBadge);
 
-    const titleWrap = el("div");
-    const heading = el("h3", "guide-title");
-    const titleBtn = el("button", "guide-title-btn", guide.title || guide.id);
-    titleBtn.type = "button";
-    titleBtn.addEventListener("click", () => openGuideDrawer(guide.id, titleBtn));
-    heading.appendChild(titleBtn);
-    const idCode = el("code", "guide-id-code", guide.id);
-    titleWrap.append(heading, idCode);
+    const aside = el("div", "guide-row-aside");
+    aside.append(
+      el("span", "guide-row-domain", formatDomainLabel(guide.category)),
+      el("span", "guide-row-arrow", "→"),
+    );
 
-    const desc = el("p", "guide-desc", guide.description);
-
-    const badges = el("div", "badge-row guide-card-badges");
-    const platforms = guide.platforms || [];
-    const hasRules = (guide.relatedRules || []).length > 0;
-    let visibleCount = Math.min(2, platforms.length);
-    const extraBudget = (hasRules ? 10 : 0) + (platforms.length > 2 ? 4 : 0);
-    if (visibleCount === 2 && platforms[0].length + platforms[1].length + extraBudget > 26) {
-      visibleCount = 1;
-    }
-    for (const plat of platforms.slice(0, visibleCount)) {
-      badges.appendChild(el("span", "badge badge-plat", plat));
-    }
-    if (platforms.length > visibleCount) {
-      const more = el("span", "badge badge-mono badge-more", `+${platforms.length - visibleCount}`);
-      more.setAttribute("data-tooltip", platforms.slice(visibleCount).join(", "));
-      badges.appendChild(more);
-    }
-    if (hasRules) {
-      const ruleChip = el(
-        "span",
-        "badge badge-warning badge-rule",
-        pluralize(guide.relatedRules.length, "rule", "rules"),
-      );
-      ruleChip.setAttribute("data-tooltip", `Mapped rules: ${guide.relatedRules.join(", ")}`);
-      badges.appendChild(ruleChip);
-    }
-
-    const footer = el("div", "guide-card-footer");
-    const copyBtn = createCopyButton("Copy retrieve", "Copied", guide.retrieveCommand);
-    const inspectBtn = el("button", "text-btn", "Inspect →");
-    inspectBtn.type = "button";
-    inspectBtn.addEventListener("click", () => openGuideDrawer(guide.id, inspectBtn));
-
-    footer.append(copyBtn, inspectBtn);
-    card.append(top, titleWrap, desc, badges, footer);
-    listEl.appendChild(card);
+    row.append(main, aside);
+    listEl.appendChild(row);
   }
 }
 
@@ -1571,8 +1149,14 @@ function resetGuideFilters() {
 }
 
 /* ============================================================================
-   PANEL 2: LIVE DETERMINISTIC LEGACY SCANNER + 30-RULE REGISTRY
+   PANEL 2: LIVE LEGACY CHECKER + 30-RULE DISCLOSURE
    ============================================================================ */
+function getSnippetFileFindings(snippet) {
+  if (!snippet) return 0;
+  if (typeof snippet.fileFindings === "number") return snippet.fileFindings;
+  return scanFileContent(snippet.file || "snippet.ts", snippet.code || "", {}).length;
+}
+
 function computeBrowserModernizationScore(rawResults) {
   const ruleCounts = new Map();
   for (const item of rawResults) {
@@ -1640,7 +1224,7 @@ function runLiveScan() {
   }
 
   if (summaryEl) {
-    summaryEl.textContent = `${pluralize(results.length, "finding", "findings")} detected`;
+    summaryEl.textContent = pluralize(results.length, "finding", "findings");
   }
 
   clearNode(listEl);
@@ -1648,16 +1232,16 @@ function runLiveScan() {
   if (results.length === 0) {
     const clean = el("div", "finding-clean");
     const iconWrap = el("span", "finding-clean-icon");
-    iconWrap.appendChild(createSvgIcon(["M5 13l4 4L19 7"], 16));
+    iconWrap.appendChild(createSvgIcon(["M5 13l4 4L19 7"], 15));
     clean.append(
       iconWrap,
-      el("strong", "", content.trim() ? "Zero deprecated DX patterns detected" : "Ready to scan"),
+      el("strong", "", content.trim() ? "Zero legacy patterns detected" : "Ready to check"),
       el(
         "p",
         "",
         content.trim()
-          ? "This snippet clears all 30 deterministic rules and false-positive guards."
-          : "Pick a sample fixture above or paste code to run all 30 rules locally.",
+          ? "This snippet clears all 30 deterministic checks and false-positive guards."
+          : "Pick a fixture above or paste code to scan locally.",
       ),
     );
     listEl.appendChild(clean);
@@ -1669,16 +1253,15 @@ function runLiveScan() {
   for (const item of results) {
     const f = item.finding;
     const sev = f.severity || RULE_MAP.get(f.ruleId)?.severity || "warning";
+    const dotClass = sev === "error" ? "dot-fail" : sev === "warning" ? "dot-warn" : "dot-note";
 
     const card = el("article", "finding-item");
     const head = el("div", "finding-head");
-    const left = el("div", "badge-row");
-    left.append(
-      el("span", `badge badge-${sev}`, sev.toUpperCase()),
-      el("span", "finding-rule-id", f.ruleId),
-    );
-    const lineTag = el("span", "badge badge-mono", `line ${f.line}`);
-    head.append(left, lineTag);
+    const left = el("div", "finding-rule-wrap");
+    const dot = el("span", `status-dot ${dotClass}`);
+    dot.setAttribute("aria-hidden", "true");
+    left.append(dot, el("span", "finding-rule-id", f.ruleId));
+    head.append(left, el("span", "finding-line", `line ${f.line}`));
 
     const msg = el("p", "finding-msg", f.message);
     const snip = el("pre", "finding-snippet");
@@ -1686,18 +1269,17 @@ function runLiveScan() {
     renderHighlightedCode(snipCode, f.snippet, inferLanguageFromPath(filePath));
     snip.appendChild(snipCode);
 
-    const foot = el("div", "rule-actions");
-    const guardHint = el("span", "result-meta", `Drop guard: ${f.dropWhen}`);
-    const guideBtn = el("button", "text-btn", `Open guide: ${item.guideId} →`);
+    const foot = el("div", "finding-foot");
+    foot.appendChild(el("span", "finding-guard", `Drop guard: ${f.dropWhen}`));
+    const guideBtn = el("button", "text-btn", `Open guide →`);
     guideBtn.type = "button";
     guideBtn.addEventListener("click", () => openGuideDrawer(item.guideId, guideBtn));
-    foot.append(guardHint, guideBtn);
+    foot.appendChild(guideBtn);
 
     card.append(head, msg, snip, foot);
     listEl.appendChild(card);
   }
 
-  // Reconcile single-file preview count vs multi-file eval fixture total when unmodified
   if (state.data && !state.scannerShowingModern) {
     const activeTask = state.data.evals.tasks.find((t) => t.id === state.scannerPresetId);
     const baseSnip = activeTask?.baselineSnippet;
@@ -1712,9 +1294,7 @@ function runLiveScan() {
     ) {
       const note = el("div", "scanner-fixture-note");
       note.append(
-        document.createTextNode(
-          `Scanning primary file `,
-        ),
+        document.createTextNode("Primary file "),
         el("code", "", baseSnip.file),
         document.createTextNode(
           ` (${pluralize(results.length, "finding", "findings")} here; ${activeTask.baselineFindings} total across ${baseSnip.totalFiles} fixture files including `,
@@ -1740,13 +1320,9 @@ function loadScannerPreset(taskId, useModern = false) {
   const snippet = useModern ? task.goldenSnippet : task.baselineSnippet;
   const editor = document.getElementById("scanner-code-input");
   const filenameInput = document.getElementById("scanner-filename");
-  const fixBtn = document.getElementById("scanner-apply-fix");
 
   if (editor && snippet) editor.value = snippet.code;
   if (filenameInput && snippet) filenameInput.value = snippet.file;
-  if (fixBtn) {
-    fixBtn.textContent = useModern ? "Load Legacy Baseline" : "Apply Modern Pattern";
-  }
 
   const wrap = document.getElementById("scanner-presets");
   if (wrap) {
@@ -1755,6 +1331,12 @@ function loadScannerPreset(taskId, useModern = false) {
       btn.classList.toggle("active", match);
       btn.setAttribute("aria-pressed", match ? "true" : "false");
     }
+  }
+
+  for (const segBtn of document.querySelectorAll("[data-scanner-mode]")) {
+    const match = segBtn.dataset.scannerMode === (useModern ? "modern" : "legacy");
+    segBtn.classList.toggle("active", match);
+    segBtn.setAttribute("aria-pressed", match ? "true" : "false");
   }
 
   runLiveScan();
@@ -1774,10 +1356,15 @@ function initScannerPlayground() {
     }
   }
 
+  for (const segBtn of document.querySelectorAll("[data-scanner-mode]")) {
+    segBtn.addEventListener("click", () => {
+      loadScannerPreset(state.scannerPresetId, segBtn.dataset.scannerMode === "modern");
+    });
+  }
+
   const editor = document.getElementById("scanner-code-input");
   const filenameInput = document.getElementById("scanner-filename");
   const contentSdkToggle = document.getElementById("scanner-has-content-sdk");
-  const fixBtn = document.getElementById("scanner-apply-fix");
   const clearBtn = document.getElementById("scanner-clear-code");
 
   let scanDebounceTimer = null;
@@ -1797,12 +1384,6 @@ function initScannerPlayground() {
   if (editor) editor.addEventListener("input", scheduleLiveScan);
   if (filenameInput) filenameInput.addEventListener("input", runLiveScan);
   if (contentSdkToggle) contentSdkToggle.addEventListener("change", runLiveScan);
-
-  if (fixBtn) {
-    fixBtn.addEventListener("click", () => {
-      loadScannerPreset(state.scannerPresetId, !state.scannerShowingModern);
-    });
-  }
 
   if (clearBtn && editor) {
     clearBtn.addEventListener("click", () => {
@@ -1832,60 +1413,66 @@ function renderRules() {
     return haystack.includes(query);
   });
 
-  countEl.textContent = `Showing ${pluralize(filtered.length, "rule", "rules")} of ${state.data.rules.length}`;
+  countEl.textContent =
+    filtered.length === state.data.rules.length
+      ? `${state.data.rules.length} deterministic checks`
+      : `Showing ${pluralize(filtered.length, "check", "checks")} of ${state.data.rules.length}`;
   clearNode(listEl);
 
   if (filtered.length === 0) {
     const empty = el("div", "empty-state");
-    empty.appendChild(el("p", "", "No legacy rules match your filter."));
+    empty.appendChild(el("p", "", "No checks match your filter."));
     listEl.appendChild(empty);
     return;
   }
 
   for (const rule of filtered) {
-    const card = el("article", "rule-card");
-    card.id = `rule-${rule.ruleId}`;
+    const row = el("article", "rule-row");
+    row.id = `rule-${rule.ruleId}`;
 
-    const top = el("div", "rule-card-top");
-    const title = el("h3", "rule-title", rule.ruleId);
-    const sevBadge = el("span", `badge badge-${rule.severity}`, rule.severity.toUpperCase());
-    top.append(title, sevBadge);
+    const dotClass =
+      rule.severity === "error" ? "dot-fail" : rule.severity === "warning" ? "dot-warn" : "dot-note";
 
-    const msg = el("p", "rule-desc", rule.message);
+    const top = el("div", "rule-row-top");
+    const title = el("h3", "rule-row-title");
+    const dot = el("span", `status-dot ${dotClass}`);
+    dot.setAttribute("aria-hidden", "true");
+    title.append(dot, document.createTextNode(rule.ruleId));
 
-    const guards = el("div", "rule-guards");
-    const keepBox = el("div", "rule-guard-box");
-    keepBox.append(el("span", "rule-guard-label", "Keep When"), document.createTextNode(rule.keepWhen));
-    const dropBox = el("div", "rule-guard-box");
-    dropBox.append(
-      el("span", "rule-guard-label", "Drop When (False-Positive Guard)"),
-      document.createTextNode(rule.dropWhen),
-    );
-    guards.append(keepBox, dropBox);
+    const sev = el("span", `badge badge-${rule.severity === "error" ? "error" : rule.severity === "warning" ? "warning" : "domain"}`, rule.severity);
+    top.append(title, sev);
 
-    const actions = el("div", "rule-actions");
-    const guideBtn = el("button", "btn btn-secondary btn-sm rule-guide-btn", `Inspect Guide: ${rule.guideId}`);
+    const msg = el("p", "rule-row-desc", rule.message);
+
+    const guards = el("div", "rule-row-guards");
+    const keep = el("div");
+    keep.append(el("strong", "", "Keep when: "), document.createTextNode(rule.keepWhen));
+    const drop = el("div");
+    drop.append(el("strong", "", "Drop when: "), document.createTextNode(rule.dropWhen));
+    guards.append(keep, drop);
+
+    const actions = el("div", "rule-row-actions");
+    const guideBtn = el("button", "text-btn", `Open guide: ${rule.guideId} →`);
     guideBtn.type = "button";
     guideBtn.addEventListener("click", () => openGuideDrawer(rule.guideId, guideBtn));
+    actions.appendChild(guideBtn);
 
     const matchingTask = state.data.evals.tasks.find((t) =>
       (t.disallowedLegacyRules || []).includes(rule.ruleId),
     );
-    actions.appendChild(guideBtn);
-
     if (matchingTask) {
-      const testBtn = el("button", "text-btn", "Load fixture in scanner ↑");
+      const testBtn = el("button", "text-btn", "Try in scanner ↑");
       testBtn.type = "button";
       testBtn.addEventListener("click", () => {
         loadScannerPreset(matchingTask.id, false);
-        const studio = document.querySelector(".scanner-studio");
-        if (studio) studio.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+        const ws = document.querySelector(".scanner-workspace");
+        if (ws) ws.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
       });
       actions.appendChild(testBtn);
     }
 
-    card.append(top, msg, guards, actions);
-    listEl.appendChild(card);
+    row.append(top, msg, guards, actions);
+    listEl.appendChild(row);
   }
 }
 
@@ -1899,120 +1486,75 @@ function jumpToRule(ruleId) {
     pill.classList.toggle("active", active);
     pill.setAttribute("aria-pressed", active ? "true" : "false");
   }
+  const disclosure = document.getElementById("rules-disclosure");
+  if (disclosure) disclosure.open = true;
   renderRules();
-  switchTab("scanner", true);
+  switchTab("scanner", false);
+  requestAnimationFrame(() => {
+    const ruleEl = document.getElementById(`rule-${ruleId}`);
+    if (ruleEl) ruleEl.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  });
 }
 
 /* ============================================================================
-   PANEL 3: EVAL CALIBRATION BENCHMARKS
+   PANEL 3: BENCHMARKS (Editorial hairline list -> Vaul Diff Drawer)
    ============================================================================ */
 function renderEvals() {
-  const summaryEl = document.getElementById("eval-summary");
-  const tbody = document.getElementById("eval-table-body");
-  if (!summaryEl || !tbody || !state.data) return;
+  const listEl = document.getElementById("eval-list");
+  const headingEl = document.getElementById("bench-heading");
+  const copyEl = document.getElementById("bench-summary-copy");
+  if (!listEl || !state.data) return;
 
   const { evals } = state.data;
   const cal = evals.calibration;
   const basePct = Math.round(cal.baselinePassRate * 100);
   const goldPct = Math.round(cal.goldenPassRate * 100);
 
-  clearNode(summaryEl);
-  const items = [
-    {
-      value: String(evals.taskCount),
-      label: "Calibrated DX Tasks",
-      barPct: 1,
-      color: "var(--accent)",
-    },
-    {
-      value: `${basePct}%`,
-      label: `Baseline Pass (${cal.baselinePassCount}/${evals.taskCount})`,
-      barPct: Math.max(0.02, cal.baselinePassRate),
-      color: "var(--danger)",
-    },
-    {
-      value: `${goldPct}%`,
-      label: `Golden Pass (${cal.goldenPassCount}/${evals.taskCount})`,
-      barPct: cal.goldenPassRate,
-      color: "var(--success)",
-    },
-    {
-      value: cal.calibrated ? "Verified" : "Unverified",
-      label: `Corpus v${evals.corpusVersion}`,
-      barPct: 1,
-      color: "var(--success)",
-    },
-  ];
-
-  for (const item of items) {
-    const box = el("div", "bench-stat");
-    box.append(
-      el("span", "bench-stat-value", item.value),
-      el("span", "bench-stat-label", item.label),
-    );
-    const bar = el("div", "bench-bar");
-    const fill = el("span", "bench-bar-fill");
-    fill.style.transform = `scaleX(${item.barPct})`;
-    fill.style.backgroundColor = item.color;
-    bar.appendChild(fill);
-    box.appendChild(bar);
-    summaryEl.appendChild(box);
+  if (headingEl) {
+    headingEl.textContent = `${evals.taskCount} calibrated benchmarks`;
+  }
+  if (copyEl) {
+    copyEl.textContent = `${basePct}% legacy baseline pass → ${goldPct}% modern golden pass. Click any benchmark to inspect the before/after code.`;
   }
 
-  clearNode(tbody);
+  clearNode(listEl);
   for (const task of evals.tasks) {
-    const tr = document.createElement("tr");
+    const row = el("button", "bench-row");
+    row.type = "button";
+    row.addEventListener("click", () => openTaskDrawer(task.id, row));
 
-    const tdTask = document.createElement("td");
-    tdTask.append(
-      el("span", "eval-task-title", task.title),
-      el("code", "eval-task-id", task.id),
-    );
-
-    const tdCat = document.createElement("td");
-    tdCat.appendChild(el("span", "badge badge-domain", task.category));
-
-    const tdGuides = document.createElement("td");
-    const row = el("div", "badge-row");
-    for (const gId of task.expectedGuides) {
-      const btn = el("button", "badge badge-mono eval-guide-btn", gId);
-      btn.type = "button";
-      btn.addEventListener("click", () => openGuideDrawer(gId, btn));
-      row.appendChild(btn);
-    }
-    tdGuides.appendChild(row);
-
-    const tdBase = document.createElement("td");
-    tdBase.appendChild(
+    const main = el("div", "bench-row-main");
+    const primaryGuide = task.expectedGuides[0] || "";
+    main.append(
+      el("h3", "bench-row-title", task.title),
       el(
-        "span",
-        task.baselinePassed ? "badge badge-pass" : "badge badge-error",
-        `${task.baselinePassed ? "PASS" : "FAIL"} (${pluralize(task.baselineFindings, "finding", "findings")})`,
+        "p",
+        "bench-row-sub",
+        primaryGuide ? `${formatDomainLabel(task.category)} · ${primaryGuide}` : formatDomainLabel(task.category),
       ),
     );
 
-    const tdGold = document.createElement("td");
-    tdGold.appendChild(
-      el(
-        "span",
-        task.goldenPassed ? "badge badge-pass" : "badge badge-error",
-        `${task.goldenPassed ? "PASS" : "FAIL"} (${pluralize(task.goldenFindings, "finding", "findings")})`,
-      ),
+    const aside = el("div", "bench-row-aside");
+    const delta = el("span", "bench-delta");
+    const failDot = el("span", `status-dot ${task.baselinePassed ? "dot-pass" : "dot-fail"}`);
+    failDot.setAttribute("aria-hidden", "true");
+    const passDot = el("span", `status-dot ${task.goldenPassed ? "dot-pass" : "dot-fail"}`);
+    passDot.setAttribute("aria-hidden", "true");
+    delta.append(
+      failDot,
+      document.createTextNode(`${task.baselineFindings} → `),
+      passDot,
+      document.createTextNode(String(task.goldenFindings)),
     );
 
-    const tdAction = document.createElement("td");
-    const inspectBtn = el("button", "btn btn-secondary btn-sm", "Inspect diff");
-    inspectBtn.type = "button";
-    inspectBtn.addEventListener("click", () => openTaskDrawer(task.id, inspectBtn));
-    tdAction.appendChild(inspectBtn);
-
-    tr.append(tdTask, tdCat, tdGuides, tdBase, tdGold, tdAction);
-    tbody.appendChild(tr);
+    aside.append(delta, el("span", "bench-row-action", "Compare →"));
+    row.append(main, aside);
+    listEl.appendChild(row);
   }
 }
 
 /* ============================================================================
-   PANEL 4: INTERACTIVE CLI & ECOSYSTEM CONFIGURATOR + .MDGRC BUILDER
+   PANEL 4: INSTALL & PROGRESSIVE ADVANCED CONFIG
    ============================================================================ */
 function updateCliBuilderOutput() {
   if (!state.data) return;
@@ -2050,7 +1592,7 @@ function updateCliBuilderOutput() {
   if (pluginBlock && pluginCmd && pluginLabel) {
     if (eco && eco.pluginCommand) {
       pluginBlock.classList.remove("hidden");
-      pluginLabel.textContent = `${eco.name} native plugin install`;
+      pluginLabel.textContent = `${eco.name} native plugin`;
       renderHighlightedCode(pluginCmd, eco.pluginCommand, "sh");
     } else {
       pluginBlock.classList.add("hidden");
@@ -2182,7 +1724,6 @@ function initCliBuilder() {
 
 /* ============================================================================
    VAUL-STYLE SLIDE-OVER INSPECTOR DRAWER
-   (Symmetric enter/exit + 1:1 pointer-capture drag + rubberband + momentum)
    ============================================================================ */
 function openDrawerShell(returnFocusEl) {
   const root = document.getElementById("drawer-root");
@@ -2241,7 +1782,7 @@ function openGuideDrawer(guideId, triggerEl) {
 
   clearNode(badgesEl);
   badgesEl.append(
-    el("span", "badge badge-domain", guide.category),
+    el("span", "badge badge-domain", formatDomainLabel(guide.category)),
     el("span", "badge", guide.guideType),
     el("span", "badge badge-mono", `~${guide.tokenCount.toLocaleString()} tokens`),
   );
@@ -2268,7 +1809,7 @@ function openGuideDrawer(guideId, triggerEl) {
 
   if ((guide.sections || []).length > 0) {
     const tocSec = el("div", "drawer-section");
-    tocSec.appendChild(el("h3", "", "Guide Sections"));
+    tocSec.appendChild(el("h3", "", "Sections"));
     const tocRow = el("div", "drawer-toc");
     for (const sec of guide.sections) {
       tocRow.appendChild(el("span", "badge", sec));
@@ -2307,7 +1848,7 @@ function openGuideDrawer(guideId, triggerEl) {
 
   if ((guide.relatedRules || []).length > 0) {
     const ruleSec = el("div", "drawer-section");
-    ruleSec.appendChild(el("h3", "", "Mapped Legacy Scanner Rules"));
+    ruleSec.appendChild(el("h3", "", "Mapped Legacy Checks"));
     const row = el("div", "badge-row");
     for (const ruleId of guide.relatedRules) {
       const chip = el("button", "stage-rule-chip", ruleId);
@@ -2325,12 +1866,12 @@ function openGuideDrawer(guideId, triggerEl) {
   clearNode(footerEl);
   const copyRetrieve = createCopyButton(
     "Copy retrieve command",
-    "Copied retrieve",
+    "Copied",
     guide.retrieveCommand,
     "btn btn-primary btn-sm",
   );
   const repoUrl = state.data.package.repositoryUrl || "https://github.com/smithdak/modern-dx-guidance";
-  const link = el("a", "btn btn-secondary btn-sm", "Open full Markdown on GitHub →");
+  const link = el("a", "btn btn-secondary btn-sm", "View on GitHub →");
   link.href = `${repoUrl}/blob/main/${guide.sourcePath}`;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -2353,7 +1894,7 @@ function openTaskDrawer(taskId, triggerEl) {
 
   clearNode(badgesEl);
   badgesEl.append(
-    el("span", "badge badge-domain", task.category),
+    el("span", "badge badge-domain", formatDomainLabel(task.category)),
     el("span", "badge badge-error", `Baseline: FAIL (${task.baselineFindings})`),
     el("span", "badge badge-pass", `Golden: PASS (${task.goldenFindings})`),
   );
@@ -2371,7 +1912,7 @@ function openTaskDrawer(taskId, triggerEl) {
 
   if (task.baselineSnippet) {
     const baseSec = el("div", "drawer-section");
-    baseSec.appendChild(el("h3", "", "Legacy Baseline Fixture (FAIL)"));
+    baseSec.appendChild(el("h3", "", "Legacy Baseline (FAIL)"));
     const wrap = el("div", "drawer-code-wrap");
     const bar = el("div", "pane-bar");
     const fileFindings = getSnippetFileFindings(task.baselineSnippet);
@@ -2379,10 +1920,10 @@ function openTaskDrawer(taskId, triggerEl) {
       fileFindings !== task.baselineFindings && (task.baselineSnippet.totalFiles || 1) > 1
         ? `Baseline · ${fileFindings} in file (${task.baselineFindings} in fixture)`
         : `Baseline · ${pluralize(task.baselineFindings, "finding", "findings")}`;
-    const baseStatus = el("span", "pane-status pane-status-fail");
-    const baseDot = el("span", "status-dot");
+    const baseStatus = el("span", "drawer-pane-status drawer-pane-fail");
+    const baseDot = el("span", "status-dot dot-fail");
     baseDot.setAttribute("aria-hidden", "true");
-    baseStatus.append(baseDot, el("span", "pane-status-text", statusText));
+    baseStatus.append(baseDot, document.createTextNode(statusText));
     bar.append(baseStatus, el("code", "pane-file", task.baselineSnippet.file));
     const pre = el("pre", "cmd-pre");
     const codeNode = el("code");
@@ -2397,9 +1938,7 @@ function openTaskDrawer(taskId, triggerEl) {
     if ((task.baselineSnippet.siblingFiles || []).length > 0) {
       const note = el("p", "drawer-fixture-note");
       note.append(
-        document.createTextNode(
-          `Multi-file fixture (${task.baselineSnippet.totalFiles} files) · Companion: `,
-        ),
+        document.createTextNode(`Multi-file fixture (${task.baselineSnippet.totalFiles} files) · Companion: `),
         el("code", "", task.baselineSnippet.siblingFiles.join(", ")),
       );
       baseSec.appendChild(note);
@@ -2409,13 +1948,13 @@ function openTaskDrawer(taskId, triggerEl) {
 
   if (task.goldenSnippet) {
     const goldSec = el("div", "drawer-section");
-    goldSec.appendChild(el("h3", "", "Modern Golden Fixture (PASS)"));
+    goldSec.appendChild(el("h3", "", "Modern Golden (PASS)"));
     const wrap = el("div", "drawer-code-wrap");
     const bar = el("div", "pane-bar");
-    const goldStatus = el("span", "pane-status pane-status-pass");
-    const goldDot = el("span", "status-dot");
+    const goldStatus = el("span", "drawer-pane-status drawer-pane-pass");
+    const goldDot = el("span", "status-dot dot-pass");
     goldDot.setAttribute("aria-hidden", "true");
-    goldStatus.append(goldDot, el("span", "pane-status-text", "Golden · 0 findings"));
+    goldStatus.append(goldDot, document.createTextNode("Golden · 0 findings"));
     bar.append(goldStatus, el("code", "pane-file", task.goldenSnippet.file));
     const pre = el("pre", "cmd-pre");
     const codeNode = el("code");
@@ -2430,9 +1969,7 @@ function openTaskDrawer(taskId, triggerEl) {
     if ((task.goldenSnippet.siblingFiles || []).length > 0) {
       const note = el("p", "drawer-fixture-note");
       note.append(
-        document.createTextNode(
-          `Multi-file golden fixture (${task.goldenSnippet.totalFiles} files) · Companion: `,
-        ),
+        document.createTextNode(`Multi-file golden (${task.goldenSnippet.totalFiles} files) · Companion: `),
         el("code", "", task.goldenSnippet.siblingFiles.join(", ")),
       );
       goldSec.appendChild(note);
@@ -2459,7 +1996,7 @@ function openTaskDrawer(taskId, triggerEl) {
   }
 
   clearNode(footerEl);
-  const tryBtn = el("button", "btn btn-primary btn-sm", "Open baseline in Live Scanner");
+  const tryBtn = el("button", "btn btn-primary btn-sm", "Open in Live Scanner");
   tryBtn.type = "button";
   tryBtn.addEventListener("click", () => {
     closeDrawer();
@@ -2469,7 +2006,7 @@ function openTaskDrawer(taskId, triggerEl) {
   footerEl.appendChild(tryBtn);
 
   if (task.expectedGuides[0]) {
-    const gBtn = el("button", "btn btn-secondary btn-sm", `Inspect guide: ${task.expectedGuides[0]}`);
+    const gBtn = el("button", "btn btn-secondary btn-sm", "Inspect guide");
     gBtn.type = "button";
     gBtn.addEventListener("click", () => openGuideDrawer(task.expectedGuides[0], triggerEl));
     footerEl.appendChild(gBtn);
@@ -2489,7 +2026,6 @@ function initDrawerInteractions() {
 
   if (!panel) return;
 
-  // Focus trap inside modal drawer
   panel.addEventListener("keydown", (e) => {
     if (!state.drawerOpen) return;
     if (e.key === "Tab") {
@@ -2497,7 +2033,6 @@ function initDrawerInteractions() {
     }
   });
 
-  // 1:1 Pointer-capture drag-to-dismiss with 6px activation threshold, rubber-banding & momentum projection
   let tracking = false;
   let dragging = false;
   let isMobileSheet = false;
@@ -2566,10 +2101,11 @@ function initDrawerInteractions() {
 
   panel.addEventListener("pointerup", endDrag);
   panel.addEventListener("pointercancel", endDrag);
+  panel.addEventListener("lostpointercapture", endDrag);
 }
 
 /* ============================================================================
-   RAYCAST-STYLE INSTANT COMMAND PALETTE (Explicitly zero open/close animation)
+   RAYCAST-STYLE INSTANT COMMAND PALETTE (Zero open/close animation)
    ============================================================================ */
 function scoreCommandMatch(q, primary, secondary, body) {
   if (!q) return 1;
@@ -2592,22 +2128,22 @@ function buildCommandItems(query) {
   const quickActions = [
     {
       kind: "Action",
-      title: "Run Live Legacy Scanner",
-      sub: "Test code against all 30 deterministic DX rules",
+      title: "Open Live Legacy Checker",
+      sub: "Scan code against all 30 deterministic checks",
       opensModal: false,
       action: () => switchTab("scanner", true),
     },
     {
       kind: "Action",
-      title: "Copy default install command",
-      sub: HERO_INSTALL_COMMANDS.npx,
+      title: "Copy install command",
+      sub: DEFAULT_INSTALL_CMD,
       opensModal: false,
-      action: () => void copyWithFeedback(HERO_INSTALL_COMMANDS.npx, null),
+      action: () => void copyWithFeedback(DEFAULT_INSTALL_CMD, null),
     },
     {
       kind: "Action",
       title: "Toggle Light / Dark theme",
-      sub: "Switch Studio Light and Obsidian Dark appearance",
+      sub: "Switch between Light and Dark appearance",
       opensModal: false,
       action: () => {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -2634,7 +2170,7 @@ function buildCommandItems(query) {
         item: {
           kind: "Guide",
           title: g.title || g.id,
-          sub: `${g.category} · ${g.id}`,
+          sub: `${formatDomainLabel(g.category)} · ${g.id}`,
           opensModal: true,
           action: (returnFocus) => openGuideDrawer(g.id, returnFocus),
         },
@@ -2648,7 +2184,7 @@ function buildCommandItems(query) {
       scored.push({
         score,
         item: {
-          kind: `Rule · ${r.severity}`,
+          kind: `Check · ${r.severity}`,
           title: r.ruleId,
           sub: r.message,
           action: () => jumpToRule(r.ruleId),
@@ -2663,9 +2199,9 @@ function buildCommandItems(query) {
       scored.push({
         score,
         item: {
-          kind: "Eval",
+          kind: "Benchmark",
           title: t.title,
-          sub: `${t.category} · 0% → 100% calibrated`,
+          sub: `${formatDomainLabel(t.category)} · 0% → 100%`,
           opensModal: true,
           action: (returnFocus) => openTaskDrawer(t.id, returnFocus),
         },
@@ -2708,7 +2244,7 @@ function renderCommandResults() {
   if (state.cmdItems.length === 0) {
     input.removeAttribute("aria-activedescendant");
     const empty = el("div", "empty-state");
-    empty.appendChild(el("p", "", "No matching guides, rules, eval tasks, or actions."));
+    empty.appendChild(el("p", "", "No matching guides, checks, benchmarks, or actions."));
     listEl.appendChild(empty);
     listEl.scrollTop = 0;
     requestAnimationFrame(() => syncScrollFade(listEl));
@@ -2854,7 +2390,7 @@ function initCommandPalette() {
         if (current) {
           const returnFocus = state.cmdReturnFocus;
           closeCommandPalette(!current.opensModal);
-          current.action(returnFocus);
+          itemActionInvoke(current, returnFocus);
         }
       } else if (e.key === "Escape") {
         e.preventDefault();
@@ -2885,40 +2421,30 @@ function initCommandPalette() {
   });
 }
 
+function itemActionInvoke(item, returnFocus) {
+  item.action(returnFocus);
+}
+
 /* ============================================================================
    HYDRATION & BOOTSTRAP
    ============================================================================ */
 function hydrateGlobalMetadata(data) {
-  const setText = (id, value) => {
-    const node = document.getElementById(id);
-    if (node) node.textContent = value;
-  };
-
-  setText("header-version", `v${data.package.version}`);
-  setText("stat-dx-guides", String(data.stats.dxGuideCount));
-  setText("stat-web-guides", String(data.stats.webGuideCount));
-  setText("stat-web-version", `v${data.upstreamWeb.version}`);
-  setText("stat-legacy-rules", String(data.stats.legacyRuleCount));
-  setText("stat-eval-tasks", String(data.stats.evalTaskCount));
-  setText("stat-eval-rate", `${Math.round(data.evals.calibration.goldenPassRate * 100)}%`);
-  setText("stat-skill-packs", String(data.stats.skillPackCount));
-
   const ecoCount = (data.ecosystems || []).filter((e) => e.id !== "all").length || 10;
-  setText("tab-count-guides", String(data.stats.dxGuideCount));
-  setText("tab-count-rules", String(data.stats.legacyRuleCount));
-  setText("tab-count-evals", String(data.stats.evalTaskCount));
-  setText("tab-count-cli", String(ecoCount));
 
-  const mainTabsOverlay = document.querySelectorAll("#main-tabs .clip-tab-clone .tab-count");
-  if (mainTabsOverlay[0]) mainTabsOverlay[0].textContent = String(data.stats.dxGuideCount);
-  if (mainTabsOverlay[1]) mainTabsOverlay[1].textContent = String(data.stats.legacyRuleCount);
-  if (mainTabsOverlay[2]) mainTabsOverlay[2].textContent = String(data.stats.evalTaskCount);
-  if (mainTabsOverlay[3]) mainTabsOverlay[3].textContent = String(ecoCount);
+  const metaLine = document.getElementById("hero-meta-line");
+  if (metaLine) {
+    metaLine.textContent = `${data.stats.dxGuideCount} guides · ${data.stats.webGuideCount} web guides · ${data.stats.legacyRuleCount} checks · ${ecoCount} agents`;
+  }
 
-  setText(
-    "footer-meta",
-    `v${data.package.version} · web@${data.upstreamWeb.version} (${data.upstreamWeb.codeLicense}/${data.upstreamWeb.guidesLicense})`,
-  );
+  const webFoot = document.getElementById("web-corpus-footnote");
+  if (webFoot) {
+    webFoot.textContent = `Includes ${data.stats.webGuideCount} vendored web platform guides from Google’s modern-web-guidance (v${data.upstreamWeb.version}) for complete offline frontend + DX coverage.`;
+  }
+
+  const footerMeta = document.getElementById("footer-meta");
+  if (footerMeta) {
+    footerMeta.textContent = `v${data.package.version} · web@${data.upstreamWeb.version}`;
+  }
 
   const repoLink = document.getElementById("repo-link");
   if (repoLink && data.package.repositoryUrl) {
@@ -2930,12 +2456,11 @@ async function init() {
   initTheme();
   initToasterListeners();
   initTooltips();
-  initHeroInstallBar();
+  initHeroInstall();
   initTypePopover();
   initDrawerInteractions();
   initCommandPalette();
 
-  // Scroll-edge translucent header chrome
   const header = document.getElementById("site-header");
   const syncHeaderScroll = () => {
     if (header) {
@@ -2945,7 +2470,6 @@ async function init() {
   syncHeaderScroll();
   window.addEventListener("scroll", syncHeaderScroll, { passive: true });
 
-  // Main clip-path tabs + WAI-ARIA ArrowLeft/ArrowRight/Home/End keyboard navigation
   const mainTabs = document.getElementById("main-tabs");
   if (mainTabs) {
     for (const btn of mainTabs.querySelectorAll(".clip-tab-btn")) {
@@ -2960,45 +2484,17 @@ async function init() {
     attachScrollFade(mainTabs, "x");
   }
 
-  // Reusable eased scroll-edge fades across all horizontal & vertical scroll regions
   attachScrollFade(document.getElementById("domain-rail"), "x");
-  attachScrollFade(document.getElementById("eval-table-scroll"), "x");
+  attachScrollFade(document.getElementById("scanner-presets"), "x");
   attachScrollFade(document.getElementById("live-findings-list"), "y");
   attachScrollFade(document.getElementById("drawer-body"), "y");
   attachScrollFade(document.getElementById("cmd-results"), "y");
   window.addEventListener("resize", () => requestAnimationFrame(syncAllScrollFades), { passive: true });
 
-  // Highlight static workflow snippets
   for (const codeNode of document.querySelectorAll("code[data-lang]")) {
     renderHighlightedCode(codeNode, codeNode.textContent || "", codeNode.dataset.lang || "sh");
   }
 
-  // Header nav jump buttons
-  for (const navBtn of document.querySelectorAll("[data-jump-tab]")) {
-    navBtn.addEventListener("click", () => {
-      switchTab(navBtn.dataset.jumpTab || "guides", true);
-    });
-  }
-
-  // Hero primary & secondary CTA buttons
-  const tryScannerBtn = document.getElementById("hero-try-scanner");
-  if (tryScannerBtn) {
-    tryScannerBtn.addEventListener("click", () => {
-      switchTab("scanner", true);
-      setTimeout(() => {
-        document.getElementById("scanner-code-input")?.focus();
-      }, 220);
-    });
-  }
-
-  const browseGuidesBtn = document.getElementById("hero-browse-guides");
-  if (browseGuidesBtn) {
-    browseGuidesBtn.addEventListener("click", () => {
-      switchTab("guides", true);
-    });
-  }
-
-  // Inline static copy buttons
   for (const btn of document.querySelectorAll("[data-copy-inline]")) {
     btn.addEventListener("click", () => {
       const text = btn.getAttribute("data-copy-inline");
@@ -3006,7 +2502,6 @@ async function init() {
     });
   }
 
-  // Guides search & clear
   const guideSearch = document.getElementById("guide-search");
   if (guideSearch) {
     guideSearch.addEventListener("input", (e) => {
@@ -3026,7 +2521,6 @@ async function init() {
   const guideReset = document.getElementById("guide-reset-filters");
   if (guideReset) guideReset.addEventListener("click", resetGuideFilters);
 
-  // Rules search & severity pills
   const ruleSearch = document.getElementById("rule-search");
   if (ruleSearch) {
     ruleSearch.addEventListener("input", (e) => {
@@ -3046,7 +2540,6 @@ async function init() {
     });
   }
 
-  // Re-sync clip-path overlays once self-hosted Schibsted Grotesk webfont finishes loading
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       for (const container of clipTabContainers) {
@@ -3063,7 +2556,6 @@ async function init() {
     }
     state.data = await res.json();
     hydrateGlobalMetadata(state.data);
-    initHeroStage();
     renderDomainRail();
     renderGuides();
     initScannerPlayground();
