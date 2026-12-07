@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "generatedAt": "2026-12-06T23:23:40.265Z",
   "package": {
     "name": "modern-dx-guidance",
@@ -27,6 +27,85 @@
     "codeLicense": "Apache-2.0",
     "guidesLicense": "CC-BY-4.0"
   },
+  "ecosystems": [
+    {
+      "id": "agents",
+      "name": "Universal (.agents/skills)",
+      "agentFlag": "agents",
+      "skillsDir": ".agents/skills",
+      "pluginCommand": "npx skills add smithdak/modern-dx-guidance"
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "agentFlag": "claude",
+      "skillsDir": ".claude/skills",
+      "pluginCommand": "/plugin marketplace add smithdak/modern-dx-guidance\n/plugin install modern-dx-guidance@modern-dx"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "agentFlag": "cursor",
+      "skillsDir": ".cursor/skills",
+      "pluginCommand": null
+    },
+    {
+      "id": "codex",
+      "name": "OpenAI Codex",
+      "agentFlag": "codex",
+      "skillsDir": ".codex/skills",
+      "pluginCommand": "codex plugin marketplace add smithdak/modern-dx-guidance\ncodex plugin add modern-dx-guidance@modern-dx"
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot",
+      "agentFlag": "copilot",
+      "skillsDir": ".github/skills",
+      "pluginCommand": "/plugin marketplace add smithdak/modern-dx-guidance\n/plugin install modern-dx-guidance@modern-dx"
+    },
+    {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "agentFlag": "antigravity",
+      "skillsDir": ".agents/skills",
+      "pluginCommand": "agy plugin install https://github.com/smithdak/modern-dx-guidance"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini CLI",
+      "agentFlag": "gemini",
+      "skillsDir": ".gemini/skills",
+      "pluginCommand": null
+    },
+    {
+      "id": "grok",
+      "name": "Grok Build CLI",
+      "agentFlag": "agents",
+      "skillsDir": ".agents/skills",
+      "pluginCommand": "grok plugin install https://github.com/smithdak/modern-dx-guidance --trust"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi Code",
+      "agentFlag": "agents",
+      "skillsDir": ".agents/skills",
+      "pluginCommand": "/plugins install https://github.com/smithdak/modern-dx-guidance"
+    },
+    {
+      "id": "pi",
+      "name": "Pi / VS Code",
+      "agentFlag": "agents",
+      "skillsDir": ".agents/skills",
+      "pluginCommand": "pi install git:github.com/smithdak/modern-dx-guidance"
+    },
+    {
+      "id": "all",
+      "name": "All Agent Directories",
+      "agentFlag": "all",
+      "skillsDir": ".agents, .claude, .cursor, .codex, .github, .gemini",
+      "pluginCommand": null
+    }
+  ],
   "categories": [
     {
       "slug": "agency-presales",
@@ -98,7 +177,27 @@
   "guides": [
     {
       "id": "agency-presales",
+      "title": "Agency Pre-Sales & Pursuit Governance",
       "description": "Establish digital consulting pre-sales governance, bid/no-bid qualification, deal-desk and pursuit role clarity, and sales-to-delivery handoffs for DXP, commerce, and Martech engagements.",
+      "overview": "Enterprise digital consulting agencies win or lose delivery margin before a single line of storefront or integration code is written. Unqualified RFPs, informal verbal architecture promises, unverified vendor API assumptions, and abrupt sales-to-delivery handoffs produce under-scoped fixed-fee contracts, emergency staffing scrambles, and tense executive escalations during Sprint 1. This discipline establishes an engineering-backed pre-sales operating model across composable DXP, enterprise commerce, and Martech engagements.",
+      "whenToUse": [
+        "Qualifying incoming enterprise RFPs, RFIs, or direct sole-source DXP/commerce modernization opportunities before committing senior architect hours.",
+        "Structuring pursuit teams, deal-desk approvals, and vendor partner alignment for multi-brand or multi-region platform transformations.",
+        "Defining stage-gate criteria between opportunity qualification, technical discovery, architecture review, and Statement of Work (SOW) execution.",
+        "Handing off signed contracts from the pursuit team to the assigned Delivery Manager and Lead Architect without losing scope context or risk history."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/presales/qualification-scorecard.ts\nexport type PursuitDecision = \"BID\" | \"CONDITIONAL_DISCOVERY_FIRST\" | \"NO_BID\";\n\nexport interface OpportunityQualificationInput {\n  opportunityId: string;\n  clientName: string;\n  estimatedContractValueUsd: number;\n  contractModel: \"fixed-fee\" | \"time-and-materials\" | \"milestone-hybrid\";\n  targetPlatforms: readonly string[];\n  hasVerifiedBudget: boolean;\n  hasAccessToClientTechLead: boolean;\n  existingPartnerRelationship: boolean;\n  knownLegacyIntegrationsCount: number;\n  requiredLaunchMonths: number;\n  practiceBenchReadinessScore: number; // 0..100\n}\n\nexport interface QualificationResult {\n  opportunityId: string;\n  totalScore: number;\n  decision: PursuitDecision;\n  mandatoryEscalations: string[];\n}\n\nexport function evaluateBidNoBid(input: OpportunityQualificationInput): QualificationResult {\n  let score = 0;\n  const escalations: string[] = [];"
+      },
+      "relatedRules": [],
       "category": "agency-presales",
       "guideType": "discipline",
       "platforms": [
@@ -122,7 +221,27 @@
     },
     {
       "id": "rfp-response-and-technical-proposals",
+      "title": "RFP Response & Technical Proposals",
       "description": "Structure enterprise RFP/RFI requirement decomposition, compliance traceability matrices, composable architecture narratives, and PoC/oral demo execution for digital consulting pursuits.",
+      "overview": "Responding to enterprise DXP, composable commerce, and Martech RFPs requires transforming dense, often contradictory procurement spreadsheets into a credible, contract-defensible technical proposal. Agencies that copy-paste generic marketing boilerplate or check \"Yes — Out of the Box\" on every compliance row lose technical credibility during oral defense and inherit impossible delivery obligations. This pattern provides a structured methodology for decomposing RFP requirements, building machine-checked compliance traceability matrices, authoring architecture narratives, and orchestrating high-signal proofs of concept (PoCs).",
+      "whenToUse": [
+        "Decomposing multi-tab RFP/RFI requirement workbooks (functional, integration, NFR, security, accessibility, Martech) across composable DXP and commerce suites.",
+        "Authoring technical architecture sections, target-state diagrams, and vendor comparison justifications for competitive agency evaluations.",
+        "Planning live technical oral defenses, sandbox PoCs, or composable storefront demonstrations under tight pursuit timelines.",
+        "Preventing \"Yes-everything\" compliance inflation that creates hidden fixed-fee liabilities in downstream SOWs."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/presales/rfp-traceability.ts\nexport type ComplianceDisposition =\n  | \"NATIVE\"\n  | \"CONFIGURABLE\"\n  | \"CUSTOM_BUILD\"\n  | \"THIRD_PARTY_PARTNER\"\n  | \"OUT_OF_SCOPE\";\n\nexport interface RfpRequirementTrace {\n  reqId: string;\n  section: \"DXP\" | \"COMMERCE\" | \"INTEGRATION\" | \"MARTECH_PRIVACY\" | \"SECURITY_NFR\" | \"OPERATIONS\";\n  priority: \"MUST_HAVE\" | \"SHOULD_HAVE\" | \"NICE_TO_HAVE\";\n  summary: string;\n  disposition: ComplianceDisposition;\n  targetComponent: string; // e.g., \"Sitecore XM Cloud Pages\", \"Commerce BFF Adapter\", \"sGTM Proxy\"\n  wbsTaskId: string | null; // Mandatory when disposition is CONFIGURABLE or CUSTOM_BUILD\n  sowAssumptionRef: string | null;\n  smeOwner: string;\n  verifiedByArb: boolean;\n}\n\nexport function validateTraceabilityMatrix(rows: readonly RfpRequirementTrace[]): string[] {\n  const errors: string[] = [];\n  for (const row of rows) {\n    if (\n      (row.disposition === \"CUSTOM_BUILD\" || row.disposition === \"CONFIGURABLE\") &&\n      (!row.wbsTaskId || row.wbsTaskId.trim().length === 0)\n    ) {"
+      },
+      "relatedRules": [],
       "category": "agency-presales",
       "guideType": "pattern",
       "platforms": [
@@ -146,7 +265,27 @@
     },
     {
       "id": "sow-estimation-and-architecture-reviews",
+      "title": "SOW Estimation & Solution Architecture Reviews",
       "description": "Build defensible bottom-up WBS and three-point estimates, explicit SOW assumptions and RACI clauses, contingency buffers, and Architecture Review Board (ARB) sign-off gates.",
+      "overview": "Even an insightful technical discovery fails if it translates into an arbitrary top-down price or an ambiguous Statement of Work (SOW). Enterprise agencies protect client trust and delivery margin by pairing deterministic bottom-up Work Breakdown Structures (WBS) and PERT three-point estimation with an independent Solution Architecture Review Board (ARB) gate before any SOW reaches client procurement. This pattern codifies estimation math, contractual boundary clauses, and ARB sign-off controls.",
+      "whenToUse": [
+        "Converting RFP compliance matrices or Phase 0 Discovery findings into a fixed-fee, milestone-hybrid, or capped T&M Statement of Work.",
+        "Running a formal pre-contract Solution Architecture Review Board (ARB) to stress-test non-functional requirements, integration risks, and delivery capacity.",
+        "Authoring crisp SOW Assumptions, Exclusions, Client Responsibilities, and RACI tables for multi-brand DXP, commerce, and Martech builds.",
+        "Auditing whether an aggressive client target launch date is achievable without compromising QA, accessibility, or privacy gates."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/presales/wbs-pert-estimator.ts\nexport type TaskComplexity = \"LOW\" | \"MEDIUM\" | \"HIGH\" | \"NOVEL_INTEGRATION\";\n\nexport interface WbsTaskEstimate {\n  taskId: string;\n  workstream: \"DXP\" | \"COMMERCE\" | \"MARTECH_PRIVACY\" | \"DEVOPS_CICD\" | \"QA_UAT\" | \"PM_GOVERNANCE\";\n  title: string;\n  optimisticHours: number;\n  mostLikelyHours: number;\n  pessimisticHours: number;\n  complexity: TaskComplexity;\n}\n\nexport interface WbsSummary {\n  expectedEngineeringHours: number;\n  standardDeviationHours: number;\n  recommendedContingencyHours: number;\n  totalEstimatedHours: number;\n  violations: string[];\n}\n\nconst COMPLEXITY_MULTIPLIER: Record<TaskComplexity, number> = {\n  LOW: 0.05,\n  MEDIUM: 0.1,\n  HIGH: 0.2,\n  NOVEL_INTEGRATION: 0.3,\n};"
+      },
+      "relatedRules": [],
       "category": "agency-presales",
       "guideType": "pattern",
       "platforms": [
@@ -169,7 +308,27 @@
     },
     {
       "id": "technical-discovery-and-platform-audits",
+      "title": "Technical Discovery & Platform Audits",
       "description": "Execute structured technical discovery workshops, codebase and Martech/DXP/commerce audits using legacy-scan, integration inventories, risk registers, and modernization roadmaps.",
+      "overview": "When inheriting an existing enterprise DXP, commerce storefront, or Martech stack—or transitioning from a monolith to composable architecture—estimating implementation work without inspecting live codebases, API contracts, and telemetry flows introduces unacceptable delivery risk. A structured, time-boxed Technical Discovery & Platform Audit converts opaque legacy environments into an empirical inventory of integrations, deprecated SDKs, consent gaps, and prioritized remediation workstreams before committing to build-phase SOWs.",
+      "whenToUse": [
+        "Executing a paid 2–6 week Phase 0 Technical Discovery engagement prior to a large composable DXP or commerce implementation SOW.",
+        "Auditing an underperforming client storefront suffering from Core Web Vitals degradation, broken preview workflows, checkout errors, or privacy/consent compliance exposure.",
+        "Assessing technical debt and SDK migration scope across legacy Sitecore JSS/XP, Universal Analytics, un-gated gtag, legacy HubSpot hapikey, or deprecated Shopify Checkout APIs.",
+        "Building an evidence-backed modernization roadmap and target-state architecture for client executive approval."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "bash",
+        "code": "# Run deterministic codebase audit across cloned client storefront and BFF repos\nnpx -y modern-dx-guidance@latest legacy-scan ./client-repos/storefront ./client-repos/bff --format json > audit-legacy-scan.json\n\n# Inspect detected rule IDs (e.g., sitecore-legacy-jss, universal-analytics-ua, gtag-missing-consent-v2,\n# adobe-legacy-analytics, shopify-deprecated-checkout-api, hubspot-legacy-hapikey,\n# segment-legacy-v1-snippet, google-content-api-shopping, sitecore-engage-with-xmcloud-cloudsdk, sync-ab-antiflicker-snippet)\n# and retrieve authoritative remediation guides for each finding:\nnpx -y modern-dx-guidance@latest retrieve sitecore-xm-cloud-content-sdk google-consent-mode-v2"
+      },
+      "relatedRules": [],
       "category": "agency-presales",
       "guideType": "pattern",
       "platforms": [
@@ -193,7 +352,27 @@
     },
     {
       "id": "agency-delivery",
+      "title": "Enterprise Agency Delivery Governance",
       "description": "Establish contract-first delivery governance, environment parity, observability, and release gates for multi-team enterprise DXP and commerce engagements.",
+      "overview": "Large-scale digital experience and commerce engagements routinely span parallel CMS, commerce, design-system, Martech, and ERP integration squads working across shared codebases and staging environments. Without explicit delivery contracts, environment parity, and automated release gates, cross-team drift manifests as broken preview workflows, unverified webhook payloads, PII leaks, and Core Web Vitals regressions right before launch. This discipline establishes the engineering governance baseline for multi-team consulting and delivery practices.",
+      "whenToUse": [
+        "Onboarding multiple feature squads (CMS, commerce, privacy, analytics, ERP) onto a single composable client program.",
+        "Establishing repository structure, CI/CD promotion gates, and OpenTelemetry observability before sprint 1 feature development.",
+        "Auditing an in-flight enterprise DXP or headless commerce program experiencing preview outages, schema drift, or unpredictable production releases.",
+        "Defining handoff criteria between agency delivery teams and client platform engineering or security operations."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/contracts/delivery-manifest.ts\nimport { z } from \"zod\";\n\nexport const EnvironmentTierSchema = z.enum([\"local\", \"preview\", \"staging\", \"production\"]);\n\nexport const TenantRuntimeConfigSchema = z.object({\n  tenantId: z.string().min(2),\n  environment: EnvironmentTierSchema,\n  dxpGraphEndpoint: z.string().url(),\n  commerceBffUrl: z.string().url(),\n  sgtmHost: z.string().regex(/^https:\\/\\/metrics\\.[a-z0-9.-]+$/),\n  consentDefaultRegion: z.enum([\"EEA\", \"US-CA\", \"US-OTHER\", \"ROW\"]),\n  otelServiceName: z.string().min(3),\n  circuitBreakerTimeoutMs: z.number().int().min(250).max(5000).default(1500),\n});\n\nexport type TenantRuntimeConfig = z.infer<typeof TenantRuntimeConfigSchema>;\n\nexport function loadValidatedRuntimeConfig(env: Record<string, string | undefined>): TenantRuntimeConfig {\n  return TenantRuntimeConfigSchema.parse({\n    tenantId: env.TENANT_ID,\n    environment: env.DEPLOY_ENV,\n    dxpGraphEndpoint: env.DXP_GRAPH_ENDPOINT,\n    commerceBffUrl: env.COMMERCE_BFF_URL,\n    sgtmHost: env.SGTM_FIRST_PARTY_ORIGIN,\n    consentDefaultRegion: env.CONSENT_DEFAULT_REGION ?? \"EEA\",\n    otelServiceName: env.OTEL_SERVICE_NAME ?? \"dxp-storefront\",\n    circuitBreakerTimeoutMs: env.BFF_TIMEOUT_MS ? Number(env.BFF_TIMEOUT_MS) : 1500,"
+      },
+      "relatedRules": [],
       "category": "agency-delivery",
       "guideType": "discipline",
       "platforms": [
@@ -213,7 +392,27 @@
     },
     {
       "id": "client-onboarding-enablement-and-managed-services",
+      "title": "Client Onboarding, Enablement, and Managed Services",
       "description": "Structure client stakeholder onboarding, CMS/commerce enablement workshops, knowledge transfer handoffs, and SLA/SLO-backed managed services retainers.",
+      "overview": "Long-term client success at enterprise digital consultancies depends as much on structured onboarding at kickoff and disciplined managed services after launch as on initial build quality. If client teams are not onboarded cleanly with clear access prerequisites, CMS editors struggle with composable component governance, internal IT teams inherit undocumented production runbooks, and post-launch retainers degrade into chaotic ad-hoc ticket queues. This pattern defines the full client lifecycle from Day-1 stakeholder onboarding through author/admin enablement, formal Knowledge Transfer (KT), and SLA/SLO-backed Managed Services operations.",
+      "whenToUse": [
+        "Mobilizing a newly contracted client organization during Sprint 0 so access, environments, and governance cadences launch without multi-week delays.",
+        "Designing role-based training and enablement workshops for client CMS authors, merchandisers, commerce admins, and platform engineers ahead of UAT and Go-Live.",
+        "Executing formal Knowledge Transfer (KT) and operational runbook handoffs from the build squad to either the client's internal engineering team or the agency's Managed Services (AMS) pod.",
+        "Structuring SLA/SLO tiers, dependency patching, security advisory response, and continuous optimization retainers under a post-launch Managed Services Agreement (MSA)."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/managed-services/sla-policy.ts\nexport type IncidentPriority = \"P1_CRITICAL\" | \"P2_HIGH\" | \"P3_MEDIUM\" | \"P4_LOW\";\n\nexport interface SlaTierSpec {\n  priority: IncidentPriority;\n  definition: string;\n  initialResponseMinutes: number;\n  targetMitigationHours: number;\n  updateCadenceMinutes: number;\n  coverageWindow: \"24x7x365\" | \"BUSINESS_HOURS_EXTENDED\" | \"BUSINESS_HOURS\";\n  escalationPath: readonly (\"L1_TRIAGE\" | \"L2_AMS_ENGINEER\" | \"L3_ONCALL_ARCHITECT\" | \"TAM_AND_CLIENT_EXEC\")[];\n}\n\nexport const ENTERPRISE_AMS_SLA_MATRIX: Record<IncidentPriority, SlaTierSpec> = {\n  P1_CRITICAL: {\n    priority: \"P1_CRITICAL\",\n    definition: \"Production storefront unavailable, checkout/payment failure, or confirmed PII/security breach.\",\n    initialResponseMinutes: 15,\n    targetMitigationHours: 4,\n    updateCadenceMinutes: 30,\n    coverageWindow: \"24x7x365\",\n    escalationPath: [\"L1_TRIAGE\", \"L2_AMS_ENGINEER\", \"L3_ONCALL_ARCHITECT\", \"TAM_AND_CLIENT_EXEC\"],\n  },\n  P2_HIGH: {\n    priority: \"P2_HIGH\",\n    definition: \"Severe degradation of core storefront/CMS publishing or ERP sync lag without workaround.\",\n    initialResponseMinutes: 30,\n    targetMitigationHours: 8,"
+      },
+      "relatedRules": [],
       "category": "agency-delivery",
       "guideType": "pattern",
       "platforms": [
@@ -238,7 +437,27 @@
     },
     {
       "id": "composable-architecture-boundaries",
+      "title": "Composable Architecture Boundaries",
       "description": "Enforce clean BFF, API Mesh, edge, origin, and client boundaries with circuit breakers and vendor isolation in composable DXP and commerce stacks.",
+      "overview": "In composable DXP and commerce architectures, storefronts aggregate content from a headless CMS, catalog and cart state from a commerce engine, pricing or inventory from an ERP, and personalization decisions from an experimentation service. Calling all of these services directly from browser JavaScript leaks credentials, creates request waterfalls, and couples UI components to vendor payloads. Establishing explicit Edge, Origin/SSR, Backend-for-Frontend (BFF) / API Mesh, and Client boundaries keeps the storefront fast, secure, and resilient when individual SaaS vendors degrade.",
+      "whenToUse": [
+        "Designing the runtime topology for a multi-vendor stack (e.g., Sitecore XM Cloud or Contentful + commercetools or OrderCloud + ERP + CDP).",
+        "Replacing chatty client-side multi-API fetches with a unified BFF or GraphQL API Mesh layer.",
+        "Isolating UI components from vendor-specific JSON shapes before a phased migration from a legacy monolith.",
+        "Implementing timeout budgets and circuit-breaker fallbacks for non-critical enrichment services (recommendations, loyalty balances, live ERP stock)."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/bff/resilience/circuit-breaker.ts\nexport class CircuitOpenError extends Error {\n  constructor(serviceName: string) {\n    super(`Circuit breaker open for downstream service: ${serviceName}`);\n    this.name = \"CircuitOpenError\";\n  }\n}\n\nexport interface CircuitBreakerOptions {\n  serviceName: string;\n  failureThreshold: number;\n  resetTimeoutMs: number;\n  requestTimeoutMs: number;\n}\n\nexport class DownstreamCircuitBreaker {\n  private failures = 0;\n  private openedAt: number | null = null;\n  private readonly opts: CircuitBreakerOptions;\n\n  constructor(opts: CircuitBreakerOptions) {\n    this.opts = opts;\n  }\n\n  async execute<T>(fn: (signal: AbortSignal) => Promise<T>, fallback?: () => T | Promise<T>): Promise<T> {\n    if (this.openedAt !== null) {\n      if (Date.now() - this.openedAt < this.opts.resetTimeoutMs) {\n        if (fallback) return fallback();"
+      },
+      "relatedRules": [],
       "category": "agency-delivery",
       "guideType": "pattern",
       "platforms": [
@@ -259,7 +478,27 @@
     },
     {
       "id": "delivery-operations-and-engagement-governance",
+      "title": "Delivery Operations and Engagement Governance",
       "description": "Establish consulting delivery operations, RAID governance, formal change-request control, burn-rate telemetry, and executive steering cadences across multi-squad DXP programs.",
+      "overview": "Enterprise composable DXP and headless commerce programs delivered by enterprise digital consultancies routinely span 6 to 18 months, multiple parallel engineering squads, third-party system integrators, and fixed-fee or time-and-materials (T&M) commercial milestones. Without disciplined delivery operations, scope creep erodes margin, unlogged vendor blockers derail critical-path dependencies, and executive sponsors lose visibility into schedule and budget health until a launch date slips. This pattern defines the operational cadence, role boundaries, escalation governance, and telemetry schemas that keep multi-squad agency engagements predictable from kickoff to steady state.",
+      "whenToUse": [
+        "Transitioning a signed Statement of Work (SOW) from {{ GUIDE_REF('sow-estimation-and-architecture-reviews') }} into Sprint 0 mobilization and multi-squad execution.",
+        "Governing parallel DXP, commerce, design-system, and integration workstreams across agency engineers, client product owners, and external SaaS vendors.",
+        "Implementing formal Change Request (CR) triage, Estimate-to-Complete (ETC) forecasting, and RAID (Risks, Assumptions, Issues, Dependencies) escalation protocols.",
+        "Recovering an in-flight enterprise program suffering from unpriced scope expansion, missed sprint commitments, or misaligned client-agency decision authority."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/governance/engagement-telemetry.ts\nimport { z } from \"zod\";\n\nexport const RagStatusSchema = z.enum([\"GREEN\", \"AMBER\", \"RED\"]);\n\nexport const RaidItemSchema = z.object({\n  id: z.string().regex(/^(RISK|ASSUMP|ISSUE|DEP)-\\d{3,4}$/),\n  type: z.enum([\"RISK\", \"ASSUMPTION\", \"ISSUE\", \"DEPENDENCY\"]),\n  title: z.string().min(8).max(140),\n  severity: z.enum([\"LOW\", \"MEDIUM\", \"HIGH\", \"CRITICAL\"]),\n  ownerSide: z.enum([\"AGENCY\", \"CLIENT\", \"THIRD_PARTY_VENDOR\"]),\n  ownerRole: z.string().min(3),\n  dueDateIso: z.string().date(),\n  escalationLevel: z.union([z.literal(1), z.literal(2), z.literal(3)]),\n  scheduleImpactDays: z.number().int().min(0),\n  status: z.enum([\"OPEN\", \"MITIGATING\", \"ESCALATED\", \"CLOSED\"]),\n});\n\nexport const ChangeRequestImpactSchema = z.object({\n  crId: z.string().regex(/^CR-\\d{3,4}$/),\n  sowClauseRef: z.string().min(3),\n  summary: z.string().min(15),\n  requiresArbReview: z.boolean(),\n  estimatedHoursByRole: z.record(z.string(), z.number().positive()),\n  scheduleDeltaDays: z.number().int(),\n  marginProtectedPct: z.number().min(0).max(100),\n  approvalState: z.enum([\"DRAFT\", \"SUBMITTED\", \"APPROVED\", \"REJECTED\"]),\n});"
+      },
+      "relatedRules": [],
       "category": "agency-delivery",
       "guideType": "pattern",
       "platforms": [
@@ -284,7 +523,27 @@
     },
     {
       "id": "multi-brand-multi-locale-governance",
+      "title": "Multi-Brand & Multi-Locale Governance",
       "description": "Implement multi-tenant hostname and locale routing, design-system token isolation, and tenant-scoped configuration for global brand portfolios.",
+      "overview": "Enterprise holding companies and global manufacturers routinely operate 5 to 50+ regional storefronts and brand sites on a shared DXP and commerce codebase. Without strict multi-tenant resolution, design-token scoping, and tenant-isolated credentials, teams quickly devolve into copy-pasted repositories, broken hreflang alternates, cross-brand data leaks, and untestable conditional branches (if (brand === 'acme')). This guide defines a scalable multi-brand and multi-locale governance architecture.",
+      "whenToUse": [
+        "Launching a shared multi-brand or multi-region platform on a unified Next.js / React Router codebase.",
+        "Resolving custom brand hostnames (brand-a.com, brand-b.de) and locale path prefixes (/en-us, /de-de) at the edge before SSR/ISR cache lookup.",
+        "Enforcing brand theming via W3C CSS design tokens rather than duplicating component libraries.",
+        "Isolating CMS sites, commerce stores/channels, consent templates, and analytics measurement IDs per tenant."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/tenancy/tenant-registry.ts\nexport interface TenantConfig {\n  tenantId: string;\n  brandKey: \"northstar\" | \"apex\";\n  primaryHost: string;\n  defaultLocale: string; // BCP 47 lowercase e.g. \"en-us\"\n  supportedLocales: readonly string[];\n  dxpSiteName: string;\n  commerceChannelKey: string;\n  currency: string;\n  ga4MeasurementEnvKey: string;\n  cmpDomainScriptId: string;\n}\n\nconst TENANT_MAP: Record<string, TenantConfig> = {\n  \"www.northstar-industrial.com\": {\n    tenantId: \"northstar-na\",\n    brandKey: \"northstar\",\n    primaryHost: \"www.northstar-industrial.com\",\n    defaultLocale: \"en-us\",\n    supportedLocales: [\"en-us\", \"en-ca\", \"fr-ca\"],\n    dxpSiteName: \"northstar-na\",\n    commerceChannelKey: \"northstar-us-channel\",\n    currency: \"USD\",\n    ga4MeasurementEnvKey: \"GA4_ID_NORTHSTAR_NA\",\n    cmpDomainScriptId: \"ot-northstar-na-01\",\n  },\n  \"www.apex-tools.eu\": {"
+      },
+      "relatedRules": [],
       "category": "agency-delivery",
       "guideType": "pattern",
       "platforms": [
@@ -305,7 +564,27 @@
     },
     {
       "id": "non-coding-marops-boundary",
+      "title": "Engineering vs. Non-Coding MarOps Boundary",
       "description": "Define the engineering boundary separating code-owned telemetry, consent, webhooks, and product feeds from out-of-scope non-coding marketing operations.",
+      "overview": "In enterprise agency delivery, digital experience engineering teams and client Marketing Operations (MarOps) teams share overlapping platforms—such as Google Tag Manager, CDPs, HubSpot, Marketo, Salesforce Marketing Cloud, and product catalog feeds. When code-owned engineering contracts and non-coding MarOps workflows blur, engineering sprints get derailed by campaign ops requests while critical privacy gating, typed event schemas, and webhook reliability go unbuilt. This guide codifies the exact technical boundary for engineering teams and AI coding agents.",
+      "whenToUse": [
+        "Scoping statements of work (SOWs), Jira/Linear backlogs, and coding-agent skill triggers on enterprise Martech programs.",
+        "Deciding whether a client request belongs in version-controlled application/infrastructure code or inside a MarOps SaaS UI.",
+        "Reviewing pull requests or tag-manager container configurations to ensure marketing pixels and CRM syncs remain consent-gated and schema-validated.",
+        "Establishing clean handoff interfaces (typed dataLayer contracts, webhook endpoints, API-driven catalog feeds) between developers and MarOps practitioners."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/contracts/marops-handoff-contract.ts\nimport { z } from \"zod\";\n\n/**\n * Engineering guarantees this schema is populated on the server/dataLayer\n * and gated by verified CMP consent before forwarding via sGTM or CRM queues.\n */\nexport const VerifiedLeadSubmissionSchema = z.object({\n  idempotencyKey: z.string().uuid(),\n  formGuid: z.string().min(1),\n  submittedAtIso: z.string().datetime(),\n  consentSnapshot: z.object({\n    analyticsStorage: z.enum([\"granted\", \"denied\"]),\n    adUserData: z.enum([\"granted\", \"denied\"]),\n    gpcActive: z.boolean(),\n  }),\n  attribution: z.object({\n    utmSource: z.string().max(120).optional(),\n    utmMedium: z.string().max(120).optional(),\n    utmCampaign: z.string().max(120).optional(),\n    gclid: z.string().max(255).optional(),\n  }),\n  // Strict PII allowlist—no arbitrary unvalidated custom form fields forwarded blindly\n  lead: z.object({\n    email: z.string().email(),\n    firstName: z.string().min(1).max(100),\n    lastName: z.string().min(1).max(100),\n    company: z.string().max(150).optional(),"
+      },
+      "relatedRules": [],
       "category": "agency-delivery",
       "guideType": "pattern",
       "platforms": [
@@ -326,7 +605,27 @@
     },
     {
       "id": "qa-release-management-and-cutover",
+      "title": "QA, Release Management, and Production Cutover",
       "description": "Orchestrate multi-squad QA pyramids, UAT defect SLAs, automated CWV/accessibility/consent release gates, production cutover runbooks, and hypercare stabilization.",
+      "overview": "Launching or migrating an enterprise composable DXP and commerce platform requires coordinating automated quality gates, client User Acceptance Testing (UAT), content freeze windows, DNS/CDN traffic cutovers, and post-launch hypercare across multiple squads. In production enterprise agency programs, launch failures rarely stem from unit logic alone—they happen when cache revalidation webhooks misfire under load, consent defaults leak tracking scripts, hreflang redirects loop, or rollback procedures remain untested. This guide establishes an end-to-end QA, release engineering, and zero-downtime cutover pattern.",
+      "whenToUse": [
+        "Defining the testing pyramid, staging parity, and UAT defect triage SLAs for a multi-squad DXP or headless commerce program.",
+        "Enforcing automated CI/CD release gates covering functional E2E flows, WCAG 2.2 AA accessibility, Core Web Vitals budgets, and {{ GUIDE_REF('google-consent-mode-v2') }} compliance.",
+        "Planning a production cutover, replatforming DNS/CDN migration, or zero-downtime blue/green edge rollout.",
+        "Establishing the 14-to-30-day post-launch hypercare war room before transitioning to {{ GUIDE_REF('client-onboarding-enablement-and-managed-services') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "yaml",
+        "code": "# .github/workflows/release-candidate.yml\nname: Production Release Candidate Gates\non:\n  push:\n    tags: [\"rc-*\"]\n\njobs:\n  qa-and-compliance-gates:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: \"22\"\n          cache: \"npm\"\n      - run: npm ci\n      - run: npm run typecheck && npm run build\n      # 1. Functional E2E & Consent Default Enforcement (EEA/US-CA)\n      - run: npx playwright test tests/e2e/checkout.spec.ts tests/e2e/consent-defaults.spec.ts\n      # 2. WCAG 2.2 AA Automated Accessibility Sweep\n      - run: npx playwright test tests/a11y/wcag-sweep.spec.ts\n      # 3. Core Web Vitals & JS Bundle Budget Gate (LCP <= 2.5s, INP <= 200ms, CLS <= 0.1)\n      - run: npx lhci autorun --config=./lighthouserc.json"
+      },
+      "relatedRules": [],
       "category": "agency-delivery",
       "guideType": "pattern",
       "platforms": [
@@ -351,7 +650,27 @@
     },
     {
       "id": "agency-practice",
+      "title": "Internal Agency Practice Operations",
       "description": "Operate a high-margin digital consulting practice by balancing billable utilization with accelerator R&D, capability guilds, quality feedback loops, and partner alignment.",
+      "overview": "Behind every successful client delivery at a digital consulting firm is an internal practice operating model that turns ad-hoc project heroics into repeatable engineering leverage. Without deliberate practice governance, high-utilization sprints starve accelerator R&D, tribal architectural knowledge walks out the door when contractors roll off, and vendor certifications expire right before key enterprise RFP deadlines. This discipline defines the internal practice management architecture that sustains delivery quality, bench readiness, IP leverage, and partner ecosystem standing.",
+      "whenToUse": [
+        "Structuring a DXP, composable commerce, or Martech engineering practice (20–300+ billable practitioners) across multiple active client engagements.",
+        "Establishing quarterly operating cadences that balance billable utilization targets against internal accelerator investment and vendor certification goals.",
+        "Building formal feedback loops from active delivery engagements and pre-sales pursuits back into reusable templates, hiring plans, and capability guilds.",
+        "Preventing \"every client project built from scratch\" delivery inefficiency and margin erosion."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/practice/practice-scorecard.ts\nexport interface PracticeQuarterlyHealth {\n  practiceUnit: \"DXP\" | \"COMMERCE\" | \"MARTECH_ENGINEERING\" | \"QA_DEVOPS\";\n  quarter: string; // e.g., \"2026-Q4\"\n  headcountFte: number;\n  billableUtilizationPct: number; // Target band: 75..84%\n  blendedGrossMarginPct: number; // Target floor: >= 38%\n  acceleratorReuseAdoptionPct: number; // % of new projects adopting >= 1 internal starter kit\n  activeVendorCertCoveragePct: number; // % of practitioners holding >= 1 current vendor cert\n  openArbEscalationsCount: number;\n}\n\nexport interface PracticeHealthAlert {\n  severity: \"INFO\" | \"WARNING\" | \"CRITICAL\";\n  metric: string;\n  message: string;\n}\n\nexport function evaluatePracticeHealth(metrics: PracticeQuarterlyHealth): PracticeHealthAlert[] {\n  const alerts: PracticeHealthAlert[] = [];\n\n  if (metrics.billableUtilizationPct > 88) {\n    alerts.push({\n      severity: \"WARNING\",\n      metric: \"billableUtilizationPct\",\n      message: `Utilization at ${metrics.billableUtilizationPct}% risks burnout, skipped certifications, and zero accelerator maintenance.`,\n    });\n  } else if (metrics.billableUtilizationPct < 70) {"
+      },
+      "relatedRules": [],
       "category": "agency-practice",
       "guideType": "discipline",
       "platforms": [
@@ -375,7 +694,27 @@
     },
     {
       "id": "knowledge-management-and-partner-cosell",
+      "title": "Knowledge Management & Partner Co-Sell Operations",
       "description": "Curate sanitized agency playbooks and retrospectives, govern vendor certification roadmaps, execute partner portal deal registration and co-sell motions, and pass specialization audits.",
+      "overview": "Enterprise digital consulting agencies compete heavily on two compounding assets: institutional engineering memory (knowing what actually broke in production on the last three composable launches) and strategic SaaS partner standing (Sitecore, Optimizely, Shopify, commercetools, Adobe, Vercel). When retrospectives stay trapped in private Slack threads or partner certifications lapse silently, agencies lose both delivery velocity and high-margin vendor co-sell referrals. This pattern integrates engineering knowledge management with partner alliance and co-sell governance.",
+      "whenToUse": [
+        "Establishing a repeatable workflow to capture, sanitize, and index post-engagement retrospectives, reference architectures, and estimation benchmarks across the practice.",
+        "Planning annual vendor certification roadmaps and solution specialization audits across DXP, commerce, CDP, and edge hosting partners.",
+        "Coordinating partner portal deal registration, Market Development Funds (MDF), and joint co-sell pursuits with vendor Account Executives and Solution Engineers.",
+        "Onboarding newly hired architects and senior engineers rapidly onto practice-tested patterns and partner ecosystems."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/practice/partner-governance.ts\nexport type PartnerVendor =\n  | \"sitecore\"\n  | \"optimizely\"\n  | \"shopify\"\n  | \"commercetools\"\n  | \"adobe\"\n  | \"vercel\";\n\nexport interface PractitionerCertification {\n  practitionerId: string;\n  vendor: PartnerVendor;\n  certificationCode: string;\n  issuedDateIso: string;\n  expiresDateIso: string;\n  active: boolean;\n}\n\nexport interface PartnerTierRequirement {\n  vendor: PartnerVendor;\n  targetTier: string;\n  minActiveCerts: number;\n  minVerifiedLaunchesLast12M: number;\n  minRegisteredCoSellArrUsd: number;\n}\n\nexport function auditPartnerReadiness(\n  req: PartnerTierRequirement,"
+      },
+      "relatedRules": [],
       "category": "agency-practice",
       "guideType": "pattern",
       "platforms": [
@@ -398,7 +737,27 @@
     },
     {
       "id": "reusable-accelerators-and-ip-governance",
+      "title": "Reusable Accelerators & IP Governance",
       "description": "Govern internal consulting accelerators, DXP/commerce starter kits, CI/CD blueprints, inner-source contribution gates, SemVer releases, and Background vs. Foreground IP boundaries.",
+      "overview": "Leading digital consultancies compress time-to-first-value on client engagements by deploying battle-tested internal accelerators: multi-brand Next.js + DXP starter kits, commerce BFF circuit-breaker templates, Terraform/CI-CD blueprints, consent-gated sGTM infrastructure, and custom modern-dx-guidance rule packs. However, ungoverned \"copy-paste from the last client repo\" creates severe legal IP contamination, leaks proprietary client secrets, and leaves delivery teams maintaining twenty diverged forks. This guide establishes clean productization, inner-source governance, semantic versioning, and SOW IP boundaries.",
+      "whenToUse": [
+        "Productizing recurring DXP, commerce, CI/CD, Terraform, or Martech engineering modules into versioned practice accelerators.",
+        "Defining SOW legal and engineering boundaries between agency-owned Background IP (pre-existing accelerators) and client-owned Foreground IP (bespoke client implementations).",
+        "Establishing inner-source contribution workflows so client delivery teams can upstream bug fixes and enhancements safely without leaking client-confidential logic.",
+        "Extending modern-dx-guidance with practice-specific compliance rules or architectural patterns for internal delivery squads."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/governance/ip-manifest.ts\nexport type IpClassification = \"AGENCY_BACKGROUND_IP\" | \"CLIENT_FOREGROUND_IP\" | \"OPEN_SOURCE_MIT_APACHE\";\n\nexport interface DeclaredAcceleratorModule {\n  moduleId: string;\n  repository: string;\n  adoptedVersion: string; // Strict SemVer e.g. \"2.4.1\"\n  ipClassification: IpClassification;\n  spdxLicense: string;\n  sowScheduleRef: string; // e.g., \"SOW-2026-019 Exhibit C §2.1\"\n  clientCustomizationsPath: string;\n  securityMaintainerOwner: string;\n}\n\nconst SEMVER_REGEX = /^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/;\nconst ALLOWED_LICENSES = new Set([\"Apache-2.0\", \"MIT\", \"BSD-3-Clause\", \"Agency-Commercial-Background\"]);\n\nexport function validateIpManifest(modules: readonly DeclaredAcceleratorModule[]): string[] {\n  const errors: string[] = [];\n  for (const mod of modules) {\n    if (!SEMVER_REGEX.test(mod.adoptedVersion)) {\n      errors.push(`Module ${mod.moduleId} must pin an exact SemVer tag (got \"${mod.adoptedVersion}\").`);\n    }\n    if (!ALLOWED_LICENSES.has(mod.spdxLicense)) {\n      errors.push(`Module ${mod.moduleId} uses unapproved license \"${mod.spdxLicense}\".`);\n    }\n    if (mod.ipClassification === \"AGENCY_BACKGROUND_IP\" && !mod.sowScheduleRef.trim()) {\n      errors.push(`AGENCY_BACKGROUND_IP module ${mod.moduleId} requires an explicit SOW Exhibit reference.`);"
+      },
+      "relatedRules": [],
       "category": "agency-practice",
       "guideType": "pattern",
       "platforms": [
@@ -422,7 +781,27 @@
     },
     {
       "id": "staffing-utilization-and-capacity-planning",
+      "title": "Staffing, Utilization & Capacity Planning",
       "description": "Implement consulting role/skill taxonomies, probability-weighted pipeline demand forecasting, onshore/nearshore pod composition, and controlled roll-on/roll-off staffing transitions.",
+      "overview": "In enterprise digital consulting, staffing mismatches hurt twice: putting under-qualified engineers onto complex composable commerce or CDP builds degrades client trust and creates rework, while leaving certified principal architects unallocated destroys practice margin. Effective capacity planning connects pre-sales pipeline probabilities, granular skill/certification matrices, and balanced onshore/nearshore pod templates into a predictable staffing engine.",
+      "whenToUse": [
+        "Forecasting engineering headcount and skill requirements across rolling 12–16 week pre-sales and active delivery horizons.",
+        "Composing cross-functional DXP, commerce, or Martech delivery pods with clear seniority ratios and onshore/nearshore timezone overlap.",
+        "Managing controlled roll-on (onboarding) and roll-off (knowledge transition) schedules to prevent single-point-of-failure knowledge loss.",
+        "Setting healthy billable utilization targets by career level while protecting capacity for pre-sales, ARB reviews, and certification maintenance."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/practice/capacity-planner.ts\nexport type CareerBand = \"PRINCIPAL_ARCHITECT\" | \"STAFF_LEAD\" | \"SENIOR_ENG\" | \"MID_ENG\" | \"DELIVERY_MANAGER\";\n\nexport const TARGET_BILLABLE_UTILIZATION: Record<CareerBand, { minPct: number; targetPct: number; maxPct: number }> = {\n  PRINCIPAL_ARCHITECT: { minPct: 55, targetPct: 65, maxPct: 75 }, // Reserves 25-35% for pre-sales, ARB, guild leadership\n  STAFF_LEAD: { minPct: 72, targetPct: 78, maxPct: 85 },\n  SENIOR_ENG: { minPct: 78, targetPct: 84, maxPct: 88 },\n  MID_ENG: { minPct: 80, targetPct: 85, maxPct: 90 },\n  DELIVERY_MANAGER: { minPct: 75, targetPct: 82, maxPct: 88 },\n};\n\nexport interface PipelineRoleDemand {\n  opportunityId: string;\n  winProbability: number; // 0.0 .. 1.0\n  requiredBand: CareerBand;\n  skillTag: string; // e.g., \"sitecore-xm-cloud\", \"commercetools\", \"sgtm-privacy\"\n  fteRequested: number;\n}\n\nexport interface CapacityGapReport {\n  skillTag: string;\n  requiredBand: CareerBand;\n  weightedDemandFte: number;\n  availableSupplyFte: number;\n  netGapFte: number;\n  action: \"SURPLUS_BENCH\" | \"BALANCED\" | \"CONTRACTOR_OR_HIRE_TRIGGER\";\n}"
+      },
+      "relatedRules": [],
       "category": "agency-practice",
       "guideType": "pattern",
       "platforms": [
@@ -443,7 +822,29 @@
     },
     {
       "id": "aem-edge-delivery-services",
+      "title": "AEM Edge Delivery Services (EDS)",
       "description": "Develop high-performance AEM Edge Delivery Services blocks using decorate lifecycles, eager/lazy/delayed orchestration, RUM, and Universal Editor.",
+      "overview": "Adobe Experience Manager (AEM) Edge Delivery Services (EDS) flips traditional enterprise CMS delivery on its head: instead of rendering heavy server-side Sling/HTL templates or shipping monolithic client-side React SPAs, EDS delivers semantic HTML from the CDN edge and progressively enhances blocks using zero-build, vanilla ES modules. Disciplined EDS implementations consistently achieve 99–100 Lighthouse scores and sub-second LCP—provided engineering teams respect the decorate lifecycle and Eager / Lazy / Delayed (E-L-D) execution phases.",
+      "whenToUse": [
+        "Building marketing sites, editorial hubs, or composable commerce storefronts (paired with {{ GUIDE_REF('adobe-commerce-dropins-mesh') }}) on AEM Edge Delivery Services.",
+        "Authoring via Document-Based Authoring (Google Docs / Microsoft Word / da.live) or WYSIWYG AEM Universal Editor backed by AEMaaCS.",
+        "Migrating slow legacy AEM 6.5 / AEMaaCS Sling+ClientLib sites onto Edge Delivery Services for Core Web Vitals recovery.",
+        "Implementing Real User Monitoring (sampleRUM) and strict phased script execution to protect LCP and INP."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "javascript",
+        "code": "// scripts/scripts.js\nimport {\n  loadHeader,\n  loadFooter,\n  decorateButtons,\n  decorateIcons,\n  decorateSections,\n  decorateBlocks,\n  decorateTemplateAndTheme,\n  waitForFirstImage,\n  loadSection,\n  loadSections,\n  loadCSS,\n  sampleRUM,\n} from \"./aem.js\";\n\nexport function decorateMain(main) {\n  decorateButtons(main);\n  decorateIcons(main);\n  decorateSections(main);\n  decorateBlocks(main);\n}\n\nasync function loadEager(doc) {\n  document.documentElement.lang = \"en\";\n  decorateTemplateAndTheme();\n  const main = doc.querySelector(\"main\");\n  if (main) {"
+      },
+      "relatedRules": [
+        "aem-legacy-clientlibs-sightly"
+      ],
       "category": "dxp",
       "guideType": "platform",
       "platforms": [
@@ -462,7 +863,29 @@
     },
     {
       "id": "contentful-sanity-headless-patterns",
+      "title": "Contentful & Sanity Headless DXP Patterns",
       "description": "Implement typed Contentful GraphQL with @contentful/live-preview and Sanity GROQ TypeGen with next-sanity VisualEditing and Content Source Maps.",
+      "overview": "Contentful and Sanity are the dominant pure-play headless CMS choices in composable agency builds. Both fail at enterprise scale when teams bypass TypeScript schema generation, leak preview tokens into browser bundles, or build brittle manual preview overlays. This guide codifies current production patterns: Contentful GraphQL/CDA + @contentful/live-preview and Sanity GROQ + TypeGen + next-sanity defineLive / <VisualEditing /> with Content Source Maps (Stega).",
+      "whenToUse": [
+        "Architecting Next.js App Router storefronts powered by Contentful or Sanity.",
+        "Implementing real-time, click-to-edit visual authoring overlays without polling or full-page reloads.",
+        "Generating end-to-end TypeScript types directly from Contentful GraphQL schemas or Sanity GROQ queries (sanity typegen).",
+        "Isolating preview credentials (CONTENTFUL_PREVIEW_ACCESS_TOKEN, SANITY_API_READ_TOKEN) strictly to server components and draft-mode handlers."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "tsx",
+        "code": "// src/components/contentful/ContentfulPreviewProvider.tsx\n\"use client\";\n\nimport type { ReactNode } from \"react\";\nimport { ContentfulLivePreviewProvider } from \"@contentful/live-preview/react\";\n\nexport function ContentfulPreviewProvider({\n  locale,\n  isPreview,\n  children,\n}: {\n  locale: string;\n  isPreview: boolean;\n  children: ReactNode;\n}) {\n  return (\n    <ContentfulLivePreviewProvider\n      locale={locale}\n      enableInspectorMode={isPreview}\n      enableLiveUpdates={isPreview}\n    >\n      {children}\n    </ContentfulLivePreviewProvider>\n  );\n}"
+      },
+      "relatedRules": [
+        "contentful-legacy-preview-token-client"
+      ],
       "category": "dxp",
       "guideType": "platform",
       "platforms": [
@@ -483,7 +906,30 @@
     },
     {
       "id": "dxp-preview-and-revalidation",
+      "title": "DXP Preview Sessions & On-Demand Cache Revalidation",
       "description": "Implement secure Draft Mode preview sessions, HMAC-verified webhook cache-tag revalidation, and stale-while-revalidate CDN headers for headless DXP.",
+      "overview": "Enterprise editorial teams expect two seemingly contradictory capabilities from a headless DXP: instant live preview of unpublished drafts inside the CMS visual editor, and sub-50ms edge-cached delivery for public visitors that updates within seconds of publishing. Achieving both safely requires strict isolation of Draft Mode sessions, timing-safe webhook signature verification, and granular cache-tag invalidation.",
+      "whenToUse": [
+        "Implementing /api/draft (enable/disable preview) endpoints for Next.js App Router or React Router storefronts.",
+        "Building webhook handlers triggered by Sitecore Experience Edge, Optimizely Graph, Contentful, or Sanity publish events.",
+        "Replacing coarse time-based polling (revalidate: 60) or full-site rebuilds with targeted cache-tag invalidation (revalidateTag).",
+        "Securing preview iframes against unauthorized draft content exposure and cross-origin framing attacks."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// app/api/preview/enable/route.ts\nimport { timingSafeEqual } from \"node:crypto\";\nimport { draftMode } from \"next/headers\";\nimport { redirect } from \"next/navigation\";\n\nfunction secretsMatch(provided: string | null, expected: string | undefined): boolean {\n  if (!provided || !expected) return false;\n  const a = Buffer.from(provided, \"utf8\");\n  const b = Buffer.from(expected, \"utf8\");\n  if (a.length !== b.length) return false;\n  return timingSafeEqual(a, b);\n}\n\nfunction sanitizeRelativePath(rawPath: string | null): string {\n  if (!rawPath || !rawPath.startsWith(\"/\") || rawPath.startsWith(\"//\")) {\n    return \"/\";\n  }\n  return rawPath;\n}\n\nexport async function GET(request: Request) {\n  const { searchParams } = new URL(request.url);\n  const secret = searchParams.get(\"secret\");\n  const slug = sanitizeRelativePath(searchParams.get(\"slug\"));\n\n  if (!secretsMatch(secret, process.env.DXP_PREVIEW_SECRET)) {\n    return new Response(\"Unauthorized preview request\", { status: 401 });\n  }"
+      },
+      "relatedRules": [
+        "dxp-insecure-preview-bypass",
+        "dxp-unverified-revalidation-webhook"
+      ],
       "category": "dxp",
       "guideType": "pattern",
       "platforms": [
@@ -506,7 +952,27 @@
     },
     {
       "id": "dxp",
+      "title": "Composable Digital Experience Platforms (DXP)",
       "description": "Design composable DXP architectures with structured content modeling, typed layout composition, edge caching, and seamless visual editing.",
+      "overview": "Modern composable Digital Experience Platforms decouple editorial authoring and content graph delivery from customer-facing frontend runtimes. When agencies treat a headless CMS like a raw HTML blob store or fetch uncached GraphQL trees at request time, teams lose visual editing fidelity, break Core Web Vitals (LCP/CLS), and blow through API rate limits. This discipline defines the architectural baseline for structured content modeling, component registries, edge caching, and visual authoring across enterprise DXP platforms.",
+      "whenToUse": [
+        "Establishing content modeling standards, component mapping contracts, and caching tiers on a greenfield DXP engagement.",
+        "Evaluating or integrating Sitecore XM Cloud, Optimizely CMS (SaaS), Contentful, Sanity, or Adobe Experience Manager Edge Delivery Services (EDS).",
+        "Migrating a coupled monolith (traditional Sitecore XP MVC, on-prem AEM Sightly/HTL, Optimizely PaaS MVC) toward headless edge delivery.",
+        "Standardizing visual editing boundaries across multi-brand and multi-locale editorial teams."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/dxp/component-registry.tsx\nimport type { ComponentType, ReactNode } from \"react\";\n\nexport interface CanonicalBlockProps<TFields = Record<string, unknown>> {\n  blockId: string;\n  blockType: string;\n  fields: TFields;\n  children?: ReactNode;\n}\n\ntype BlockRenderer = ComponentType<CanonicalBlockProps<any>>;\n\nconst REGISTRY = new Map<string, BlockRenderer>();\n\nexport function registerDxpBlock<TFields>(\n  blockType: string,\n  Component: ComponentType<CanonicalBlockProps<TFields>>\n): void {\n  REGISTRY.set(blockType, Component);\n}\n\nexport function DxpBlockSlot({\n  blockId,\n  blockType,\n  fields,\n  isPreview,\n  children,\n}: CanonicalBlockProps & { isPreview: boolean }) {"
+      },
+      "relatedRules": [],
       "category": "dxp",
       "guideType": "discipline",
       "platforms": [
@@ -528,7 +994,29 @@
     },
     {
       "id": "optimizely-cms-saas-graph",
+      "title": "Optimizely CMS (SaaS) & Optimizely Graph",
       "description": "Architect headless experiences on Optimizely CMS SaaS with @optimizely/cms-sdk, GraphClient, Optimizely Graph, and Visual Builder compositions.",
+      "overview": "Optimizely CMS (SaaS) separates cloud-native content authoring and Visual Builder layout composition from globally distributed Optimizely Graph (cg.optimizely.com/content/v2) delivery. With @optimizely/cms-sdk, teams define content types and Visual Builder Experiences/Sections/Rows/Elements in TypeScript, push schemas to the CMS, and fetch typed compositions via GraphClient without writing brittle raw GraphQL fragments by hand.",
+      "whenToUse": [
+        "Building a headless Next.js or TypeScript frontend backed by Optimizely CMS (SaaS) and Optimizely Graph.",
+        "Modeling Visual Builder Experiences (_experience), Sections, Rows, Columns, and Elements (_component) in code.",
+        "Implementing live preview inside the Optimizely Visual Builder iframe using short-lived preview JWTs.",
+        "Migrating from coupled Optimizely CMS PaaS Razor/MVC views to SaaS headless delivery."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/cms/content-types/hero-element.ts\nimport { contentType } from \"@optimizely/cms-sdk\";\n\nexport const HeroElementType = contentType({\n  key: \"HeroElement\",\n  baseType: \"_component\",\n  displayName: \"Hero Element\",\n  compositionBehaviors: [\"elementEnabled\", \"sectionEnabled\"],\n  properties: {\n    eyebrow: { type: \"string\", maxLength: 80 },\n    headline: { type: \"string\", required: true, maxLength: 140 },\n    ctaLabel: { type: \"string\", maxLength: 40 },\n    ctaHref: { type: \"url\" },\n    mediaReference: { type: \"contentReference\", allowedTypes: [\"_image\"] },\n  },\n});\n\nexport const LandingExperienceType = contentType({\n  key: \"LandingExperience\",\n  baseType: \"_experience\",\n  displayName: \"Landing Experience\",\n  properties: {\n    seoTitle: { type: \"string\", maxLength: 70 },\n    seoDescription: { type: \"string\", maxLength: 160 },\n  },\n});"
+      },
+      "relatedRules": [
+        "optimizely-cms11-legacy-api"
+      ],
       "category": "dxp",
       "guideType": "platform",
       "platforms": [
@@ -548,7 +1036,30 @@
     },
     {
       "id": "sitecore-xm-cloud-content-sdk",
+      "title": "Sitecore XM Cloud with Content SDK (@sitecore-content-sdk/nextjs)",
       "description": "Build Next.js App Router storefronts on Sitecore XM Cloud using @sitecore-content-sdk/nextjs, SitecoreClient, defineMiddleware, and Experience Edge.",
+      "overview": "Sitecore XM Cloud pairs SaaS content authoring (XM Cloud Pages Builder) with globally distributed Experience Edge GraphQL delivery. For modern Next.js applications, Sitecore replaces legacy @sitecore-jss/* plugins and Experience Editor chromes with @sitecore-content-sdk/nextjs—introducing unified configuration via defineConfig, a single SitecoreClient data service, declarative defineMiddleware, and generated .sitecore/component-map.ts registries.",
+      "whenToUse": [
+        "Starting any greenfield Next.js storefront or multi-site digital experience platform on Sitecore XM Cloud.",
+        "Migrating an existing Sitecore XM Cloud application from @sitecore-jss/sitecore-jss-nextjs to @sitecore-content-sdk/nextjs.",
+        "Implementing multi-site, multi-locale routing, redirects, and personalization middleware backed by Experience Edge.",
+        "Integrating XM Cloud Pages Builder visual editing with React Server Components (RSC) and Next.js App Router."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// sitecore.config.ts\nimport { defineConfig } from \"@sitecore-content-sdk/nextjs/config\";\n\nexport default defineConfig({\n  api: {\n    edge: {\n      contextId: process.env.SITECORE_EDGE_CONTEXT_ID || \"\",\n      clientContextId: process.env.NEXT_PUBLIC_SITECORE_EDGE_CONTEXT_ID,\n      edgeUrl:\n        process.env.NEXT_PUBLIC_SITECORE_EDGE_PLATFORM_HOSTNAME ||\n        \"https://edge-platform.sitecorecloud.io\",\n    },\n  },\n  defaultSite: process.env.NEXT_PUBLIC_SITECORE_SITE_NAME || \"main\",\n  defaultLanguage: \"en\",\n  multisite: {\n    enabled: true,\n    useCookieResolution: () => process.env.VERCEL_ENV === \"preview\",\n  },\n  redirects: {\n    enabled: true,\n    locales: [\"en\", \"fr-CA\", \"de-DE\"],\n  },\n});"
+      },
+      "relatedRules": [
+        "sitecore-legacy-jss",
+        "sitecore-legacy-xp-mvc"
+      ],
       "category": "dxp",
       "guideType": "platform",
       "platforms": [
@@ -568,7 +1079,29 @@
     },
     {
       "id": "adobe-commerce-dropins-mesh",
+      "title": "Adobe Commerce Drop-ins, API Mesh & App Builder",
       "description": "Deliver Adobe Commerce storefronts with @dropins/* components on Edge Delivery Services, API Mesh orchestration, and App Builder microservices.",
+      "overview": "Adobe's modern composable commerce architecture replaces monolithic PHP Luma themes and heavy React PWA Studio bundles with **Adobe Commerce Storefront Drop-ins (@dropins/*) running on AEM Edge Delivery Services (EDS), unified behind API Mesh for Adobe Developer App Builder, and extended off-core via App Builder serverless actions and Adobe I/O Events**. This separation preserves Adobe Commerce upgradeability while delivering near-100 Lighthouse storefront performance.",
+      "whenToUse": [
+        "Launching a modern Adobe Commerce (PaaS or Adobe Commerce as a Cloud Service) storefront using @dropins/* on Edge Delivery Services.",
+        "Migrating away from legacy Luma KnockoutJS/RequireJS themes or deprecated/maintenance-mode PWA Studio storefronts.",
+        "Federating Adobe Commerce GraphQL, Live Search, Catalog Service, and third-party ERP/PIM APIs behind a single edge API Mesh endpoint.",
+        "Extracting custom ERP integrations, tax/freight hooks, or asynchronous order workflows out of in-process PHP modules into App Builder microservices."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "javascript",
+        "code": "// scripts/initializers/cart.js\nimport { initializers } from \"@dropins/tools/initializer.js\";\nimport { initialize } from \"@dropins/storefront-cart\";\n\nexport default async function initializeCart() {\n  await initializers.mountImmediately(initialize, {\n    langDefinitions: {\n      default: {\n        \"Cart.Heading.title\": \"Shopping Cart\",\n      },\n    },\n    models: {},\n  });\n}"
+      },
+      "relatedRules": [
+        "adobe-commerce-legacy-rest-checkout"
+      ],
       "category": "commerce",
       "guideType": "platform",
       "platforms": [
@@ -589,7 +1122,27 @@
     },
     {
       "id": "commerce",
+      "title": "Composable & Enterprise Headless Commerce",
       "description": "Design headless commerce architectures with deterministic cart state machines, inventory and pricing integrity, PCI scope isolation, and order webhooks.",
+      "overview": "Headless commerce separates high-velocity storefront discovery (PDPs, PLPs, search, editorial landing pages) from transactional state (carts, promotions, tax, inventory allocation, payment capture, and ERP order fulfillment). When engineering teams cut corners by trusting client-supplied prices, calling PSPs without PCI SAQ-A isolation, or processing order webhooks without idempotency keys, businesses suffer oversold inventory, duplicate charges, and compliance audit failures. This discipline sets the engineering baseline across enterprise commerce stacks.",
+      "whenToUse": [
+        "Architecting the transactional boundary between a headless storefront (Next.js, React Router, AEM EDS) and a commerce engine.",
+        "Selecting and implementing platform patterns across {{ GUIDE_REF('shopify-hydrogen-storefront-functions') }}, {{ GUIDE_REF('commercetools-composable-checkout') }}, {{ GUIDE_REF('adobe-commerce-dropins-mesh') }}, or {{ GUIDE_REF('ordercloud-configured-commerce') }}.",
+        "Designing idempotent cart-to-order state transitions, BFF session minting, and asynchronous ERP/OMS webhook consumers.",
+        "Scoping PCI DSS 4.0 compliance boundaries for custom or embedded checkouts."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/commerce/cart-orchestrator.ts\nexport interface CartLineInput {\n  sku: string;\n  quantity: number;\n}\n\nexport interface AuthoritativeCart {\n  id: string;\n  version: number;\n  currency: string;\n  subtotalCents: number;\n  taxCents: number;\n  totalCents: number;\n  lines: Array<{ lineId: string; sku: string; quantity: number; unitPriceCents: number }>;\n}\n\nexport interface CommerceEnginePort {\n  getCart(cartId: string): Promise<AuthoritativeCart>;\n  addLine(cartId: string, expectedVersion: number, line: CartLineInput): Promise<AuthoritativeCart>;\n}\n\nexport async function addCartLineWithRetry(\n  port: CommerceEnginePort,\n  cartId: string,\n  line: CartLineInput,\n  maxRetries = 2\n): Promise<AuthoritativeCart> {\n  if (!Number.isInteger(line.quantity) || line.quantity <= 0 || line.quantity > 999) {"
+      },
+      "relatedRules": [],
       "category": "commerce",
       "guideType": "discipline",
       "platforms": [
@@ -611,7 +1164,29 @@
     },
     {
       "id": "commercetools-composable-checkout",
+      "title": "commercetools Composable Commerce & Checkout SDK",
       "description": "Implement commercetools Composable Commerce with @commercetools/platform-sdk, BFF Checkout Sessions, @commercetools/checkout-browser-sdk, and Extensions.",
+      "overview": "commercetools provides MACH-native headless commerce APIs alongside a managed Checkout layer (commercetools Checkout) that abstracts PSP integrations, 3DS, and PCI compliance. Enterprise builds combine @commercetools/platform-sdk in a server-side BFF for catalog, cart, and order orchestration with @commercetools/checkout-browser-sdk on the frontend—backed by server-minted Checkout Sessions (manage_sessions:{projectKey}), synchronous API Extensions, and asynchronous Subscriptions.",
+      "whenToUse": [
+        "Building a headless storefront on commercetools Composable Commerce using @commercetools/platform-sdk and @commercetools/ts-client.",
+        "Choosing between Complete Checkout (checkoutFlow) and Payment Only (paymentFlow) in @commercetools/checkout-browser-sdk.",
+        "Minting short-lived Checkout Sessions in a BFF so API credentials and manage_sessions scopes never touch browser JavaScript.",
+        "Enforcing synchronous pre-checkout stock/fraud checks (onSubmit hook + API Extensions) and asynchronous ERP order publishing (Subscriptions)."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/bff/commercetools/checkout-session.ts\nimport { ClientBuilder } from \"@commercetools/ts-client\";\nimport { createApiBuilderFromCtpClient } from \"@commercetools/platform-sdk\";\n\nconst projectKey = process.env.CTP_PROJECT_KEY!;\nconst region = process.env.CTP_REGION!; // e.g. \"us-central1.gcp\" or \"europe-west1.gcp\"\n\nconst ctpClient = new ClientBuilder()\n  .withProjectKey(projectKey)\n  .withClientCredentialsFlow({\n    host: `https://auth.${region}.commercetools.com`,\n    projectKey,\n    credentials: {\n      clientId: process.env.CTP_CLIENT_ID!,\n      clientSecret: process.env.CTP_CLIENT_SECRET!,\n    },\n    scopes: [`manage_orders:${projectKey}`, `manage_sessions:${projectKey}`],\n  })\n  .withHttpMiddleware({ host: `https://api.${region}.commercetools.com` })\n  .build();\n\nexport const apiRoot = createApiBuilderFromCtpClient(ctpClient).withProjectKey({ projectKey });\n\nexport async function createCheckoutSessionForCart(cartId: string, applicationKey: string): Promise<string> {\n  // 1. Validate cart exists and has line items via Platform SDK\n  const { body: cart } = await apiRoot.carts().withId({ ID: cartId }).get().execute();\n  if (!cart.lineItems.length) {\n    throw new Error(\"Cannot create checkout session for an empty cart\");"
+      },
+      "relatedRules": [
+        "commercetools-legacy-v1-sdk"
+      ],
       "category": "commerce",
       "guideType": "platform",
       "platforms": [
@@ -631,7 +1206,29 @@
     },
     {
       "id": "ordercloud-configured-commerce",
+      "title": "Sitecore OrderCloud & Optimizely Configured Commerce",
       "description": "Architect B2B and marketplace commerce on Sitecore OrderCloud using ordercloud-javascript-sdk and Integration Events, or Optimizely Configured Commerce Spire.",
+      "overview": "Complex B2B, distributor, and multi-vendor marketplace engagements require specialized capabilities—organization hierarchies, buyer approval rules, contract price schedules, and ERP-driven freight/tax calculation—that consumer D2C carts lack. In the Sitecore and Optimizely ecosystems, these workloads are served by Sitecore OrderCloud (ordercloud-javascript-sdk + Integration Events middleware) and Optimizely Configured Commerce (Spire React/TypeScript storefront + REST API v2 extensions).",
+      "whenToUse": [
+        "Implementing headless B2B/B2X or marketplace storefronts on Sitecore OrderCloud (api.ordercloud.io/v1).",
+        "Securing OrderCloud Integration Events (OrderCalculate, OrderSubmit, OpenIDConnect) via X-OC-Hash HMAC-SHA256 verification.",
+        "Building or extending Optimizely Configured Commerce storefronts using the modern Spire widget architecture and REST API v2 (/api/v2/).",
+        "Isolating B2B customer-specific pricing, credit limits, and ERP order submission behind authenticated BFF/middleware boundaries."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/ordercloud/client.ts\nimport { Configuration, Auth, Tokens } from \"ordercloud-javascript-sdk\";\n\nConfiguration.Set({\n  baseApiUrl: process.env.ORDERCLOUD_API_URL || \"https://api.ordercloud.io\",\n  timeoutInMilliseconds: 10_000,\n});\n\nexport async function authenticateSellerMiddleware(): Promise<string> {\n  const response = await Auth.ClientCredentials(\n    process.env.ORDERCLOUD_MIDDLEWARE_CLIENT_SECRET!,\n    process.env.ORDERCLOUD_MIDDLEWARE_CLIENT_ID!,\n    [\"OrderAdmin\", \"ProductReader\", \"BuyerReader\", \"OverrideUnitPrice\"]\n  );\n  return response.access_token;\n}\n\nexport function setScopedBuyerToken(buyerAccessToken: string): void {\n  // Prefer passing accessToken explicitly per SDK call in multi-user SSR: e.g., Me.Get({ accessToken })\n  Tokens.SetAccessToken(buyerAccessToken);\n}"
+      },
+      "relatedRules": [
+        "ordercloud-legacy-sdk-or-secret"
+      ],
       "category": "commerce",
       "guideType": "platform",
       "platforms": [
@@ -651,7 +1248,30 @@
     },
     {
       "id": "shopify-hydrogen-storefront-functions",
+      "title": "Shopify Hydrogen (React Router), Storefront Cart API & Shopify Functions",
       "description": "Build React Router storefronts on Shopify Hydrogen using Storefront Cart API, server-only delegate tokens, GraphQL Codegen, and Wasm Shopify Functions.",
+      "overview": "Shopify Hydrogen runs on React Router (v7+) across Shopify Oxygen or Node/edge runtimes, querying the Shopify Storefront GraphQL API directly from server loaders and actions. Modern Shopify architectures eliminate legacy Storefront Checkout mutations in favor of the Cart API (cartCreate, cartLinesAdd, cartBuyerIdentityUpdate), keep privileged storefront calls behind server-only delegate access tokens (Shopify-Storefront-Private-Token), and move custom discounting, bundling, and delivery rules into Shopify Functions compiled to WebAssembly (Wasm).",
+      "whenToUse": [
+        "Building a custom headless storefront with @shopify/hydrogen on React Router.",
+        "Migrating legacy Storefront API checkoutCreate / checkoutLineItemsAdd integrations to the modern Storefront Cart API.",
+        "Securing server-side Storefront API requests with buyer IP forwarding (oxygen-buyer-ip) and Shopify-Storefront-Private-Token.",
+        "Implementing custom B2B/D2C cart transforms, tiered discounts, or shipping/payment customizations using Wasm Shopify Functions."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// app/lib/context.ts\nimport { createStorefrontClient, createCartHandler, cartGetIdDefault, cartSetIdDefault } from \"@shopify/hydrogen\";\n\nexport async function createAppLoadContext(request: Request, env: Env, executionContext: ExecutionContext) {\n  const { storefront } = createStorefrontClient({\n    cache: await caches.open(\"hydrogen\"),\n    waitUntil: (p) => executionContext.waitUntil(p),\n    i18n: { language: \"EN\", country: \"US\" },\n    publicStorefrontToken: env.PUBLIC_STOREFRONT_API_TOKEN,\n    privateStorefrontToken: env.PRIVATE_STOREFRONT_API_TOKEN, // Server-only Shopify-Storefront-Private-Token\n    storeDomain: env.PUBLIC_STORE_DOMAIN,\n    storefrontId: env.PUBLIC_STOREFRONT_ID,\n    storefrontHeaders: {\n      requestGroupId: request.headers.get(\"request-id\"),\n      buyerIp: request.headers.get(\"oxygen-buyer-ip\") ?? request.headers.get(\"x-forwarded-for\"),\n      cookie: request.headers.get(\"cookie\"),\n    },\n  });\n\n  const cart = createCartHandler({\n    storefront,\n    getCartId: cartGetIdDefault(request.headers),\n    setCartId: cartSetIdDefault(),\n  });\n\n  return { storefront, cart, env };\n}"
+      },
+      "relatedRules": [
+        "shopify-deprecated-checkout-api",
+        "shopify-legacy-ajax-cart"
+      ],
       "category": "commerce",
       "guideType": "platform",
       "platforms": [
@@ -671,7 +1291,27 @@
     },
     {
       "id": "analytics",
+      "title": "Enterprise Analytics, Event Schemas, and Telemetry Architecture",
       "description": "Architect typed event contracts, client-to-server telemetry parity, transaction deduplication, and Core Web Vitals budgets for enterprise DXP and commerce analytics.",
+      "overview": "Modern digital experience and commerce platforms generate behavioral and transactional telemetry across edge middleware, browser runtimes, BFF APIs, and order-management webhooks. Treating analytics as an unversioned tag-manager afterthought causes schema drift, double-counted revenue, consent leaks, and degraded Interaction to Next Paint (INP) and Largest Contentful Paint (LCP). This discipline guide establishes engineering-owned event contracts, deterministic deduplication, server-side collection parity, and performance budgets across multi-team delivery engagements.",
+      "whenToUse": [
+        "Designing an event taxonomy and shared TypeScript telemetry contract for a new headless DXP or composable commerce storefront.",
+        "Reconciling discrepancies between client-side analytics sessions and backend order-management purchase records.",
+        "Establishing Core Web Vitals (INP, LCP, CLS) performance budgets and script-loading rules for third-party measurement SDKs.",
+        "Coordinating telemetry ownership across storefront, backend, data-engineering, and privacy teams—see {{ GUIDE_REF('non-coding-marops-boundary') }} and {{ GUIDE_REF('agency-delivery') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// packages/telemetry-contract/src/events.ts\nexport type ConsentState = {\n  analyticsStorage: 'granted' | 'denied';\n  adStorage: 'granted' | 'denied';\n  adUserData: 'granted' | 'denied';\n  adPersonalization: 'granted' | 'denied';\n  gpc: boolean;\n};\n\nexport interface CommerceItem {\n  item_id: string;\n  item_name: string;\n  item_brand?: string;\n  item_category?: string;\n  price: number;\n  quantity: number;\n  currency: string;\n  item_variant?: string;\n}\n\nexport type AnalyticsEvent =\n  | {\n      event: 'view_item';\n      event_id: string;\n      schema_version: '1.2.0';\n      occurred_at: string;\n      traceparent?: string;\n      payload: {"
+      },
+      "relatedRules": [],
       "category": "analytics",
       "guideType": "discipline",
       "platforms": [
@@ -693,7 +1333,30 @@
     },
     {
       "id": "ga4-datalayer-measurement-protocol",
+      "title": "GA4 Data Layer and Measurement Protocol v2",
       "description": "Implement typed GA4 gtag.js ecommerce dataLayer events and Measurement Protocol v2 server-side conversion tracking with session attribution and validation.",
+      "overview": "Google Analytics 4 (GA4) requires strict adherence to its ecommerce event schema on the client (gtag.js / dataLayer) and exact identifier placement (client_id, session_id, engagement_time_msec) on the server (Measurement Protocol v2). Because the production Measurement Protocol endpoint returns 204 No Content even for malformed payloads, engineering teams must pair typed client emitters with pre-release /debug/mp/collect validation and server-side purchase confirmation.",
+      "whenToUse": [
+        "Implementing GA4 ecommerce events (view_item, add_to_cart, begin_checkout, purchase) in a React, Next.js, or headless storefront.",
+        "Sending authoritative server-side purchase, refund, or offline lifecycle events via GA4 Measurement Protocol v2.",
+        "Preserving organic/session attribution on server-dispatched conversions by extracting and forwarding GA4 browser session identifiers.",
+        "Coordinating GA4 initialization with {{ GUIDE_REF('google-consent-mode-v2') }} and {{ GUIDE_REF('server-side-gtm-architecture') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/lib/analytics/ga4-datalayer.ts\nexport interface Ga4Item {\n  item_id: string;\n  item_name: string;\n  item_brand?: string;\n  item_category?: string;\n  item_variant?: string;\n  price: number;\n  quantity: number;\n  index?: number;\n}\n\ntype Ga4EcommerceEvent =\n  | { event: 'view_item'; ecommerce: { currency: string; value: number; items: Ga4Item[] } }\n  | { event: 'add_to_cart'; ecommerce: { currency: string; value: number; items: Ga4Item[] } }\n  | {\n      event: 'begin_checkout';\n      ecommerce: { currency: string; value: number; coupon?: string; items: Ga4Item[] };\n    }\n  | {\n      event: 'purchase';\n      ecommerce: {\n        transaction_id: string;\n        currency: string;\n        value: number;\n        tax?: number;\n        shipping?: number;\n        coupon?: string;"
+      },
+      "relatedRules": [
+        "universal-analytics-ua",
+        "datalayer-unhashed-pii"
+      ],
       "category": "analytics",
       "guideType": "platform",
       "platforms": [
@@ -712,7 +1375,27 @@
     },
     {
       "id": "rudderstack-snowplow-otel-events",
+      "title": "RudderStack, Snowplow Iglu Schemas, and OpenTelemetry Event Correlation",
       "description": "Implement RudderStack typed tracking, Snowplow self-describing Iglu schemas, and OpenTelemetry traceparent correlation across web and backend DXP pipelines.",
+      "overview": "Engineering-led DXP and commerce teams increasingly adopt warehouse-first event pipelines—RudderStack or Snowplow—alongside OpenTelemetry distributed tracing to own raw behavioral data in Snowflake, BigQuery, or Databricks without vendor lock-in. Combining strict schema governance (RudderStack Tracking Plans or Snowplow Iglu self-describing JSON Schemas) with W3C traceparent correlation unifies frontend user interactions with backend checkout and fulfillment traces.",
+      "whenToUse": [
+        "Building a warehouse-first behavioral analytics pipeline with RudderStack (@rudderstack/analytics-js, @rudderstack/rudder-sdk-node) or Snowplow (@snowplow/browser-tracker).",
+        "Enforcing strict schema validation at ingestion so malformed events are quarantined (bad rows) instead of corrupting downstream data models.",
+        "Correlating frontend clicks and checkout submissions with backend BFF and microservice OpenTelemetry spans via W3C traceparent.",
+        "Routing high-volume behavioral streams to both a data warehouse and a CDP—see {{ GUIDE_REF('cdp') }} and {{ GUIDE_REF('analytics') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "json",
+        "code": "{\n  \"$schema\": \"http://iglucentral.com/schemas/com.snowplowanalytics.self-desc/schema/jsonschema/1-0-0#\",\n  \"description\": \"Commerce product interaction validated by Snowplow Enrich\",\n  \"self\": {\n    \"vendor\": \"com.example.commerce\",\n    \"name\": \"product_added\",\n    \"format\": \"jsonschema\",\n    \"version\": \"1-0-0\"\n  },\n  \"type\": \"object\",\n  \"properties\": {\n    \"sku\": { \"type\": \"string\", \"minLength\": 1, \"maxLength\": 64 },\n    \"quantity\": { \"type\": \"integer\", \"minimum\": 1 },\n    \"unit_price\": { \"type\": \"number\", \"minimum\": 0 },\n    \"currency\": { \"type\": \"string\", \"pattern\": \"^[A-Z]{3}$\" },\n    \"traceparent\": { \"type\": \"string\", \"pattern\": \"^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$\" }\n  },\n  \"required\": [\"sku\", \"quantity\", \"unit_price\", \"currency\"],\n  \"additionalProperties\": false\n}"
+      },
+      "relatedRules": [],
       "category": "analytics",
       "guideType": "platform",
       "platforms": [
@@ -732,7 +1415,27 @@
     },
     {
       "id": "server-side-gtm-architecture",
+      "title": "Server-Side Google Tag Manager (sGTM) Architecture",
       "description": "Deploy server-side Google Tag Manager on a first-party subdomain or same-origin proxy with Transformations for PII redaction and Consent Mode v2 gcs/gcd forwarding.",
+      "overview": "Server-side Google Tag Manager (sGTM) moves third-party vendor script execution and network fan-out from the user's browser into a dedicated server container. When routed through a first-party domain (metrics.<domain>) or same-origin edge proxy (https://<domain>/metrics), sGTM reduces client JavaScript payloads, enforces centralized PII redaction via Transformations, and ensures downstream tags honor Google Consent Mode v2 (gcs and gcd) signals.",
+      "whenToUse": [
+        "Consolidating multiple browser telemetry pixels into a single first-party GA4 or Data Client HTTP stream to improve INP and LCP.",
+        "Enforcing server-side PII stripping or SHA-256 hashing before forwarding telemetry to third-party endpoints.",
+        "Preserving first-party analytics cookies under browser tracking protections (Safari ITP) via same-site DNS or edge-worker proxying.",
+        "Propagating Consent Mode v2 (gcs/gcd) state from browser CMPs into server-side vendor tags—paired with {{ GUIDE_REF('google-consent-mode-v2') }} and {{ GUIDE_REF('cmp-tcf-gpp-implementation') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// workers/sgtm-proxy.ts (Cloudflare Worker / Edge Proxy forwarding /metrics/* to sGTM)\nexport interface Env {\n  SGTM_ORIGIN: string; // e.g. \"https://sgtm-prod.internal.example.com\"\n}\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const incomingUrl = new URL(request.url);\n    if (!incomingUrl.pathname.startsWith('/metrics')) {\n      return fetch(request);\n    }\n\n    const upstreamUrl = new URL(env.SGTM_ORIGIN);\n    upstreamUrl.pathname = incomingUrl.pathname.replace(/^\\/metrics/, '') || '/';\n    upstreamUrl.search = incomingUrl.search;\n\n    const headers = new Headers(request.headers);\n    const clientIp = request.headers.get('CF-Connecting-IP');\n    if (clientIp) {\n      headers.set('X-Forwarded-For', clientIp);\n    }\n    // Preserve original host for sGTM Client host matching if configured\n    headers.set('X-Forwarded-Host', incomingUrl.host);\n\n    const upstreamReq = new Request(upstreamUrl.toString(), {\n      method: request.method,\n      headers,\n      body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,"
+      },
+      "relatedRules": [],
       "category": "analytics",
       "guideType": "platform",
       "platforms": [
@@ -753,7 +1456,29 @@
     },
     {
       "id": "adobe-aep-alloy-xdm",
+      "title": "Adobe Experience Platform Web SDK (@adobe/alloy), Edge Network, and XDM",
       "description": "Implement Adobe Experience Platform Web SDK (@adobe/alloy), Edge Network Datastreams, XDM schemas, identityMap, and ECID idMigrationEnabled replacing legacy Adobe libraries.",
+      "overview": "The Adobe Experience Platform (AEP) Web SDK (@adobe/alloy / alloy.js) consolidates Adobe Analytics, Adobe Target, Audience Manager, and Real-Time CDP into a single lightweight client library communicating with the Adobe Experience Platform Edge Network (edge.adobedc.net or a first-party CNAME). Sending standardized Experience Data Model (XDM) payloads through Edge Datastreams eliminates multi-library waterfalls (AppMeasurement.js, at.js, VisitorAPI.js) and moves vendor fan-out to Adobe's edge infrastructure.",
+      "whenToUse": [
+        "Greenfield or modernized Adobe Experience Cloud deployments sending behavioral and commerce data to AEP Real-Time CDP, Customer Journey Analytics (CJA), Adobe Analytics, or Adobe Target.",
+        "Migrating away from legacy AppMeasurement.js, at.js, and VisitorAPI.js (Visitor.getInstance) while preserving existing Experience Cloud IDs (ECIDs) via idMigrationEnabled.",
+        "Configuring XDM identityMap namespaces (ECID, Email, CRM_ID) with explicit authenticatedState flags.",
+        "Pairing AEP Edge Network collection with {{ GUIDE_REF('adobe-commerce-dropins-mesh') }} or {{ GUIDE_REF('aem-edge-delivery-services') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/lib/cdp/adobe-alloy.ts\nimport { createInstance, type AlloyInstance } from '@adobe/alloy';\n\nlet alloyInstance: AlloyInstance | null = null;\n\nexport async function initAdobeAlloy(params: {\n  datastreamId: string;\n  orgId: string;\n  edgeDomain?: string; // e.g. \"metrics.example.com\" (CNAME to edge.adobedc.net)\n  isMigratingFromLegacy: boolean;\n  initialConsent: 'in' | 'out' | 'pending';\n}): Promise<AlloyInstance> {\n  if (alloyInstance) return alloyInstance;\n\n  const alloy = createInstance({ name: 'alloy' });\n\n  await alloy('configure', {\n    datastreamId: params.datastreamId,\n    orgId: params.orgId,\n    ...(params.edgeDomain ? { edgeDomain: params.edgeDomain } : {}),\n    // Default-deny / pending until CMP updates consent\n    defaultConsent: params.initialConsent,\n    // Read/write legacy AMCV_<orgId> cookies only during migration window\n    idMigrationEnabled: params.isMigratingFromLegacy,\n    targetMigrationEnabled: params.isMigratingFromLegacy,\n    thirdPartyCookiesEnabled: false,\n    clickCollectionEnabled: true,\n    onBeforeEventSend: (content) => {"
+      },
+      "relatedRules": [
+        "adobe-legacy-analytics"
+      ],
       "category": "cdp",
       "guideType": "platform",
       "platforms": [
@@ -774,7 +1499,27 @@
     },
     {
       "id": "cdp",
+      "title": "Customer Data Platforms (CDP) and Identity Resolution Architecture",
       "description": "Design Customer Data Platform identity resolution, deterministic merge guardrails, first-party edge ingestion, and PII minimization for enterprise DXP and commerce systems.",
+      "overview": "An enterprise Customer Data Platform (CDP) unifies anonymous behavioral sessions with known customer profiles across storefronts, headless DXP apps, mobile clients, and backend commerce/CRM systems. Poorly designed identity rules silently merge unrelated shoppers on shared kiosks, corporate NATs, or unverified form inputs—exposing customer PII across sessions. This discipline guide defines deterministic identity stitching, merge guardrails, first-party edge ingestion, and consent-gated profile activation.",
+      "whenToUse": [
+        "Designing an identity graph hierarchy (anonymousId, customerId, hashed email, CRM ID) across multiple brands and touchpoints.",
+        "Preventing profile over-merging (\"megaprofiles\") caused by shared devices, guest checkouts, call-center impersonation, or unverified lead captures.",
+        "Establishing first-party edge ingestion proxies and BFF identity endpoints to protect profile continuity under browser ITP restrictions.",
+        "Selecting and integrating a representative CDP—see {{ GUIDE_REF('segment-protocols-unify-edge') }}, {{ GUIDE_REF('sitecore-cdp-cloud-sdk') }}, {{ GUIDE_REF('adobe-aep-alloy-xdm') }}, and {{ GUIDE_REF('optimizely-odp-identity') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// packages/identity-contract/src/identity-guardrails.ts\nexport type AuthState = 'authenticated' | 'ambiguous' | 'loggedOut';\n\nexport interface IdentityClaim {\n  namespace: 'customer_id' | 'email' | 'anonymous_id';\n  value: string;\n  authState: AuthState;\n}\n\nconst BLOCKED_PLACEHOLDER_VALUES = new Set([\n  'unknown',\n  'null',\n  'undefined',\n  'na',\n  'n/a',\n  'guest@example.com',\n  'test@test.com',\n]);\n\nexport function sanitizeIdentityClaims(claims: IdentityClaim[]): IdentityClaim[] {\n  return claims.filter((claim) => {\n    const normalized = claim.value.trim().toLowerCase();\n    if (normalized.length < 3) return false;\n    if (BLOCKED_PLACEHOLDER_VALUES.has(normalized)) return false;\n    // Prevent unverified emails from triggering deterministic profile merges\n    if (claim.namespace === 'email' && claim.authState !== 'authenticated') {\n      return false;\n    }"
+      },
+      "relatedRules": [],
       "category": "cdp",
       "guideType": "discipline",
       "platforms": [
@@ -795,7 +1540,29 @@
     },
     {
       "id": "optimizely-odp-identity",
+      "title": "Optimizely Data Platform (ODP) Identity and Real-Time Audiences",
       "description": "Implement Optimizely Data Platform (ODP) Web SDK, regional REST v3 and GraphQL endpoints, and Feature Experimentation sendOdpEvent identity stitching.",
+      "overview": "Optimizely Data Platform (ODP) serves as Optimizely's real-time CDP and audience engine, unifying behavioral web events, backend commerce orders, and Optimizely Feature Experimentation (@optimizely/optimizely-sdk) user identifiers. Production implementations must target the correct regional ODP API host (us1, eu1, or au1), move purchase events off the browser onto the ODP REST v3 API, and stitch fs_user_id experimentation keys via sendOdpEvent.",
+      "whenToUse": [
+        "Instrumenting client-side behavioral browsing events with the ODP Web SDK (zaius.event) under CMP consent gating.",
+        "Sending reliable server-side conversion, order, and customer-profile updates to ODP REST API v3 (/v3/events, /v3/profiles).",
+        "Querying Real-Time Audiences and customer attributes via ODP GraphQL (/v3/graphql).",
+        "Stitching fs_user_id identities from Optimizely Feature Experimentation (sendOdpEvent)—see {{ GUIDE_REF('optimizely-feature-experimentation') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/lib/cdp/optimizely-odp-browser.ts\ndeclare global {\n  interface Window {\n    zaius?: {\n      event: (type: string, data: Record<string, unknown>) => void;\n      customer: (identifiers: Record<string, string>, attributes?: Record<string, unknown>) => void;\n    };\n  }\n}\n\nexport function trackOdpProductView(productId: string, category?: string): void {\n  if (typeof window === 'undefined' || !window.zaius) return;\n  window.zaius.event('product', {\n    action: 'detail',\n    product_id: productId,\n    ...(category ? { category } : {}),\n  });\n}\n\nexport function identifyOdpCustomer(params: {\n  customerId: string;\n  email?: string;\n}): void {\n  if (typeof window === 'undefined' || !window.zaius) return;\n  window.zaius.customer({\n    customer_id: params.customerId,\n    ...(params.email ? { email: params.email } : {}),\n  });"
+      },
+      "relatedRules": [
+        "optimizely-odp-legacy-zaius"
+      ],
       "category": "cdp",
       "guideType": "platform",
       "platforms": [
@@ -814,7 +1581,29 @@
     },
     {
       "id": "segment-protocols-unify-edge",
+      "title": "Segment Analytics.js 2.0, Protocols, Unify, and Edge SDK",
       "description": "Implement Twilio Segment Analytics.js 2.0, Protocols Tracking Plans, Unify Profiles API lookups, and Cloudflare Workers edge proxying with sub-50ms state reads.",
+      "overview": "Twilio Segment pairs client-side collection (@segment/analytics-next) with schema enforcement (Protocols), identity resolution (Unify), real-time profile retrieval (Profiles API), and edge execution (Segment Edge SDK on Cloudflare Workers). Implementing Segment with a first-party proxy, consent middleware, and schema-enforced Tracking Plans prevents ad-blocker data loss while delivering <50ms profile state for edge personalization.",
+      "whenToUse": [
+        "Replacing legacy unproxied Segment v1 snippets (analytics.SNIPPET_VERSION=\"4.*\") with typed @segment/analytics-next (AnalyticsBrowser) and CMP consent gating.",
+        "Enforcing event schemas at ingestion with Segment Protocols Tracking Plans across web, mobile, and server sources.",
+        "Reading resolved customer traits and computed audiences at the edge via Workers KV / Segment Edge SDK or server-side Profiles API (profiles.segment.com).",
+        "Integrating Segment consent state with {{ GUIDE_REF('cmp-tcf-gpp-implementation') }} and {{ GUIDE_REF('edge-zero-flicker-experimentation') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/lib/cdp/segment-browser.ts\nimport { AnalyticsBrowser, type Plugin } from '@segment/analytics-next';\n\nexport interface ConsentSnapshot {\n  analytics: boolean;\n  advertising: boolean;\n}\n\nlet getConsentState: () => ConsentSnapshot = () => ({\n  analytics: false,\n  advertising: false,\n});\n\nconst consentGatePlugin: Plugin = {\n  name: 'CMP Consent Gate',\n  type: 'before',\n  version: '1.0.0',\n  isLoaded: () => true,\n  load: async () => undefined,\n  track: (ctx) => enforceConsent(ctx),\n  page: (ctx) => enforceConsent(ctx),\n  identify: (ctx) => enforceConsent(ctx),\n};\n\nfunction enforceConsent<T extends { event: { integrations?: Record<string, boolean> }; cancel: () => void }>(\n  ctx: T,\n): T {\n  const consent = getConsentState();"
+      },
+      "relatedRules": [
+        "segment-legacy-v1-snippet"
+      ],
       "category": "cdp",
       "guideType": "platform",
       "platforms": [
@@ -833,7 +1622,30 @@
     },
     {
       "id": "sitecore-cdp-cloud-sdk",
+      "title": "Sitecore CDP Integration with Cloud SDK and Engage SDK",
       "description": "Implement Sitecore CDP behavioral tracking and identity resolution using @sitecore-cloudsdk/core and events for XM Cloud versus @sitecore/engage for non-XM Cloud apps.",
+      "overview": "Sitecore offers two distinct client/server SDK families for streaming behavioral data and resolving customer profiles into Sitecore CDP: the Sitecore Cloud SDK (@sitecore-cloudsdk/core and @sitecore-cloudsdk/events) for Sitecore XM Cloud headless applications, and the standalone Sitecore Engage SDK (@sitecore/engage) for non-XM Cloud applications (such as legacy Sitecore XP, third-party CMS storefronts, or custom commerce portals). Mixing both SDKs in an XM Cloud app causes duplicate browser cookies (sc_{sitecoreEdgeContextId} vs bid_{clientKey}), split sessions, and broken personalization context.",
+      "whenToUse": [
+        "Implementing page views, custom Stream events, and identity calls in a Sitecore XM Cloud Next.js application using @sitecore-content-sdk/nextjs—paired with {{ GUIDE_REF('sitecore-xm-cloud-content-sdk') }}.",
+        "Integrating Sitecore CDP into a non-XM Cloud commerce storefront or external web portal using @sitecore/engage.",
+        "Modeling Sitecore CDP Guest Data Model identifiers (provider, id) and custom DATA / ORDER_CHECKOUT Stream API events.",
+        "Connecting CDP session context to {{ GUIDE_REF('sitecore-personalize-decision-models') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "tsx",
+        "code": "// src/components/SitecoreCloudSdkInit.tsx\n'use client';\n\nimport { useEffect, useRef } from 'react';\nimport { CloudSDK } from '@sitecore-cloudsdk/core/browser';\nimport '@sitecore-cloudsdk/events/browser';\n\ninterface Props {\n  edgeContextId: string;\n  siteName: string;\n  hasAnalyticsConsent: boolean;\n}\n\nexport function SitecoreCloudSdkInit({\n  edgeContextId,\n  siteName,\n  hasAnalyticsConsent,\n}: Props) {\n  const initialized = useRef(false);\n\n  useEffect(() => {\n    if (initialized.current || !hasAnalyticsConsent) return;\n    initialized.current = true;\n\n    CloudSDK({\n      sitecoreEdgeContextId: edgeContextId,\n      siteName,\n      enableBrowserCookie: true,"
+      },
+      "relatedRules": [
+        "sitecore-engage-with-xmcloud-cloudsdk",
+        "sitecore-cdp-legacy-boxever"
+      ],
       "category": "cdp",
       "guideType": "platform",
       "platforms": [
@@ -852,7 +1664,29 @@
     },
     {
       "id": "edge-zero-flicker-experimentation",
+      "title": "Edge Middleware and Zero-Flicker Experimentation with Vercel Flags SDK",
       "description": "Implement zero-flicker experimentation in Edge Middleware using deterministic bucketing and the Vercel Flags SDK flag() and precompute() pattern for static ISR pages.",
+      "overview": "Evaluating experiments in Edge Middleware before cache lookup eliminates visual flicker while preserving the performance benefits of Static Site Generation (SSG) and Incremental Static Regeneration (ISR). Using the Vercel Flags SDK (flags npm package), teams declare strongly typed flags with flag(), evaluate batches at the edge with precompute(), rewrite requests transparently to encoded static route segments, and keep target pages completely static.",
+      "whenToUse": [
+        "Running A/B tests or personalized landing/product pages on Next.js (App Router or SvelteKit) without sacrificing ISR/CDN caching or injecting client-side flicker.",
+        "Wiring third-party experimentation providers (LaunchDarkly, Optimizely, Statsig, Vercel Flags, Global Config) behind a unified server-only flag() abstraction (@flags-sdk/* adapters).",
+        "Migrating away from dynamic cookies()/headers() SSR opt-outs that disable static caching across entire marketing or catalog routes.",
+        "Pairing edge assignment with {{ GUIDE_REF('dxp-preview-and-revalidation') }} and {{ GUIDE_REF('personalization') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/flags.ts\nimport { dedupe, flag } from 'flags/next';\nimport { vercelAdapter } from '@flags-sdk/vercel';\nimport type { ReadonlyRequestCookies } from 'flags';\n\ninterface Entities {\n  visitor?: { bucketId: string; country?: string };\n}\n\nexport const identifyVisitor = dedupe(\n  ({ cookies, headers }: { cookies: ReadonlyRequestCookies; headers: Headers }): Entities => {\n    const bucketId = cookies.get('dxp_bucket_id')?.value ?? 'anonymous';\n    const country = headers.get('x-vercel-ip-country') ?? undefined;\n    return { visitor: { bucketId, country } };\n  },\n);\n\nexport const heroLayoutExperiment = flag<'control' | 'video-hero' | 'split-cta', Entities>({\n  key: 'hero-layout-experiment',\n  description: 'Zero-flicker homepage hero layout test',\n  defaultValue: 'control',\n  options: [\n    { value: 'control', label: 'Control' },\n    { value: 'video-hero', label: 'Video Hero' },\n    { value: 'split-cta', label: 'Split CTA' },\n  ],\n  adapter: vercelAdapter(),\n  identify: identifyVisitor,"
+      },
+      "relatedRules": [
+        "sync-ab-antiflicker-snippet"
+      ],
       "category": "personalization",
       "guideType": "pattern",
       "platforms": [
@@ -872,7 +1706,29 @@
     },
     {
       "id": "launchdarkly-feature-flags",
+      "title": "LaunchDarkly Feature Flags, Multi-Contexts, and Edge Stores",
       "description": "Implement LaunchDarkly @launchdarkly/node-server-sdk and edge store adapters with multi-kind LDContext evaluation, flag prerequisites, and metric tracking with flush.",
+      "overview": "LaunchDarkly (@launchdarkly/node-server-sdk v9+ and edge SDKs @launchdarkly/vercel-server-sdk / @launchdarkly/cloudflare-server-sdk) enables trunk-based progressive delivery, multi-tenant targeting, prerequisites, and experimentation metric tracking. Modern implementations replace legacy single-user objects with Multi-Contexts (LDContext), connect serverless/edge runtimes to Edge Store Adapters (Vercel Edge Config or Cloudflare Workers KV), and explicitly flush events before short-lived workers terminate.",
+      "whenToUse": [
+        "Implementing server-side or edge feature flags, kill switches, and progressive percentage rollouts in Node.js, Next.js, or Cloudflare Workers.",
+        "Targeting across multiple entity dimensions simultaneously (e.g., user + organization + tenant + device) via LaunchDarkly Multi-Contexts.",
+        "Modeling Flag Prerequisites (requiring parent infrastructure flags to be enabled before child UI flags evaluate) and Migration Flags (createMigration).",
+        "Evaluating flags in zero-flicker edge middleware via {{ GUIDE_REF('edge-zero-flicker-experimentation') }} and @flags-sdk/launchdarkly."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/server/flags/launchdarkly-node.ts\nimport * as ld from '@launchdarkly/node-server-sdk';\n\nlet ldClient: ld.LDClient | null = null;\n\nexport async function getLaunchDarklyClient(): Promise<ld.LDClient> {\n  if (!ldClient) {\n    ldClient = ld.init(process.env.LAUNCHDARKLY_SDK_KEY!, {\n      sendEvents: true,\n      privateAttributes: ['email', 'ip'],\n    });\n    await ldClient.waitForInitialization({ timeout: 3 });\n  }\n  return ldClient;\n}\n\nexport function buildMultiContext(input: {\n  userId: string;\n  email?: string;\n  tenantId: string;\n  planTier: string;\n  locale: string;\n}): ld.LDContext {\n  return {\n    kind: 'multi',\n    user: {\n      key: input.userId,\n      ...(input.email ? { email: input.email } : {}),"
+      },
+      "relatedRules": [
+        "launchdarkly-legacy-v1-sdk"
+      ],
       "category": "personalization",
       "guideType": "platform",
       "platforms": [
@@ -892,7 +1748,28 @@
     },
     {
       "id": "optimizely-feature-experimentation",
+      "title": "Optimizely Feature Experimentation SDK v6+ Architecture",
       "description": "Implement Optimizely Feature Experimentation Node/Edge SDK v6+ with modular config managers, .decide(), userContext.trackEvent(), Local Holdouts, and ODP audiences.",
+      "overview": "Optimizely Feature Experimentation (@optimizely/optimizely-sdk v6+) provides full-stack feature flags, A/B experiments, targeted rollouts, Local Holdouts, and real-time ODP audience qualification. Version 6+ replaces legacy monolithic createInstance options with modular managers (createPollingProjectConfigManager, createBatchEventProcessor, createOdpManager) and moves conversion tracking onto userContext.trackEvent().",
+      "whenToUse": [
+        "Running server-side or edge A/B experiments and multi-variable feature flags in Node.js (>= 18), Next.js BFFs, or edge workers.",
+        "Evaluating Optimizely Data Platform (ODP) Real-Time Audiences inside feature flag targeting rules via fetchQualifiedSegments().",
+        "Enforcing Local Holdouts and mutual exclusion groups across multi-squad commerce experiments—paired with {{ GUIDE_REF('personalization') }} and {{ GUIDE_REF('optimizely-odp-identity') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/server/experimentation/optimizely-client.ts\nimport {\n  createInstance,\n  createPollingProjectConfigManager,\n  createBatchEventProcessor,\n  createOdpManager,\n  type OptimizelyClient,\n} from '@optimizely/optimizely-sdk';\n\nlet clientPromise: Promise<OptimizelyClient> | null = null;\n\nexport function getOptimizelyClient(): Promise<OptimizelyClient> {\n  if (!clientPromise) {\n    clientPromise = (async () => {\n      const configManager = createPollingProjectConfigManager({\n        sdkKey: process.env.OPTIMIZELY_FX_SDK_KEY!,\n        autoUpdate: true,\n        updateInterval: 60_000, // 60s datafile poll interval\n      });\n\n      const eventProcessor = createBatchEventProcessor({\n        batchSize: 20,\n        flushInterval: 1000,\n      });\n\n      const odpManager = createOdpManager({\n        segmentsCacheSize: 10_000,\n        segmentsCacheTimeout: 600_000, // 10 min ODP segment cache"
+      },
+      "relatedRules": [
+        "optimizely-legacy-web-sync-snippet"
+      ],
       "category": "personalization",
       "guideType": "platform",
       "platforms": [
@@ -911,7 +1788,27 @@
     },
     {
       "id": "personalization",
+      "title": "Personalization, Feature Flagging, and A/B Experimentation Architecture",
       "description": "Engineer zero-flicker personalization and A/B experimentation with deterministic bucketing, SRM prevention, mutual exclusion holdouts, and timeout fallbacks.",
+      "overview": "Client-side personalization scripts that hide the page until remote rules evaluate destroy Largest Contentful Paint (LCP) and inject jarring layout shifts (CLS). Enterprise DXP and commerce teams must evaluate experiments and feature flags deterministically on the server or network edge before HTML reaches the browser, while guarding statistical validity against Sample Ratio Mismatch (SRM), interaction contamination, and upstream API timeouts.",
+      "whenToUse": [
+        "Establishing architectural standards for A/B testing, targeted personalization, and progressive feature rollouts across headless DXP and commerce storefronts.",
+        "Replacing legacy client-side anti-flicker snippets (opacity: 0 / async-hide) with edge or server evaluation—see {{ GUIDE_REF('edge-zero-flicker-experimentation') }}.",
+        "Designing statistical guardrails (SRM monitoring, mutual-exclusion groups, global holdouts, A/A verification) before scaling experimentation across multiple squads.",
+        "Selecting and integrating {{ GUIDE_REF('optimizely-feature-experimentation') }}, {{ GUIDE_REF('sitecore-personalize-decision-models') }}, or {{ GUIDE_REF('launchdarkly-feature-flags') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// packages/experimentation-core/src/bucketing.ts\nimport { createHash } from 'node:crypto';\n\nexport function deterministicBucket(\n  experimentKey: string,\n  subjectId: string,\n  totalBuckets = 10000,\n): number {\n  const digest = createHash('sha256')\n    .update(`${experimentKey}:${subjectId}`)\n    .digest();\n  // Read unsigned 32-bit integer for uniform distribution across [0, totalBuckets)\n  const value = digest.readUInt32BE(0);\n  return value % totalBuckets;\n}\n\nexport function assignVariation<T extends string>(\n  experimentKey: string,\n  subjectId: string,\n  allocations: ReadonlyArray<{ key: T; weight: number }>,\n): T | null {\n  const bucket = deterministicBucket(experimentKey, subjectId, 10000);\n  let cursor = 0;\n  for (const item of allocations) {\n    cursor += item.weight;\n    if (bucket < cursor) return item.key;\n  }\n  return null;"
+      },
+      "relatedRules": [],
       "category": "personalization",
       "guideType": "discipline",
       "platforms": [
@@ -932,7 +1829,27 @@
     },
     {
       "id": "sitecore-personalize-decision-models",
+      "title": "Sitecore Personalize Decision Models and Cloud SDK Integration",
       "description": "Architect Sitecore Personalize Decision Models, Decision Tables, Programmables, and interactive experiences using @sitecore-cloudsdk/personalize for server and browser apps.",
+      "overview": "Sitecore Personalize executes real-time Decision Models combining Programmables (server-side sandboxed JavaScript over Guest Context), Decision Tables, and external Data Systems to return tailored offers or variant payloads via Interactive / Full-Stack and Triggered Experiences. In modern Sitecore XM Cloud Next.js architectures, developers invoke these flows cleanly using @sitecore-cloudsdk/personalize on the server (Next.js middleware / Server Components) or browser without shipping heavy DOM-patching scripts.",
+      "whenToUse": [
+        "Executing Sitecore Personalize Interactive/Full-Stack Experiences or Decision Models from Next.js Middleware or Server Components via @sitecore-cloudsdk/personalize/server.",
+        "Authoring Programmable JavaScript nodes and Decision Tables that evaluate Sitecore CDP guest context, sessions, and dataExtensions.",
+        "Triggering downstream Triggered Experiences when behavioral or order milestones occur in Sitecore CDP.",
+        "Pairing XM Cloud component personalization with {{ GUIDE_REF('sitecore-xm-cloud-content-sdk') }} and {{ GUIDE_REF('sitecore-cdp-cloud-sdk') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/middleware.ts (XM Cloud Next.js server-side personalization)\nimport { NextResponse, type NextRequest } from 'next/server';\nimport { CloudSDK } from '@sitecore-cloudsdk/core/server';\nimport { personalize } from '@sitecore-cloudsdk/personalize/server';\n\nexport async function middleware(request: NextRequest) {\n  const response = NextResponse.next();\n\n  try {\n    await CloudSDK(request, response, {\n      siteName: process.env.SITECORE_SITE_NAME!,\n      sitecoreEdgeContextId: process.env.SITECORE_EDGE_CONTEXT_ID!,\n      enableServerCookie: true,\n    })\n      .addPersonalize({ enablePersonalizeCookie: true })\n      .initialize();\n\n    const decision = await Promise.race([\n      personalize(request, {\n        channel: 'WEB',\n        currency: 'USD',\n        friendlyId: 'pdp_loyalty_offer_flow',\n        params: {\n          pageType: 'pdp',\n        },\n      }),\n      new Promise<null>((_, reject) =>\n        setTimeout(() => reject(new Error('Sitecore Personalize timeout')), 200),"
+      },
+      "relatedRules": [],
       "category": "personalization",
       "guideType": "platform",
       "platforms": [
@@ -952,7 +1869,29 @@
     },
     {
       "id": "cmp-tcf-gpp-implementation",
+      "title": "CMP Script Gating, IAB TCF v2.2 & IAB GPP Implementation",
       "description": "Implement OneTrust, Cookiebot, and Usercentrics script gating alongside IAB TCF v2.2 (__tcfapi) and IAB Global Privacy Platform (__gpp) multi-jurisdiction consent APIs.",
+      "overview": "Enterprise digital experience platforms integrate Consent Management Platforms (CMPs) such as OneTrust, Cookiebot, or Usercentrics to govern script execution and broadcast standardized privacy signals via IAB TCF v2.2 (tcfapi) for EEA/UK GDPR and IAB Global Privacy Platform (gpp) for multi-jurisdiction US state and global frameworks. A clean wrapper isolates vendor-specific CMP callbacks behind standardized listeners and prevents render-blocking script loads.",
+      "whenToUse": [
+        "Integrating OneTrust, Cookiebot, or Usercentrics into a Next.js, headless DXP, or composable commerce storefront.",
+        "Capturing IAB TCF v2.2 tcString and purpose consents via window.__tcfapi (addEventListener) for downstream tags and server-side processing.",
+        "Reading IAB GPP (window.__gpp) gppString and applicableSections for US multi-state privacy compliance (CA, VA, CO, CT, UT, etc.).",
+        "Gating third-party SDKs (CDP, analytics, chat, personalization) so they never execute or write storage before consent is resolved."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/privacy/consent-gated-loader.ts\ntype ConsentCategory = 'analytics' | 'advertising' | 'personalization';\n\ninterface GatedScriptOptions {\n  id: string;\n  src: string;\n  requiredCategory: ConsentCategory;\n  currentConsent: Record<ConsentCategory, boolean>;\n}\n\nconst loadedScripts = new Set<string>();\n\nexport function loadScriptIfConsented(opts: GatedScriptOptions): Promise<void> {\n  if (!opts.currentConsent[opts.requiredCategory]) {\n    return Promise.resolve();\n  }\n  if (loadedScripts.has(opts.id) || document.getElementById(opts.id)) {\n    return Promise.resolve();\n  }\n\n  return new Promise((resolve, reject) => {\n    const script = document.createElement('script');\n    script.id = opts.id;\n    script.src = opts.src;\n    script.async = true;\n    script.onload = () => {\n      loadedScripts.add(opts.id);\n      resolve();"
+      },
+      "relatedRules": [
+        "unconsented-third-party-pixel"
+      ],
       "category": "privacy",
       "guideType": "pattern",
       "platforms": [
@@ -973,7 +1912,28 @@
     },
     {
       "id": "google-consent-mode-v2",
+      "title": "Google Consent Mode v2 Implementation",
       "description": "Configure Google Consent Mode v2 with ad_storage, analytics_storage, ad_user_data, ad_personalization, wait_for_update, Basic vs Advanced modes, and sGTM signal forwarding.",
+      "overview": "Google Consent Mode v2 communicates user consent choices for storage and data processing to Google tags (gtag.js, GTM, and server-side GTM) using four core signals: ad_storage, analytics_storage, ad_user_data, and ad_personalization. Proper initialization requires synchronous default-deny setup before any Google tag loads, paired with explicit Basic vs. Advanced mode selection approved by legal counsel.",
+      "whenToUse": [
+        "Deploying GA4, Google Tag Manager (GTM), or server-side GTM (sGTM) on sites serving users in the EEA, UK, or global jurisdictions requiring granular consent gating.",
+        "Upgrading legacy Google Consent Mode v1 implementations that lack ad_user_data and ad_personalization.",
+        "Eliminating race conditions between asynchronous CMP initialization and early gtag('config', ...) or pageview triggers."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// app/components/ConsentModeBootstrap.tsx (Next.js App Router / SSR Head)\nexport function getConsentModeInitScript(regionDefaultDenied: string[]): string {\n  const eeaRegions = JSON.stringify(regionDefaultDenied);\n\n  return `\n    window.dataLayer = window.dataLayer || [];\n    function gtag(){dataLayer.push(arguments);}\n\n    // 1. Default-deny for EEA/UK and regulated regions\n    gtag('consent', 'default', {\n      'ad_storage': 'denied',\n      'analytics_storage': 'denied',\n      'ad_user_data': 'denied',\n      'ad_personalization': 'denied',\n      'functionality_storage': 'denied',\n      'personalization_storage': 'denied',\n      'security_storage': 'granted',\n      'region': ${eeaRegions},\n      'wait_for_update': 500\n    });\n\n    // 2. Fallback global default (set to 'denied' if applying strict global opt-in)\n    gtag('consent', 'default', {\n      'ad_storage': 'denied',\n      'analytics_storage': 'denied',\n      'ad_user_data': 'denied',\n      'ad_personalization': 'denied',\n      'wait_for_update': 500"
+      },
+      "relatedRules": [
+        "gtag-missing-consent-v2"
+      ],
       "category": "privacy",
       "guideType": "platform",
       "platforms": [
@@ -992,7 +1952,29 @@
     },
     {
       "id": "gpc-ccpa-gdpr-technical-enforcement",
+      "title": "GPC, CCPA/CPRA & GDPR Technical Enforcement",
       "description": "Enforce Sec-GPC HTTP headers and navigator.globalPrivacyControl signals at the edge and server-side APIs for CCPA/CPRA opt-out and GDPR opt-in compliance.",
+      "overview": "Global Privacy Control (GPC) is a legally binding opt-out signal under CCPA/CPRA and multiple US state privacy statutes, transmitted via both the HTTP request header Sec-GPC: 1 and the browser DOM property navigator.globalPrivacyControl === true. Treating GPC and regional GDPR/CCPA rules as first-class signals in Edge Middleware and server-side APIs prevents non-compliant CDP profile merges, CRM sharing, and Measurement Protocol dispatches.",
+      "whenToUse": [
+        "Enforcing Sec-GPC: 1 and navigator.globalPrivacyControl across storefronts, landing pages, and API routes.",
+        "Implementing server-side consent verification before forwarding events to CDPs, CRMs, or GA4 Measurement Protocol.",
+        "Honoring legally mandated frictionless opt-outs under CCPA/CPRA without forcing users to re-click a cookie banner.",
+        "Publishing the W3C GPC support resource (/.well-known/gpc.json) on enterprise domains."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// middleware.ts (Edge Middleware pattern)\nimport { NextRequest, NextResponse } from 'next/server';\n\nconst EEA_UK_COUNTRIES = new Set([\n  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',\n  'HU', 'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU', 'MT', 'NL', 'NO', 'PL',\n  'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB', 'CH',\n]);\n\nexport function privacyEdgeMiddleware(req: NextRequest): NextResponse {\n  const gpcHeader = req.headers.get('sec-gpc') === '1';\n  const country = (req.headers.get('x-vercel-ip-country') ?? req.headers.get('cf-ipcountry') ?? '').toUpperCase();\n  const isOptInJurisdiction = country === '' || EEA_UK_COUNTRIES.has(country);\n\n  const requestHeaders = new Headers(req.headers);\n  requestHeaders.set('x-privacy-gpc', gpcHeader ? '1' : '0');\n  requestHeaders.set('x-privacy-regime', isOptInJurisdiction ? 'opt-in' : 'opt-out');\n\n  const response = NextResponse.next({\n    request: { headers: requestHeaders },\n  });\n\n  // Expose GPC recognition status to client scripts without setting tracking identifiers\n  response.headers.set('Vary', 'Sec-GPC');\n  return response;\n}"
+      },
+      "relatedRules": [
+        "legacy-dnt-without-sec-gpc"
+      ],
       "category": "privacy",
       "guideType": "pattern",
       "platforms": [
@@ -1012,7 +1994,27 @@
     },
     {
       "id": "privacy",
+      "title": "Privacy Engineering & Consent Enforcement Architecture",
       "description": "Implement default-deny tag gating, server-side consent propagation, cross-subdomain persistence, and DSAR deletion orchestration across DXP, CDP, and CRM stacks.",
+      "overview": "Privacy engineering in modern composable digital experience stacks requires deterministic technical enforcement at every boundary—browser, edge middleware, server-side tag container, CDP, and CRM—rather than relying solely on UI banners. Default-deny initialization, immutable consent receipts, and automated deletion workflows ensure legal compliance without degrading Core Web Vitals or breaking downstream telemetry.",
+      "whenToUse": [
+        "Architecting consent and privacy controls across a multi-brand, multi-locale composable DXP and commerce storefront.",
+        "Enforcing regional defaults (opt-in for EEA/UK under GDPR; opt-out and Sec-GPC handling for California and US states under CCPA/CPRA).",
+        "Propagating user consent state consistently from a Consent Management Platform (CMP) to client-side tags, server-side GTM, CDPs, and CRM webhooks.",
+        "Designing end-to-end Data Subject Access Request (DSAR) deletion pipelines across integrated Martech systems."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/privacy/consent-contract.ts\nexport type ConsentDecision = 'granted' | 'denied';\n\nexport interface NormalizedConsentState {\n  version: number;\n  updatedAt: string;\n  jurisdiction: 'EEA_UK' | 'US_OPT_OUT' | 'GLOBAL';\n  gpcActive: boolean;\n  purposes: {\n    essential: true;\n    analytics: ConsentDecision;\n    advertising: ConsentDecision;\n    adUserData: ConsentDecision;\n    adPersonalization: ConsentDecision;\n    personalization: ConsentDecision;\n  };\n  rawSignals: {\n    tcfString?: string;\n    gppString?: string;\n    cmpConsentId?: string;\n  };\n}\n\nexport function canDispatchServerEvent(\n  consent: NormalizedConsentState,\n  channel: 'analytics' | 'cdp_advertising' | 'personalization'\n): boolean {\n  if (channel === 'analytics') {"
+      },
+      "relatedRules": [],
       "category": "privacy",
       "guideType": "discipline",
       "platforms": [
@@ -1036,7 +2038,26 @@
     },
     {
       "id": "crm-integrations",
+      "title": "Enterprise CRM & Marketing Automation Integrations",
       "description": "Design resilient CRM and marketing automation integrations using HMAC webhook verification, transactional outboxes, idempotency keys, rate-limit backoff, and PII allowlisting.",
+      "overview": "Engineering CRM and marketing automation integrations in a composable DXP or commerce architecture requires strict isolation between customer-facing request paths and third-party CRM rate limits or outages. Using verified webhooks, transactional outbox queues, idempotent delivery, and consent-gated PII allowlists guarantees reliable lead capture and event synchronization without dropping data or blocking storefront checkouts.",
+      "whenToUse": [
+        "Connecting headless DXP forms, gated resource downloads, or commerce order events to HubSpot, Adobe Marketo Engage, or Salesforce Marketing Cloud (SFMC).",
+        "Building bidirectional synchronization pipelines (outbound lead/event pushes and inbound CRM webhook consumers).",
+        "Replacing fragile direct-from-browser CRM posts or synchronous API calls inside checkout/form handlers with durable server-side queues."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/crm/outbox-dispatcher.ts\nimport { createHmac, timingSafeEqual } from 'node:crypto';\n\nexport interface CrmSyncJob {\n  idempotencyKey: string;\n  tenantId: string;\n  provider: 'hubspot' | 'marketo' | 'sfmc';\n  eventType: 'lead_captured' | 'order_placed' | 'consent_updated';\n  consentVerified: boolean;\n  payload: Record<string, unknown>;\n}\n\n// Strict PII allowlist per event type to prevent accidental leakage of payment/auth secrets\nconst ALLOWED_FIELDS: Record<CrmSyncJob['eventType'], readonly string[]> = {\n  lead_captured: ['email', 'firstName', 'lastName', 'company', 'country', 'locale', 'formId', 'utmSource', 'utmMedium'],\n  order_placed: ['contactKey', 'orderId', 'currency', 'totalAmount', 'locale'],\n  consent_updated: ['email', 'gpcActive', 'marketingOptIn', 'updatedAt'],\n};\n\nexport function sanitizeCrmPayload(\n  eventType: CrmSyncJob['eventType'],\n  rawInput: Record<string, unknown>\n): Record<string, unknown> {\n  const allowlist = new Set(ALLOWED_FIELDS[eventType]);\n  const sanitized: Record<string, unknown> = {};\n  for (const [key, value] of Object.entries(rawInput)) {\n    if (allowlist.has(key) && value !== undefined) {\n      sanitized[key] = value;"
+      },
+      "relatedRules": [],
       "category": "crm-integrations",
       "guideType": "discipline",
       "platforms": [
@@ -1057,7 +2078,29 @@
     },
     {
       "id": "hubspot-crm-forms-webhooks",
+      "title": "HubSpot CRM, Forms v3 & Webhook Integrations",
       "description": "Integrate HubSpot using date-versioned CRM APIs (2026-03+), Service Keys vs Projects Private Apps, Forms Definition and Submissions v3 APIs, and X-HubSpot-Signature-v3 verification.",
+      "overview": "Modern HubSpot integrations target date-based API versioning (2026-03+), replace legacy UI-created private apps and hapikey authentication with HubSpot Service Keys or Projects-based Private Apps, distinguish strictly between Forms Definition and Forms Submissions v3 endpoints, and validate inbound webhooks using X-HubSpot-Signature-v3.",
+      "whenToUse": [
+        "Reading or upserting CRM objects (contacts, companies, deals) via HubSpot's date-versioned REST APIs (2026-03 and later).",
+        "Fetching headless form schemas from the Forms Definition API and submitting lead payloads server-side to the Forms Submissions API.",
+        "Choosing between HubSpot Service Keys and CLI-managed Developer Projects (platformVersion: \"2026.03\"+) for authentication.",
+        "Verifying inbound HubSpot webhook deliveries with X-HubSpot-Signature-v3."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/hubspot/crm-client.ts\nconst HUBSPOT_API_VERSION = '2026-03';\nconst HUBSPOT_BASE = `https://api.hubapi.com/crm/objects/${HUBSPOT_API_VERSION}`;\n\nexport interface HubSpotContactInput {\n  email: string;\n  firstname?: string;\n  lastname?: string;\n  lifecyclestage?: string;\n}\n\nexport async function searchContactByEmail(\n  email: string,\n  bearerToken: string\n): Promise<{ id: string; properties: Record<string, string | null> } | null> {\n  const response = await fetch(`${HUBSPOT_BASE}/contacts/search`, {\n    method: 'POST',\n    headers: {\n      Authorization: `Bearer ${bearerToken}`,\n      'Content-Type': 'application/json',\n    },\n    body: JSON.stringify({\n      filterGroups: [\n        {\n          filters: [{ propertyName: 'email', operator: 'EQ', value: email }],\n        },\n      ],\n      properties: ['email', 'firstname', 'lastname'],"
+      },
+      "relatedRules": [
+        "hubspot-legacy-hapikey"
+      ],
       "category": "crm-integrations",
       "guideType": "platform",
       "platforms": [
@@ -1075,7 +2118,28 @@
     },
     {
       "id": "marketo-engage-rest-integrations",
+      "title": "Adobe Marketo Engage REST Integrations",
       "description": "Implement Adobe Marketo Engage REST integrations (/rest/v1/leads.json, submitForm.json) with OAuth token caching, 10-concurrency and 100-req/20s queuing, and HTTP 200 error inspection.",
+      "overview": "Adobe Marketo Engage enforces strict instance-wide REST API limits—a maximum of 10 concurrent connections, 100 API calls per 20 seconds, and a default 50,000 daily API call quota—and routinely returns HTTP 200 OK with success: false in the JSON body when rate limits or validation failures occur. Reliable agency architectures isolate Marketo behind a centralized server-side token cache and concurrency-bounded queue.",
+      "whenToUse": [
+        "Capturing leads from headless DXP forms via /rest/v1/leads/submitForm.json or upserting person records via /rest/v1/leads.json.",
+        "Centralizing Marketo OAuth2 (client_credentials) token reuse across multiple microservices or serverless functions.",
+        "Preventing 606 (rate limit) and 615 (concurrency limit) errors during traffic spikes or batch CRM synchronizations."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/marketo/token-provider.ts\ninterface MarketoTokenResponse {\n  access_token: string;\n  token_type: 'bearer';\n  expires_in: number;\n  scope: string;\n}\n\ninterface CachedToken {\n  accessToken: string;\n  expiresAtMs: number;\n}\n\nexport class MarketoTokenProvider {\n  private cache: CachedToken | null = null;\n  private inflightRefresh: Promise<string> | null = null;\n  private readonly identityUrl: string;\n  private readonly clientId: string;\n  private readonly clientSecret: string;\n\n  constructor(config: { munchkinId: string; clientId: string; clientSecret: string }) {\n    this.identityUrl = `https://${config.munchkinId}.mktorest.com/identity/oauth/token`;\n    this.clientId = config.clientId;\n    this.clientSecret = config.clientSecret;\n  }\n\n  async getAccessToken(forceRefresh = false): Promise<string> {\n    if (!forceRefresh && this.cache && Date.now() < this.cache.expiresAtMs - 120_000) {"
+      },
+      "relatedRules": [
+        "marketo-legacy-soap-or-unbounded"
+      ],
       "category": "crm-integrations",
       "guideType": "platform",
       "platforms": [
@@ -1093,7 +2157,29 @@
     },
     {
       "id": "salesforce-marketing-cloud-apis",
+      "title": "Salesforce Marketing Cloud Engagement APIs",
       "description": "Implement Salesforce Marketing Cloud Engagement integrations using OAuth2 /v2/token, REST Transactional Messaging, Journey Builder API Events, Data Extensions rowsets, and explicit SOAP boundaries.",
+      "overview": "Salesforce Marketing Cloud (SFMC) Engagement integrations combine tenant-specific OAuth2 /v2/token authentication with REST APIs for Transactional Messaging (/messaging/v1/), Journey Builder API Events (/interaction/v1/events), and Data Extensions (/hub/v1/dataevents/key:{key}/rowset), while strictly confining legacy SOAP (/Service.asmx) calls to metadata or subscriber operations that lack REST parity.",
+      "whenToUse": [
+        "Dispatching real-time transactional notifications (order confirmations, password resets, shipping updates) from commerce or DXP backends via SFMC Transactional Messaging API.",
+        "Triggering Journey Builder entry events on verified user actions or commerce state transitions.",
+        "Upserting customer or order rows into SFMC Data Extensions synchronously or asynchronously.",
+        "Determining when an integration legitimately requires the legacy SOAP API versus modern REST endpoints."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/sfmc/auth-client.ts\ninterface SfmcTokenResponse {\n  access_token: string;\n  token_type: 'Bearer';\n  expires_in: number;\n  rest_instance_url: string;\n  soap_instance_url: string;\n}\n\nexport class SfmcAuthClient {\n  private cached: { token: string; restBase: string; expiresAtMs: number } | null = null;\n  private inflight: Promise<{ token: string; restBase: string }> | null = null;\n\n  constructor(\n    private readonly config: {\n      authSubdomainUrl: string; // e.g., https://mcxxxxxx.auth.marketingcloudapis.com\n      clientId: string;\n      clientSecret: string;\n      accountId?: string; // Business Unit MID\n    }\n  ) {}\n\n  async getSession(): Promise<{ token: string; restBase: string }> {\n    if (this.cached && Date.now() < this.cached.expiresAtMs - 90_000) {\n      return { token: this.cached.token, restBase: this.cached.restBase };\n    }\n    if (this.inflight) return this.inflight;"
+      },
+      "relatedRules": [
+        "sfmc-legacy-v1-auth-or-soap"
+      ],
       "category": "crm-integrations",
       "guideType": "platform",
       "platforms": [
@@ -1111,7 +2197,28 @@
     },
     {
       "id": "first-party-attribution-google-merchant-api",
+      "title": "First-Party Attribution Capture & Google Merchant API v1",
       "description": "Capture consent-gated first-party UTM and click-ID attribution server-side and synchronize commerce catalogs with Google Merchant API v1 (ProductInput/Product and registerGcp).",
+      "overview": "Modern commerce engineering separates consent-gated first-party attribution capture (persisting UTM parameters and click IDs like gclid, gbraid, wbraid, fbclid, and ttclid server-side while keeping canonical URLs clean) from catalog feed synchronization, which must target Google Merchant API v1 (merchantapi.googleapis.com) following the August 2026 sunset of the legacy Content API for Shopping.",
+      "whenToUse": [
+        "Persisting UTM query parameters and click identifiers server-side on landing requests (only when user consent and Sec-GPC permit) for order and lead attribution.",
+        "Migrating product feed pipelines away from the sunset Google Content API for Shopping (shoppingcontent.googleapis.com) to Google Merchant API v1.",
+        "Implementing GCP project registration (developerRegistration:registerGcp) and ProductInput vs. Product catalog synchronization."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/attribution/first-party-capture.ts\nimport type { NextRequest, NextResponse } from 'next/server';\n\nexport interface FirstPartyAttribution {\n  utmSource?: string;\n  utmMedium?: string;\n  utmCampaign?: string;\n  utmTerm?: string;\n  utmContent?: string;\n  gclid?: string;\n  gbraid?: string;\n  wbraid?: string;\n  fbclid?: string;\n  ttclid?: string;\n  capturedAt: string;\n}\n\nexport function extractAttributionParams(\n  url: URL,\n  consent: { analyticsGranted: boolean; adUserDataGranted: boolean; gpcActive: boolean }\n): FirstPartyAttribution | null {\n  if (!consent.analyticsGranted) {\n    return null;\n  }\n\n  const sp = url.searchParams;\n  const attribution: FirstPartyAttribution = {\n    utmSource: sp.get('utm_source') ?? undefined,"
+      },
+      "relatedRules": [
+        "google-content-api-shopping"
+      ],
       "category": "technical-seo",
       "guideType": "platform",
       "platforms": [
@@ -1130,7 +2237,26 @@
     },
     {
       "id": "sitemaps-robots-hreflang-canonicals",
+      "title": "Dynamic Sharded Sitemaps, Edge robots.txt, hreflang & Canonicals",
       "description": "Build dynamic sharded XML sitemaps (<=50k URLs) with webhook lastmod, edge robots.txt rules blocking faceted params, bidirectional hreflang, and normalized self-referencing canonicals.",
+      "overview": "Large enterprise DXP and commerce platforms regularly exceed single-sitemap limits and serve dozens of country-language combinations. Implementing sharded XML sitemaps capped at 50,000 URLs, edge-served robots.txt blocking crawl traps, bidirectional hreflang clusters with x-default, and normalized self-referencing canonicals keeps search engine indexing accurate and predictable.",
+      "whenToUse": [
+        "Scaling beyond 50,000 indexable URLs or combining multiple content sources (CMS pages + commerce catalog SKUs/categories) into a unified sitemap index.",
+        "Preventing crawler waste on faceted commerce query parameters, internal search routes, and checkout endpoints.",
+        "Configuring multi-locale (en-US, en-GB, fr-CA, x-default) hreflang mappings and canonical URL normalization across multi-region storefronts."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/seo/sitemap-xml.ts\nexport interface SitemapEntry {\n  loc: string;\n  lastmod: string; // ISO-8601 timestamp from CMS/PIM publish webhook\n}\n\nexport const SITEMAP_SHARD_SIZE = 25_000; // Safe headroom under 50,000 URL / 50MB limits\n\nfunction escapeXml(value: string): string {\n  return value\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;')\n    .replace(/'/g, '&apos;');\n}\n\nexport function renderSitemapIndexXml(\n  shards: Array<{ loc: string; lastmod?: string }>\n): string {\n  const items = shards\n    .map(\n      (s) =>\n        `  <sitemap><loc>${escapeXml(s.loc)}</loc>${\n          s.lastmod ? `<lastmod>${escapeXml(s.lastmod)}</lastmod>` : ''\n        }</sitemap>`\n    )\n    .join('\\n');"
+      },
+      "relatedRules": [],
       "category": "technical-seo",
       "guideType": "pattern",
       "platforms": [
@@ -1151,7 +2277,28 @@
     },
     {
       "id": "structured-data-json-ld",
+      "title": "Server-Rendered Schema.org JSON-LD Structured Data",
       "description": "Render type-safe Schema.org JSON-LD in SSR HTML for Product, Offer, MerchantReturnPolicy, OfferShippingDetails, AggregateRating, BreadcrumbList, Organization, Article, and FAQPage.",
+      "overview": "Structured data in JSON-LD format powers Google Search rich results, merchant listings, and knowledge graph entity linking across commerce and content-heavy DXP sites. Rendering deterministic, XSS-safe @graph JSON-LD blocks on the server guarantees parity with visible page content, live pricing, and Google Merchant Center policies.",
+      "whenToUse": [
+        "Publishing commerce Product Detail Pages (PDPs) requiring Product, Offer, MerchantReturnPolicy, OfferShippingDetails, and AggregateRating markup.",
+        "Emitting site-wide Organization identity, BreadcrumbList hierarchy, editorial Article, or FAQPage schemas from headless CMS models.",
+        "Replacing fragmented microdata/RDFa attributes or client-injected JSON-LD tags with a single validated SSR @graph."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// lib/seo/json-ld.ts\nexport function serializeJsonLd(data: Record<string, unknown>): string {\n  return JSON.stringify(data).replace(/</g, '\\\\u003c');\n}\n\nexport interface ProductJsonLdInput {\n  url: string;\n  name: string;\n  description: string;\n  images: string[];\n  sku: string;\n  gtin13?: string;\n  brandName: string;\n  price: number;\n  currency: string;\n  availability: 'InStock' | 'OutOfStock' | 'PreOrder';\n  priceValidUntil: string; // ISO YYYY-MM-DD\n  shippingCountry: string;\n  shippingCost: number;\n  handlingDays: [number, number];\n  transitDays: [number, number];\n  rating?: { value: number; count: number };\n  breadcrumbs: Array<{ name: string; url: string }>;\n}\n\nexport function buildProductGraphJsonLd(\n  orgIdUrl: string,\n  input: ProductJsonLdInput"
+      },
+      "relatedRules": [
+        "client-only-json-ld-injection"
+      ],
       "category": "technical-seo",
       "guideType": "pattern",
       "platforms": [
@@ -1169,7 +2316,26 @@
     },
     {
       "id": "technical-seo",
+      "title": "Technical SEO & Core Web Vitals Engineering",
       "description": "Engineer crawl budget controls, SSR metadata completeness, canonical integrity, and Core Web Vitals (LCP/INP) protection against heavy Martech scripts in composable DXP and commerce apps.",
+      "overview": "In headless DXP and composable commerce architectures, technical SEO failures commonly stem from client-rendered metadata, uncontrolled faceted navigation exploding crawl budget, canonical drift across query parameters, and third-party Martech/CMP scripts degrading Largest Contentful Paint (LCP) and Interaction to Next Paint (INP). Treating crawlability, SSR metadata, and Martech performance budgets as code-enforced architectural contracts prevents organic visibility loss at scale.",
+      "whenToUse": [
+        "Architecting metadata, canonicals, sitemaps, robots.txt, and structured data pipelines for Next.js App Router or headless DXP/commerce storefronts.",
+        "Auditing why search crawlers fail to index product variants, localized pages, or CMS landing pages.",
+        "Establishing strict JavaScript execution and Core Web Vitals budgets for analytics, CDP, personalization, and CMP scripts."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// app/[locale]/products/[slug]/page.tsx (Next.js App Router Metadata Contract)\nimport type { Metadata } from 'next';\nimport { notFound } from 'next/navigation';\n\ninterface ProductSeoRecord {\n  slug: string;\n  title: string;\n  metaDescription: string;\n  canonicalUrl: string;\n  alternates: Record<string, string>;\n  indexable: boolean;\n}\n\nexport async function generateMetadata({\n  params,\n}: {\n  params: Promise<{ locale: string; slug: string }>;\n}): Promise<Metadata> {\n  const { locale, slug } = await params;\n  const product = await fetchProductSeo(locale, slug);\n  if (!product) notFound();\n\n  return {\n    title: product.title,\n    description: product.metaDescription,\n    alternates: {\n      canonical: product.canonicalUrl,\n      languages: product.alternates,"
+      },
+      "relatedRules": [],
       "category": "technical-seo",
       "guideType": "discipline",
       "platforms": [
@@ -1447,146 +2613,549 @@
         "id": "sitecore-xmcloud-page-route",
         "category": "dxp",
         "title": "Sitecore XM Cloud App Router Page Route & Middleware",
+        "prompt": "Build a Next.js App Router dynamic page route and edge middleware for a multi-site Sitecore XM Cloud storefront that resolves site and locale context, loads page layout data from Experience Edge, and renders layout placeholders.",
         "expectedGuides": [
           "sitecore-xm-cloud-content-sdk"
+        ],
+        "disallowedLegacyRules": [
+          "sitecore-legacy-jss",
+          "sitecore-legacy-xp-mvc"
+        ],
+        "requiredPatterns": [
+          "Uses @sitecore-content-sdk/nextjs",
+          "Uses SitecoreClient for Experience Edge data fetching",
+          "Uses defineMiddleware for edge routing",
+          "Renders SitecoreProvider and Placeholder"
+        ],
+        "forbiddenPatterns": [
+          "Legacy @sitecore-jss/* package",
+          "Legacy withSitecoreContext HOC",
+          "Legacy ExperienceEditor marker"
         ],
         "baselinePassed": false,
         "baselineFindings": 2,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/pages/[[...path]].tsx",
+          "code": "import { SitecoreContext, Placeholder } from \"@sitecore-jss/sitecore-jss-nextjs\";\n\nexport function LegacyPage({ layoutData, componentFactory }: { layoutData: unknown; componentFactory: unknown }) {\n  return (\n    <SitecoreContext componentFactory={componentFactory as never} layoutData={layoutData as never}>\n      <main>\n        <Placeholder name=\"jss-main\" rendering={(layoutData as { sitecore: { route: unknown } }).sitecore.route as never} />\n      </main>\n    </SitecoreContext>\n  );\n}",
+          "fileFindings": 1,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "scjssconfig.json"
+          ]
+        },
+        "goldenSnippet": {
+          "file": "sitecore.config.ts",
+          "code": "import { defineConfig } from \"@sitecore-content-sdk/nextjs/config\";\n\nexport default defineConfig({\n  api: {\n    edge: {\n      contextId: process.env.SITECORE_EDGE_CONTEXT_ID || \"\",\n      clientContextId: process.env.NEXT_PUBLIC_SITECORE_EDGE_CONTEXT_ID,\n      edgeUrl: \"https://edge-platform.sitecorecloud.io\",\n    },\n  },\n  defaultSite: \"main\",\n  defaultLanguage: \"en\",\n  multisite: {\n    enabled: true,\n    useCookieResolution: () => process.env.VERCEL_ENV === \"preview\",\n  },\n  redirects: {\n    enabled: true,\n    locales: [\"en\", \"fr-CA\"],\n  },\n});",
+          "fileFindings": 0,
+          "totalFiles": 4,
+          "siblingFiles": [
+            "src/app/[site]/[locale]/[[...path]]/page.tsx",
+            "src/lib/sitecore-client.ts",
+            "src/middleware.ts"
+          ]
+        }
       },
       {
         "id": "optimizely-cms-saas-query",
         "category": "dxp",
         "title": "Optimizely CMS SaaS Content Modeling, Graph Query & Live Preview",
+        "prompt": "Model a typed hero component and landing experience in TypeScript for Optimizely CMS (SaaS), fetch published experience compositions by route path on the server, and add a dynamic live-preview route that never caches draft responses.",
         "expectedGuides": [
           "optimizely-cms-saas-graph"
+        ],
+        "disallowedLegacyRules": [
+          "optimizely-cms11-legacy-api"
+        ],
+        "requiredPatterns": [
+          "Imports @optimizely/cms-sdk",
+          "Defines schema via contentType()",
+          "Uses GraphClient",
+          "Renders OptimizelyComposition",
+          "Uses getPreviewContent for draft preview",
+          "Enforces dynamic = 'force-dynamic' on preview route"
+        ],
+        "forbiddenPatterns": [
+          "Legacy EPiServer.Core namespace",
+          "Legacy @episerver/* package",
+          "Legacy IContentLoader interface"
         ],
         "baselinePassed": false,
         "baselineFindings": 3,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/Controllers/LandingPageController.cs",
+          "code": "using EPiServer.Core;\n\nnamespace LegacyCms.Controllers\n{\n    public class LandingPageController\n    {\n        private readonly IContentLoader _contentLoader;\n\n        public LandingPageController(IContentLoader contentLoader)\n        {\n            _contentLoader = contentLoader;\n        }\n\n        public PageData Load(ContentReference reference)\n        {\n            return _contentLoader.Get<PageData>(reference);\n        }\n    }\n}",
+          "fileFindings": 3,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "src/app/[locale]/[[...slug]]/page.tsx",
+          "code": "import { notFound } from \"next/navigation\";\nimport { OptimizelyComposition } from \"@optimizely/cms-sdk/react/server\";\nimport { graphClient } from \"../../../cms/graph-client\";\n\ninterface PageProps {\n  params: Promise<{ locale: string; slug?: string[] }>;\n}\n\nexport default async function ExperiencePage({ params }: PageProps) {\n  const { locale, slug = [] } = await params;\n  const path = \"/\" + [locale, ...slug].join(\"/\");\n\n  const [item] = await graphClient.getContentByPath(path, {\n    locales: [locale],\n  });\n\n  if (!item) {\n    notFound();\n  }\n\n  return (\n    <main data-locale={locale}>\n      <OptimizelyComposition content={item} />\n    </main>\n  );\n}",
+          "fileFindings": 0,
+          "totalFiles": 4,
+          "siblingFiles": [
+            "src/app/preview/page.tsx",
+            "src/cms/content-types.ts",
+            "src/cms/graph-client.ts"
+          ]
+        }
       },
       {
         "id": "shopify-cart-checkout-migration",
         "category": "commerce",
         "title": "Shopify Hydrogen Storefront Client & Cart Handler",
+        "prompt": "Implement a server-side Shopify storefront context and cart action handler on React Router that authenticates backend requests with a private delegate token, forwards buyer IP headers, adds line items with validation, and persists the cart cookie.",
         "expectedGuides": [
           "shopify-hydrogen-storefront-functions"
+        ],
+        "disallowedLegacyRules": [
+          "shopify-deprecated-checkout-api",
+          "shopify-legacy-ajax-cart"
+        ],
+        "requiredPatterns": [
+          "Uses @shopify/hydrogen",
+          "Initializes createStorefrontClient",
+          "Passes server-only privateStorefrontToken",
+          "Uses createCartHandler",
+          "Handles userErrors"
+        ],
+        "forbiddenPatterns": [
+          "Deprecated checkoutCreate mutation",
+          "Deprecated checkoutLineItemsAdd mutation",
+          "Legacy /cart/add.js AJAX endpoint"
         ],
         "baselinePassed": false,
         "baselineFindings": 3,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/lib/storefront-cart.ts",
+          "code": "export const LEGACY_CHECKOUT_CREATE = `\n  mutation checkoutCreate($input: CheckoutCreateInput!) {\n    checkoutCreate(input: $input) {\n      checkout { id webUrl }\n    }\n  }\n`;\n\nexport async function addCartLineLegacy(variantId: string, quantity: number) {\n  return fetch(\"/cart/add.js\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ items: [{ id: variantId, quantity }] }),\n  });\n}",
+          "fileFindings": 3,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "app/lib/context.ts",
+          "code": "import {\n  createStorefrontClient,\n  createCartHandler,\n  cartGetIdDefault,\n  cartSetIdDefault,\n} from \"@shopify/hydrogen\";\n\nexport interface AppEnv {\n  PUBLIC_STOREFRONT_API_TOKEN: string;\n  PRIVATE_STOREFRONT_API_TOKEN: string;\n  PUBLIC_STORE_DOMAIN: string;\n  PUBLIC_STOREFRONT_ID: string;\n}\n\nexport async function createAppLoadContext(\n  request: Request,\n  env: AppEnv,\n  executionContext: { waitUntil: (promise: Promise<unknown>) => void },\n) {\n  const { storefront } = createStorefrontClient({\n    cache: await caches.open(\"hydrogen\"),\n    waitUntil: (p) => executionContext.waitUntil(p),\n    i18n: { language: \"EN\", country: \"US\" },\n    publicStorefrontToken: env.PUBLIC_STOREFRONT_API_TOKEN,\n    privateStorefrontToken: env.PRIVATE_STOREFRONT_API_TOKEN,\n    storeDomain: env.PUBLIC_STORE_DOMAIN,\n    storefrontId: env.PUBLIC_STOREFRONT_ID,\n    storefrontHeaders: {\n      requestGroupId: request.headers.get(\"request-id\"),\n      buyerIp:\n        request.headers.get(\"oxygen-buyer-ip\") ??\n        request.headers.get(\"x-forwarded-for\"),\n      cookie: request.headers.get(\"cookie\"),\n    },",
+          "fileFindings": 0,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "app/routes/cart.tsx"
+          ]
+        }
       },
       {
         "id": "commercetools-bff-checkout",
         "category": "commerce",
         "title": "commercetools BFF Session Minter & Checkout Browser SDK",
+        "prompt": "Build a backend-for-frontend checkout session minter and client payment mount for a commercetools storefront so API credentials remain on the server, carts are validated before minting a session, and final stock checks run before payment capture.",
         "expectedGuides": [
           "commercetools-composable-checkout"
+        ],
+        "disallowedLegacyRules": [
+          "commercetools-legacy-v1-sdk"
+        ],
+        "requiredPatterns": [
+          "Uses @commercetools/ts-client",
+          "Uses @commercetools/platform-sdk",
+          "Uses @commercetools/checkout-browser-sdk",
+          "Scopes session minting to manage_sessions",
+          "Mounts paymentFlow or checkoutFlow"
+        ],
+        "forbiddenPatterns": [
+          "Deprecated @commercetools/sdk-client",
+          "Deprecated @commercetools/api-request-builder",
+          "Deprecated @commercetools/sdk-middleware-auth"
         ],
         "baselinePassed": false,
         "baselineFindings": 3,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/commerce/client.ts",
+          "code": "import { createClient } from \"@commercetools/sdk-client\";\nimport { createAuthMiddlewareForClientCredentialsFlow } from \"@commercetools/sdk-middleware-auth\";\nimport { createRequestBuilder } from \"@commercetools/api-request-builder\";\n\nexport function createLegacyCommerceClient() {\n  const client = createClient({\n    middlewares: [\n      createAuthMiddlewareForClientCredentialsFlow({\n        host: \"https://auth.us-central1.gcp.commercetools.com\",\n        projectKey: process.env.CTP_PROJECT_KEY || \"\",\n        credentials: {\n          clientId: process.env.CTP_CLIENT_ID || \"\",\n          clientSecret: process.env.CTP_CLIENT_SECRET || \"\",\n        },\n      }),\n    ],\n  });\n  const requestBuilder = createRequestBuilder({\n    projectKey: process.env.CTP_PROJECT_KEY || \"\",\n  });\n  return { client, requestBuilder };\n}",
+          "fileFindings": 3,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "src/bff/commercetools/checkout-session.ts",
+          "code": "import { ClientBuilder } from \"@commercetools/ts-client\";\nimport { createApiBuilderFromCtpClient } from \"@commercetools/platform-sdk\";\n\nconst projectKey = process.env.CTP_PROJECT_KEY!;\nconst region = process.env.CTP_REGION!;\n\nconst ctpClient = new ClientBuilder()\n  .withProjectKey(projectKey)\n  .withClientCredentialsFlow({\n    host: `https://auth.${region}.commercetools.com`,\n    projectKey,\n    credentials: {\n      clientId: process.env.CTP_CLIENT_ID!,\n      clientSecret: process.env.CTP_CLIENT_SECRET!,\n    },\n    scopes: [`manage_orders:${projectKey}`, `manage_sessions:${projectKey}`],\n  })\n  .withHttpMiddleware({ host: `https://api.${region}.commercetools.com` })\n  .build();\n\nexport const apiRoot = createApiBuilderFromCtpClient(ctpClient).withProjectKey({\n  projectKey,\n});\n\nexport async function createCheckoutSessionForCart(\n  cartId: string,\n  applicationKey: string,\n): Promise<string> {\n  const { body: cart } = await apiRoot.carts().withId({ ID: cartId }).get().execute();\n  if (!cart.lineItems.length) {\n    throw new Error(\"Cannot create checkout session for an empty cart\");\n  }\n\n  const authRes = await fetch(`https://auth.${region}.commercetools.com/oauth/token`, {",
+          "fileFindings": 0,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "src/components/checkout/PaymentMount.tsx"
+          ]
+        }
       },
       {
         "id": "ga4-ecommerce-measurement",
         "category": "analytics",
         "title": "GA4 Typed Data Layer & Measurement Protocol v2 Dispatcher",
+        "prompt": "Implement typed browser GA4 ecommerce event tracking that clears prior product state before emitting events without exposing raw user PII, paired with a server-side purchase dispatcher that preserves browser session attribution and supports debug validation.",
         "expectedGuides": [
           "ga4-datalayer-measurement-protocol"
+        ],
+        "disallowedLegacyRules": [
+          "universal-analytics-ua",
+          "datalayer-unhashed-pii",
+          "gtag-missing-consent-v2"
+        ],
+        "requiredPatterns": [
+          "Resets ecommerce: null before pushing ecommerce event",
+          "Targets GA4 Measurement Protocol v2 endpoint",
+          "Supports debug validation endpoint",
+          "Includes client_id at payload root",
+          "Includes session_id and engagement_time_msec in event params"
+        ],
+        "forbiddenPatterns": [
+          "Sunset Universal Analytics UA- property ID",
+          "Legacy analytics.js script",
+          "Legacy ga('create', ...) call"
         ],
         "baselinePassed": false,
         "baselineFindings": 2,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/analytics/legacy-tracker.ts",
+          "code": "declare global {\n  interface Window {\n    ga?: (...args: unknown[]) => void;\n    dataLayer?: Record<string, unknown>[];\n  }\n}\n\nexport function trackPurchaseLegacy(orderId: string, email: string, total: number) {\n  window.ga?.(\"create\", \"UA-12345678-1\", \"auto\");\n  window.ga?.(\"send\", \"pageview\");\n  window.dataLayer = window.dataLayer ?? [];\n  window.dataLayer.push({\n    event: \"purchase\",\n    transaction_id: orderId,\n    value: total,\n    email: email,\n  });\n}",
+          "fileFindings": 2,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "src/lib/analytics/ga4-datalayer.ts",
+          "code": "export interface Ga4Item {\n  item_id: string;\n  item_name: string;\n  price: number;\n  quantity: number;\n}\n\ntype Ga4EcommerceEvent =\n  | { event: \"view_item\"; ecommerce: { currency: string; value: number; items: Ga4Item[] } }\n  | {\n      event: \"purchase\";\n      ecommerce: {\n        transaction_id: string;\n        currency: string;\n        value: number;\n        items: Ga4Item[];\n      };\n    };\n\ndeclare global {\n  interface Window {\n    dataLayer?: Record<string, unknown>[];\n  }\n}\n\nexport function pushGa4EcommerceEvent(payload: Ga4EcommerceEvent): void {\n  if (typeof window === \"undefined\") return;\n  window.dataLayer = window.dataLayer ?? [];\n  window.dataLayer.push({ ecommerce: null });\n  window.dataLayer.push(payload);\n}",
+          "fileFindings": 0,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "src/server/analytics/ga4-measurement-protocol.ts"
+          ]
+        }
       },
       {
         "id": "adobe-aep-alloy-migration",
         "category": "cdp",
         "title": "Adobe Experience Platform Web SDK & XDM Commerce Events",
+        "prompt": "Replace legacy Adobe Analytics and Target tracking with a unified Adobe Experience Platform web collection wrapper that defaults consent to pending until the CMP responds, updates consent state explicitly, and dispatches commerce purchase events with authenticated identity states.",
         "expectedGuides": [
           "adobe-aep-alloy-xdm"
+        ],
+        "disallowedLegacyRules": [
+          "adobe-legacy-analytics"
+        ],
+        "requiredPatterns": [
+          "Uses @adobe/alloy",
+          "Configures defaultConsent",
+          "Invokes setConsent command",
+          "Invokes sendEvent command",
+          "Includes XDM identityMap with authenticatedState",
+          "Declares authenticatedState on identities"
+        ],
+        "forbiddenPatterns": [
+          "Legacy AppMeasurement library",
+          "Legacy Visitor.getInstance API",
+          "Legacy mboxCreate call",
+          "Legacy at.js script"
         ],
         "baselinePassed": false,
         "baselineFindings": 5,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/tracking/adobe-legacy.ts",
+          "code": "declare class AppMeasurement {\n  account: string;\n  t(): void;\n}\ndeclare const Visitor: { getInstance: (orgId: string) => unknown };\ndeclare function mboxCreate(name: string): void;\n\nexport function trackAdobeLegacy(orgId: string): void {\n  Visitor.getInstance(orgId);\n  const s = new AppMeasurement();\n  s.account = \"exampleprod\";\n  s.t();\n  mboxCreate(\"hero-banner\");\n}",
+          "fileFindings": 5,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "src/lib/cdp/adobe-alloy.ts",
+          "code": "import { createInstance, type AlloyInstance } from \"@adobe/alloy\";\n\nlet alloyInstance: AlloyInstance | null = null;\n\nexport async function initAdobeAlloy(params: {\n  datastreamId: string;\n  orgId: string;\n  edgeDomain?: string;\n  isMigratingFromLegacy: boolean;\n  initialConsent: \"in\" | \"out\" | \"pending\";\n}): Promise<AlloyInstance> {\n  if (alloyInstance) return alloyInstance;\n\n  const alloy = createInstance({ name: \"alloy\" });\n\n  await alloy(\"configure\", {\n    datastreamId: params.datastreamId,\n    orgId: params.orgId,\n    ...(params.edgeDomain ? { edgeDomain: params.edgeDomain } : {}),\n    defaultConsent: params.initialConsent,\n    idMigrationEnabled: params.isMigratingFromLegacy,\n    targetMigrationEnabled: params.isMigratingFromLegacy,\n    thirdPartyCookiesEnabled: false,\n    clickCollectionEnabled: true,\n  });\n\n  alloyInstance = alloy;\n  return alloy;\n}\n\nexport async function updateAdobeConsent(\n  alloy: AlloyInstance,\n  granted: boolean,\n): Promise<void> {",
+          "fileFindings": 0,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "src/lib/cdp/adobe-xdm-events.ts"
+          ]
+        }
       },
       {
         "id": "segment-edge-consent-proxy",
         "category": "cdp",
         "title": "Segment Analytics.js 2.0 First-Party Proxy & Edge Profile Reader",
+        "prompt": "Build a browser customer-data initialization module for Twilio Segment routed through a first-party domain proxy with a pre-dispatch plugin that cancels events when analytics consent is denied, plus an edge worker proxy that reads synced user profiles with low latency.",
         "expectedGuides": [
           "segment-protocols-unify-edge"
+        ],
+        "disallowedLegacyRules": [
+          "segment-legacy-v1-snippet"
+        ],
+        "requiredPatterns": [
+          "Uses @segment/analytics-next",
+          "Loads AnalyticsBrowser",
+          "Configures first-party cdnURL and apiHost",
+          "Configures first-party apiHost",
+          "Cancels events when consent is denied"
+        ],
+        "forbiddenPatterns": [
+          "Legacy cdn.segment.com/analytics.js/v1/ snippet",
+          "Legacy analytics.SNIPPET_VERSION 4.x"
         ],
         "baselinePassed": false,
         "baselineFindings": 2,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/cdp/segment-snippet.ts",
+          "code": "export function getLegacySegmentHtml(writeKey: string): string {\n  return `\n    <script>\n      var analytics = window.analytics = window.analytics || [];\n      analytics.SNIPPET_VERSION = \"4.15.3\";\n      analytics.load(\"${writeKey}\");\n      var s = document.createElement(\"script\");\n      s.src = \"https://cdn.segment.com/analytics.js/v1/\" + \"${writeKey}\" + \"/analytics.min.js\";\n    </script>\n  `;\n}",
+          "fileFindings": 2,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "src/lib/cdp/segment-browser.ts",
+          "code": "import { AnalyticsBrowser, type Plugin } from \"@segment/analytics-next\";\n\nexport interface ConsentSnapshot {\n  analytics: boolean;\n  advertising: boolean;\n}\n\nlet getConsentState: () => ConsentSnapshot = () => ({\n  analytics: false,\n  advertising: false,\n});\n\nconst consentGatePlugin: Plugin = {\n  name: \"CMP Consent Gate\",\n  type: \"before\",\n  version: \"1.0.0\",\n  isLoaded: () => true,\n  load: async () => undefined,\n  track: (ctx) => enforceConsent(ctx),\n  page: (ctx) => enforceConsent(ctx),\n  identify: (ctx) => enforceConsent(ctx),\n};\n\nfunction enforceConsent<\n  T extends { event: { integrations?: Record<string, boolean> }; cancel: () => void },\n>(ctx: T): T {\n  const consent = getConsentState();\n  if (!consent.analytics) {\n    ctx.cancel();\n    return ctx;\n  }\n  ctx.event.integrations = {\n    ...ctx.event.integrations,\n    \"Google Ads\": consent.advertising,",
+          "fileFindings": 0,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "workers/segment-edge.ts"
+          ]
+        }
       },
       {
         "id": "edge-zero-flicker-flags",
         "category": "personalization",
         "title": "Zero-Flicker Edge Middleware Flag Precomputation & ISR Route",
+        "prompt": "Eliminate render-blocking anti-flicker scripts in a Next.js App Router storefront by evaluating feature experiment flags in Edge Middleware, encoding the variant combination into a rewritten static route segment, and reading the resolved variant in an ISR page without calling dynamic cookies or headers.",
         "expectedGuides": [
           "edge-zero-flicker-experimentation"
+        ],
+        "disallowedLegacyRules": [
+          "sync-ab-antiflicker-snippet",
+          "optimizely-legacy-web-sync-snippet"
+        ],
+        "requiredPatterns": [
+          "Imports from flags/next",
+          "Declares typed flag() definitions",
+          "Evaluates flags with precompute() in middleware",
+          "Rewrites request to precomputed segment",
+          "Preserves static/ISR caching via revalidate"
+        ],
+        "forbiddenPatterns": [
+          "Render-blocking async-hide class",
+          "Render-blocking opacity:0 anti-flicker style",
+          "Calling cookies() inside ISR target page"
         ],
         "baselinePassed": false,
         "baselineFindings": 2,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/app/layout.tsx",
+          "code": "export function AntiFlickerHead() {\n  return (\n    <head>\n      <style>{`.async-hide { opacity: 0 !important }`}</style>\n      <script\n        dangerouslySetInnerHTML={{\n          __html: `setTimeout(function(){ document.documentElement.className = \"\"; }, 4000);`,\n        }}\n      />\n      <script src=\"https://cdn.optimizely.com/js/123456789.js\"></script>\n    </head>\n  );\n}",
+          "fileFindings": 2,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "src/app/[code]/page.tsx",
+          "code": "import { heroLayoutExperiment, marketingPrecomputeFlags } from \"../../flags\";\n\nexport const revalidate = 300;\n\nexport default async function HomePage({\n  params,\n}: {\n  params: Promise<{ code: string }>;\n}) {\n  const { code } = await params;\n  const heroVariant = await heroLayoutExperiment(code, marketingPrecomputeFlags);\n\n  return (\n    <main data-hero-variant={heroVariant}>\n      {heroVariant === \"video-hero\" ? <section>Video</section> : <section>Control</section>}\n    </main>\n  );\n}",
+          "fileFindings": 0,
+          "totalFiles": 3,
+          "siblingFiles": [
+            "src/flags.ts",
+            "src/middleware.ts"
+          ]
+        }
       },
       {
         "id": "google-consent-mode-v2-default",
         "category": "privacy",
         "title": "Google Consent Mode v2 Head Bootstrap & Update Bridge",
+        "prompt": "Create a synchronous head bootstrap helper and preference updater for Google tag consent that defaults EEA/UK users to denied across all required storage, advertising user data, and personalization signals, configures update wait timing and click-ID redaction, and emits a state-change event when preferences update.",
         "expectedGuides": [
           "google-consent-mode-v2"
+        ],
+        "disallowedLegacyRules": [
+          "gtag-missing-consent-v2"
+        ],
+        "requiredPatterns": [
+          "Configures ad_storage signal",
+          "Configures analytics_storage signal",
+          "Configures ad_user_data v2 signal",
+          "Configures ad_personalization v2 signal",
+          "Sets wait_for_update for async CMPs",
+          "Enables ads_data_redaction"
+        ],
+        "forbiddenPatterns": [
+          "Calling gtag('config') without v2 default consent"
         ],
         "baselinePassed": false,
         "baselineFindings": 1,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/components/LegacyConsent.ts",
+          "code": "export function getLegacyConsentScript(measurementId: string): string {\n  return `\n    window.dataLayer = window.dataLayer || [];\n    function gtag(){dataLayer.push(arguments);}\n    gtag('consent', 'default', {\n      'ad_storage': 'denied',\n      'analytics_storage': 'denied'\n    });\n    gtag('config', '${measurementId}');\n  `.trim();\n}",
+          "fileFindings": 1,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "src/components/ConsentModeBootstrap.ts",
+          "code": "export function getConsentModeInitScript(regionDefaultDenied: string[]): string {\n  const eeaRegions = JSON.stringify(regionDefaultDenied);\n\n  return `\n    window.dataLayer = window.dataLayer || [];\n    function gtag(){dataLayer.push(arguments);}\n\n    gtag('consent', 'default', {\n      'ad_storage': 'denied',\n      'analytics_storage': 'denied',\n      'ad_user_data': 'denied',\n      'ad_personalization': 'denied',\n      'functionality_storage': 'denied',\n      'personalization_storage': 'denied',\n      'security_storage': 'granted',\n      'region': ${eeaRegions},\n      'wait_for_update': 500\n    });\n\n    gtag('set', 'ads_data_redaction', true);\n    gtag('set', 'url_passthrough', false);\n  `.trim();\n}",
+          "fileFindings": 0,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "src/lib/privacy/consent-mode-updater.ts"
+          ]
+        }
       },
       {
         "id": "sec-gpc-privacy-enforcement",
         "category": "privacy",
         "title": "Sec-GPC Edge Middleware, Client Policy & Server Dispatch Gate",
+        "prompt": "Implement edge middleware, client preference resolution, and a server-side dispatch gate that enforce legally binding Global Privacy Control HTTP and browser signals alongside regional GDPR opt-in and CCPA/CPRA opt-out rules, preventing third-party ad sharing when opted out.",
         "expectedGuides": [
           "gpc-ccpa-gdpr-technical-enforcement"
+        ],
+        "disallowedLegacyRules": [
+          "legacy-dnt-without-sec-gpc"
+        ],
+        "requiredPatterns": [
+          "Checks Sec-GPC HTTP header",
+          "Checks navigator.globalPrivacyControl",
+          "Sets Vary: Sec-GPC response header",
+          "Disables third-party sharing or sale when GPC active"
+        ],
+        "forbiddenPatterns": [
+          "Relying on legacy navigator.doNotTrack",
+          "Relying on legacy dnt HTTP header"
         ],
         "baselinePassed": false,
         "baselineFindings": 2,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/lib/privacy-gate.ts",
+          "code": "export function isDoNotTrackEnabled(headers: Headers): boolean {\n  const headerDnt = headers.get(\"dnt\") === \"1\";\n  const domDnt = typeof navigator !== \"undefined\" && navigator.doNotTrack === \"1\";\n  return headerDnt || domDnt;\n}",
+          "fileFindings": 2,
+          "totalFiles": 1,
+          "siblingFiles": []
+        },
+        "goldenSnippet": {
+          "file": "src/lib/privacy/gpc-client.ts",
+          "code": "declare global {\n  interface Navigator {\n    globalPrivacyControl?: boolean;\n  }\n}\n\nexport interface EffectivePrivacyPolicy {\n  gpcDetected: boolean;\n  allowSaleOrSharing: boolean;\n  allowTargetedAdvertising: boolean;\n  allowAnalytics: boolean;\n}\n\nexport function resolveEffectivePrivacyPolicy(options: {\n  edgeGpcHeader: boolean;\n  regime: \"opt-in\" | \"opt-out\";\n  cmpAnalyticsGranted: boolean;\n  cmpAdvertisingGranted: boolean;\n  explicitOverrideAfterGpc?: boolean;\n}): EffectivePrivacyPolicy {\n  const domGpc =\n    typeof navigator !== \"undefined\" && navigator.globalPrivacyControl === true;\n  const gpcDetected = options.edgeGpcHeader || domGpc;\n\n  if (options.regime === \"opt-in\") {\n    return {\n      gpcDetected,\n      allowSaleOrSharing: options.cmpAdvertisingGranted && !gpcDetected,\n      allowTargetedAdvertising: options.cmpAdvertisingGranted && !gpcDetected,\n      allowAnalytics: options.cmpAnalyticsGranted,\n    };\n  }\n\n  const optOutActive = gpcDetected && !options.explicitOverrideAfterGpc;",
+          "fileFindings": 0,
+          "totalFiles": 3,
+          "siblingFiles": [
+            "src/lib/privacy/server-dispatch-gate.ts",
+            "src/middleware.ts"
+          ]
+        }
       },
       {
         "id": "hubspot-crm-webhook-v3",
         "category": "crm-integrations",
         "title": "HubSpot Date-Versioned CRM Client & Signature-v3 Webhook Verifier",
+        "prompt": "Implement a server-side HubSpot CRM contact client using Bearer authentication against modern date-versioned REST endpoints and an inbound webhook verifier that checks request timestamps within a five-minute replay window and validates HMAC-SHA256 signatures in constant time.",
         "expectedGuides": [
           "hubspot-crm-forms-webhooks"
+        ],
+        "disallowedLegacyRules": [
+          "hubspot-legacy-hapikey",
+          "dxp-unverified-revalidation-webhook"
+        ],
+        "requiredPatterns": [
+          "Uses Bearer token Authorization header",
+          "Uses date-versioned CRM objects endpoint",
+          "Checks X-HubSpot-Signature-v3 header",
+          "Checks X-HubSpot-Request-Timestamp header",
+          "Computes SHA-256 HMAC",
+          "Compares signature with timingSafeEqual"
+        ],
+        "forbiddenPatterns": [
+          "Legacy hapikey query authentication",
+          "Legacy /contacts/v1/ endpoint"
         ],
         "baselinePassed": false,
         "baselineFindings": 2,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/api/hubspot-webhook.ts",
+          "code": "import { revalidateTag } from \"next/cache\";\n\nexport async function POST(request: Request) {\n  const events = (await request.json()) as Array<{ objectId?: number }>;\n  for (const evt of events) {\n    revalidateTag(`contact:${evt.objectId ?? \"all\"}`);\n  }\n  return Response.json({ ok: true });\n}",
+          "fileFindings": 1,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "src/crm/hubspot-client.ts"
+          ]
+        },
+        "goldenSnippet": {
+          "file": "src/lib/hubspot/crm-client.ts",
+          "code": "const HUBSPOT_API_VERSION = \"2026-03\";\nconst HUBSPOT_BASE = `https://api.hubapi.com/crm/objects/${HUBSPOT_API_VERSION}`;\n\nexport interface HubSpotContactInput {\n  email: string;\n  firstname?: string;\n  lastname?: string;\n}\n\nexport async function searchContactByEmail(\n  email: string,\n  bearerToken: string,\n): Promise<{ id: string; properties: Record<string, string | null> } | null> {\n  const response = await fetch(`${HUBSPOT_BASE}/contacts/search`, {\n    method: \"POST\",\n    headers: {\n      Authorization: `Bearer ${bearerToken}`,\n      \"Content-Type\": \"application/json\",\n    },\n    body: JSON.stringify({\n      filterGroups: [\n        {\n          filters: [{ propertyName: \"email\", operator: \"EQ\", value: email }],\n        },\n      ],\n      properties: [\"email\", \"firstname\", \"lastname\"],\n      limit: 1,\n    }),\n  });\n\n  if (!response.ok) {\n    throw new Error(`HubSpot search failed: ${response.status}`);\n  }\n",
+          "fileFindings": 0,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "src/lib/hubspot/verify-webhook.ts"
+          ]
+        }
       },
       {
         "id": "merchant-api-v1-and-jsonld",
         "category": "technical-seo",
         "title": "Google Merchant API v1 ProductInput Sync & SSR JSON-LD Graph",
+        "prompt": "Build a Google Merchant catalog feed sync client using integer micros pricing for the modern merchant platform REST API, paired with a server-rendered structured data serializer that outputs an XSS-safe product and breadcrumb graph in initial HTML instead of injecting scripts on the client.",
         "expectedGuides": [
           "first-party-attribution-google-merchant-api",
           "structured-data-json-ld"
         ],
+        "disallowedLegacyRules": [
+          "google-content-api-shopping",
+          "client-only-json-ld-injection"
+        ],
+        "requiredPatterns": [
+          "Targets merchantapi.googleapis.com",
+          "Uses productInputs:insert resource write",
+          "Uses integer amountMicros price representation",
+          "Escapes '<' as \\u003c in JSON-LD serializer",
+          "Renders server-side application/ld+json script tag",
+          "Outputs Schema.org @graph"
+        ],
+        "forbiddenPatterns": [
+          "Sunset shoppingcontent API",
+          "Sunset content.googleapis.com/content/v2 endpoint",
+          "Client-side document.createElement('script') JSON-LD injection"
+        ],
         "baselinePassed": false,
         "baselineFindings": 2,
         "goldenPassed": true,
-        "goldenFindings": 0
+        "goldenFindings": 0,
+        "baselineSnippet": {
+          "file": "src/merchant/feed-sync.ts",
+          "code": "export async function insertLegacyShoppingProduct(\n  merchantId: string,\n  accessToken: string,\n  product: Record<string, unknown>,\n) {\n  const url = `https://shoppingcontent.googleapis.com/content/v2.1/${merchantId}/products`;\n  const res = await fetch(url, {\n    method: \"POST\",\n    headers: {\n      Authorization: `Bearer ${accessToken}`,\n      \"Content-Type\": \"application/json\",\n    },\n    body: JSON.stringify(product),\n  });\n  return res.json();\n}",
+          "fileFindings": 1,
+          "totalFiles": 2,
+          "siblingFiles": [
+            "src/seo/client-schema.ts"
+          ]
+        },
+        "goldenSnippet": {
+          "file": "src/components/JsonLdScript.tsx",
+          "code": "import { serializeJsonLd } from \"../lib/seo/json-ld\";\n\nexport function JsonLdScript({ data }: { data: Record<string, unknown> }) {\n  return (\n    <script\n      type=\"application/ld+json\"\n      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}\n    />\n  );\n}",
+          "fileFindings": 0,
+          "totalFiles": 3,
+          "siblingFiles": [
+            "src/lib/merchant/product-input-sync.ts",
+            "src/lib/seo/json-ld.ts"
+          ]
+        }
       }
     ]
   }

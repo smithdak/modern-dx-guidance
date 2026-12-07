@@ -1,11 +1,37 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 import { VALID_CATEGORIES } from "../core/categories.ts";
-import { LEGACY_RULES, type RuleSeverity } from "../legacy-scan/rules.ts";
+import { LEGACY_RULES, scanFileContent, type RuleSeverity } from "../legacy-scan/rules.ts";
+
+export interface DocsCodeSnippet {
+  language: string;
+  code: string;
+}
+
+export interface DocsFixtureSnippet {
+  file: string;
+  code: string;
+  fileFindings: number;
+  totalFiles: number;
+  siblingFiles: string[];
+}
 
 export interface DocsGuideEntry {
   id: string;
+  title: string;
   description: string;
+  overview: string;
+  whenToUse: string[];
+  sections: string[];
+  codeSample: DocsCodeSnippet | null;
+  relatedRules: string[];
   category: string;
   guideType: string;
   platforms: string[];
@@ -36,11 +62,25 @@ export interface DocsEvalTaskEntry {
   id: string;
   category: string;
   title: string;
+  prompt: string;
   expectedGuides: string[];
+  disallowedLegacyRules: string[];
+  requiredPatterns: string[];
+  forbiddenPatterns: string[];
   baselinePassed: boolean;
   baselineFindings: number;
   goldenPassed: boolean;
   goldenFindings: number;
+  baselineSnippet: DocsFixtureSnippet | null;
+  goldenSnippet: DocsFixtureSnippet | null;
+}
+
+export interface DocsEcosystemEntry {
+  id: string;
+  name: string;
+  agentFlag: string;
+  skillsDir: string;
+  pluginCommand: string | null;
 }
 
 export interface DocsData {
@@ -72,6 +112,7 @@ export interface DocsData {
     codeLicense: string;
     guidesLicense: string;
   };
+  ecosystems: DocsEcosystemEntry[];
   categories: DocsCategoryEntry[];
   guides: DocsGuideEntry[];
   rules: DocsRuleEntry[];
@@ -115,6 +156,10 @@ interface RawUpstreamMeta {
 interface RawEvalTaskDef {
   id: string;
   title?: string;
+  prompt?: string;
+  disallowedLegacyRules?: string[];
+  requiredPatterns?: Array<{ label?: string }>;
+  forbiddenPatterns?: Array<{ label?: string }>;
 }
 
 interface RawEvalResults {
@@ -140,11 +185,276 @@ interface RawEvalResults {
   }>;
 }
 
+const SUPPORTED_ECOSYSTEMS: readonly DocsEcosystemEntry[] = [
+  {
+    id: "agents",
+    name: "Universal (.agents/skills)",
+    agentFlag: "agents",
+    skillsDir: ".agents/skills",
+    pluginCommand: "npx skills add smithdak/modern-dx-guidance",
+  },
+  {
+    id: "claude",
+    name: "Claude Code",
+    agentFlag: "claude",
+    skillsDir: ".claude/skills",
+    pluginCommand: "/plugin marketplace add smithdak/modern-dx-guidance\n/plugin install modern-dx-guidance@modern-dx",
+  },
+  {
+    id: "cursor",
+    name: "Cursor",
+    agentFlag: "cursor",
+    skillsDir: ".cursor/skills",
+    pluginCommand: null,
+  },
+  {
+    id: "codex",
+    name: "OpenAI Codex",
+    agentFlag: "codex",
+    skillsDir: ".codex/skills",
+    pluginCommand: "codex plugin marketplace add smithdak/modern-dx-guidance\ncodex plugin add modern-dx-guidance@modern-dx",
+  },
+  {
+    id: "copilot",
+    name: "GitHub Copilot",
+    agentFlag: "copilot",
+    skillsDir: ".github/skills",
+    pluginCommand: "/plugin marketplace add smithdak/modern-dx-guidance\n/plugin install modern-dx-guidance@modern-dx",
+  },
+  {
+    id: "antigravity",
+    name: "Google Antigravity",
+    agentFlag: "antigravity",
+    skillsDir: ".agents/skills",
+    pluginCommand: "agy plugin install https://github.com/smithdak/modern-dx-guidance",
+  },
+  {
+    id: "gemini",
+    name: "Gemini CLI",
+    agentFlag: "gemini",
+    skillsDir: ".gemini/skills",
+    pluginCommand: null,
+  },
+  {
+    id: "grok",
+    name: "Grok Build CLI",
+    agentFlag: "agents",
+    skillsDir: ".agents/skills",
+    pluginCommand: "grok plugin install https://github.com/smithdak/modern-dx-guidance --trust",
+  },
+  {
+    id: "kimi",
+    name: "Kimi Code",
+    agentFlag: "agents",
+    skillsDir: ".agents/skills",
+    pluginCommand: "/plugins install https://github.com/smithdak/modern-dx-guidance",
+  },
+  {
+    id: "pi",
+    name: "Pi / VS Code",
+    agentFlag: "agents",
+    skillsDir: ".agents/skills",
+    pluginCommand: "pi install git:github.com/smithdak/modern-dx-guidance",
+  },
+  {
+    id: "all",
+    name: "All Agent Directories",
+    agentFlag: "all",
+    skillsDir: ".agents, .claude, .cursor, .codex, .github, .gemini",
+    pluginCommand: null,
+  },
+];
+
 function readJsonFile<T>(absPath: string): T {
   if (!existsSync(absPath)) {
     throw new Error(`Missing required file for docs build: ${absPath}`);
   }
   return JSON.parse(readFileSync(absPath, "utf8")) as T;
+}
+
+function stripInlineMarkdown(input: string): string {
+  return input
+    .replace(/\{\{GUIDE_REF:([^}]+)\}\}/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function stripFrontmatter(md: string): string {
+  const normalized = md.replace(/\r\n/g, "\n");
+  if (!normalized.startsWith("---\n")) {
+    return normalized;
+  }
+  const endIdx = normalized.indexOf("\n---\n", 4);
+  if (endIdx === -1) {
+    return normalized;
+  }
+  return normalized.slice(endIdx + 5).trimStart();
+}
+
+function extractGuideRichMetadata(
+  absPath: string,
+  fallbackId: string,
+  fallbackDesc: string,
+): {
+  title: string;
+  overview: string;
+  whenToUse: string[];
+  sections: string[];
+  codeSample: DocsCodeSnippet | null;
+} {
+  if (!existsSync(absPath)) {
+    return {
+      title: fallbackId,
+      overview: fallbackDesc,
+      whenToUse: [],
+      sections: [],
+      codeSample: null,
+    };
+  }
+
+  const body = stripFrontmatter(readFileSync(absPath, "utf8"));
+  const lines = body.split("\n");
+
+  let title = fallbackId;
+  let h1Line = -1;
+  const sections: string[] = [];
+  let inFence = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trimStart().startsWith("```")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    if (h1Line === -1 && line.startsWith("# ")) {
+      title = stripInlineMarkdown(line.slice(2));
+      h1Line = i;
+      continue;
+    }
+    if (line.startsWith("## ")) {
+      const heading = stripInlineMarkdown(line.slice(3));
+      if (heading) {
+        sections.push(heading);
+      }
+    }
+  }
+
+  // Extract lead overview paragraph(s) between H1 and first H2
+  const overviewParts: string[] = [];
+  for (let i = h1Line + 1; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith("## ")) break;
+    if (trimmed.startsWith("```") || trimmed.startsWith(">")) break;
+    if (trimmed.length === 0) {
+      if (overviewParts.length > 0) break;
+      continue;
+    }
+    overviewParts.push(trimmed);
+  }
+  const overview =
+    overviewParts.length > 0
+      ? stripInlineMarkdown(overviewParts.join(" "))
+      : fallbackDesc;
+
+  // Extract up to 4 "When to Use" bullets
+  const whenToUse: string[] = [];
+  let inWhenToUse = false;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("## ")) {
+      if (inWhenToUse) break;
+      if (/^##\s+when to use/i.test(trimmed)) {
+        inWhenToUse = true;
+      }
+      continue;
+    }
+    if (inWhenToUse && (trimmed.startsWith("- ") || trimmed.startsWith("* "))) {
+      const bullet = stripInlineMarkdown(trimmed.slice(2));
+      if (bullet) {
+        whenToUse.push(bullet);
+      }
+      if (whenToUse.length >= 4) break;
+    }
+  }
+
+  // Extract first concise fenced code block (capped to 28 lines)
+  let codeSample: DocsCodeSnippet | null = null;
+  let fenceLang = "";
+  let fenceLines: string[] = [];
+  let capturingFence = false;
+  for (const line of lines) {
+    const trimmed = line.trimStart();
+    if (!capturingFence && trimmed.startsWith("```")) {
+      fenceLang = trimmed.slice(3).trim().split(/\s+/)[0] || "text";
+      fenceLines = [];
+      capturingFence = true;
+      continue;
+    }
+    if (capturingFence && trimmed.startsWith("```")) {
+      const codeText = fenceLines.slice(0, 28).join("\n").trimEnd();
+      if (codeText.length > 0) {
+        codeSample = { language: fenceLang, code: codeText };
+        break;
+      }
+      capturingFence = false;
+      continue;
+    }
+    if (capturingFence) {
+      fenceLines.push(line);
+    }
+  }
+
+  return {
+    title,
+    overview,
+    whenToUse,
+    sections: sections.slice(0, 10),
+    codeSample,
+  };
+}
+
+function collectFixtureFiles(dirPath: string, baseDir: string): string[] {
+  if (!existsSync(dirPath)) return [];
+  const results: string[] = [];
+  const entries = readdirSync(dirPath, { withFileTypes: true }).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  for (const entry of entries) {
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectFixtureFiles(full, baseDir));
+    } else if (entry.isFile()) {
+      results.push(path.relative(baseDir, full).replace(/\\/g, "/"));
+    }
+  }
+  return results;
+}
+
+function readPrimaryFixtureSnippet(
+  fixtureVariantDir: string,
+): DocsFixtureSnippet | null {
+  const relFiles = collectFixtureFiles(fixtureVariantDir, fixtureVariantDir);
+  if (relFiles.length === 0) return null;
+  // Prefer TS/TSX/JS/HTML source files over json config when multiple exist
+  const preferred =
+    relFiles.find((f) => /\.(tsx|ts|jsx|js|html|mjs)$/i.test(f)) ?? relFiles[0];
+  const raw = readFileSync(path.join(fixtureVariantDir, preferred), "utf8")
+    .replace(/\r\n/g, "\n")
+    .trimEnd();
+  const capped = raw.split("\n").slice(0, 34).join("\n");
+  const fileFindings = scanFileContent(preferred, capped, {}).length;
+  return {
+    file: preferred,
+    code: capped,
+    fileFindings,
+    totalFiles: relFiles.length,
+    siblingFiles: relFiles.filter((f) => f !== preferred),
+  };
 }
 
 export function buildDocsData(repoRoot: string): DocsData {
@@ -170,13 +480,23 @@ export function buildDocsData(repoRoot: string): DocsData {
   const evalTasks = readJsonFile<RawEvalTaskDef[]>(
     path.join(repoRoot, "evals", "tasks.json"),
   );
-  const evalTitleMap = new Map<string, string>(
-    evalTasks.map((t) => [t.id, t.title ?? t.id]),
+  const evalTaskMap = new Map<string, RawEvalTaskDef>(
+    evalTasks.map((t) => [t.id, t]),
   );
 
   const evalResults = readJsonFile<RawEvalResults>(
     path.join(repoRoot, "evals", "results.json"),
   );
+
+  const rulesByGuide = new Map<string, string[]>();
+  for (const rule of LEGACY_RULES) {
+    const existing = rulesByGuide.get(rule.guideId);
+    if (existing) {
+      existing.push(rule.ruleId);
+    } else {
+      rulesByGuide.set(rule.guideId, [rule.ruleId]);
+    }
+  }
 
   const categoryCounts = new Map<string, number>();
   for (const g of builtGuides) {
@@ -190,18 +510,32 @@ export function buildDocsData(repoRoot: string): DocsData {
     guideCount: categoryCounts.get(cat.slug) ?? 0,
   }));
 
-  const guides: DocsGuideEntry[] = builtGuides.map((g) => ({
-    id: g.id,
-    description: g.description,
-    category: g.category,
-    guideType: g.guideType,
-    platforms: Array.isArray(g.platforms) ? g.platforms : [],
-    standards: Array.isArray(g.standards) ? g.standards : [],
-    previewFeature: Boolean(g.previewFeature),
-    tokenCount: typeof g.tokenCount === "number" ? g.tokenCount : 0,
-    retrieveCommand: `npx -y modern-dx-guidance@latest retrieve "${g.id}"`,
-    sourcePath: `guides/${g.category}/${g.id}.md`,
-  }));
+  const guides: DocsGuideEntry[] = builtGuides.map((g) => {
+    const sourcePath = `guides/${g.category}/${g.id}.md`;
+    const rich = extractGuideRichMetadata(
+      path.join(repoRoot, sourcePath),
+      g.id,
+      g.description,
+    );
+    return {
+      id: g.id,
+      title: rich.title,
+      description: g.description,
+      overview: rich.overview,
+      whenToUse: rich.whenToUse,
+      sections: rich.sections,
+      codeSample: rich.codeSample,
+      relatedRules: rulesByGuide.get(g.id) ?? [],
+      category: g.category,
+      guideType: g.guideType,
+      platforms: Array.isArray(g.platforms) ? g.platforms : [],
+      standards: Array.isArray(g.standards) ? g.standards : [],
+      previewFeature: Boolean(g.previewFeature),
+      tokenCount: typeof g.tokenCount === "number" ? g.tokenCount : 0,
+      retrieveCommand: `npx -y modern-dx-guidance@latest retrieve "${g.id}"`,
+      sourcePath,
+    };
+  });
 
   const rules: DocsRuleEntry[] = LEGACY_RULES.map((rule) => ({
     ruleId: rule.ruleId,
@@ -212,16 +546,34 @@ export function buildDocsData(repoRoot: string): DocsData {
     dropWhen: rule.dropWhen,
   }));
 
-  const tasks: DocsEvalTaskEntry[] = (evalResults.tasks ?? []).map((t) => ({
-    id: t.id,
-    category: t.category,
-    title: evalTitleMap.get(t.id) ?? t.id,
-    expectedGuides: t.expectedGuides,
-    baselinePassed: t.baselinePassed,
-    baselineFindings: t.baselineFindings,
-    goldenPassed: t.goldenPassed,
-    goldenFindings: t.goldenFindings,
-  }));
+  const tasks: DocsEvalTaskEntry[] = (evalResults.tasks ?? []).map((t) => {
+    const def = evalTaskMap.get(t.id);
+    const fixtureBase = path.join(repoRoot, "evals", "fixtures", t.id);
+    return {
+      id: t.id,
+      category: t.category,
+      title: def?.title ?? t.id,
+      prompt: def?.prompt ?? "",
+      expectedGuides: t.expectedGuides,
+      disallowedLegacyRules: def?.disallowedLegacyRules ?? [],
+      requiredPatterns: (def?.requiredPatterns ?? [])
+        .map((p) => p.label ?? "")
+        .filter(Boolean),
+      forbiddenPatterns: (def?.forbiddenPatterns ?? [])
+        .map((p) => p.label ?? "")
+        .filter(Boolean),
+      baselinePassed: t.baselinePassed,
+      baselineFindings: t.baselineFindings,
+      goldenPassed: t.goldenPassed,
+      goldenFindings: t.goldenFindings,
+      baselineSnippet: readPrimaryFixtureSnippet(
+        path.join(fixtureBase, "baseline"),
+      ),
+      goldenSnippet: readPrimaryFixtureSnippet(
+        path.join(fixtureBase, "golden"),
+      ),
+    };
+  });
 
   const syncedAt = upstream.syncedAt ?? "2026-12-06T00:00:00.000Z";
   const evalGenAt = evalResults.generatedAt ?? "2026-12-06T00:00:00.000Z";
@@ -240,7 +592,7 @@ export function buildDocsData(repoRoot: string): DocsData {
     : 6;
 
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     generatedAt: deterministicTimestamp,
     package: {
       name: pkg.name ?? "modern-dx-guidance",
@@ -269,6 +621,7 @@ export function buildDocsData(repoRoot: string): DocsData {
       codeLicense: upstream.codeLicense ?? "Apache-2.0",
       guidesLicense: upstream.guidesLicense ?? "CC-BY-4.0",
     },
+    ecosystems: [...SUPPORTED_ECOSYSTEMS],
     categories,
     guides,
     rules,
@@ -289,6 +642,22 @@ export function buildDocsData(repoRoot: string): DocsData {
   };
 }
 
+export function buildDocsLegacyRulesModule(repoRoot: string): string {
+  const rulesSrcPath = path.join(repoRoot, "src", "legacy-scan", "rules.ts");
+  if (!existsSync(rulesSrcPath)) {
+    throw new Error(`Missing required source file for docs build: ${rulesSrcPath}`);
+  }
+  const sourceTs = readFileSync(rulesSrcPath, "utf8").replace(/\r\n/g, "\n");
+  const strippedJs = stripTypeScriptTypes(sourceTs, { mode: "strip" })
+    .replace(/\r\n/g, "\n")
+    .trimEnd();
+  return (
+    "// Generated by npm run build:docs from src/legacy-scan/rules.ts — do not hand-edit.\n" +
+    strippedJs +
+    "\n"
+  );
+}
+
 export function buildDocs(repoRoot: string): DocsData {
   const data = buildDocsData(repoRoot);
   const docsDir = path.join(repoRoot, "docs");
@@ -296,6 +665,11 @@ export function buildDocs(repoRoot: string): DocsData {
   writeFileSync(
     path.join(docsDir, "data.json"),
     JSON.stringify(data, null, 2) + "\n",
+    "utf8",
+  );
+  writeFileSync(
+    path.join(docsDir, "legacy-rules.js"),
+    buildDocsLegacyRulesModule(repoRoot),
     "utf8",
   );
   return data;
@@ -308,6 +682,6 @@ if (
   const repoRoot = path.resolve(import.meta.dirname, "../..");
   const data = buildDocs(repoRoot);
   process.stdout.write(
-    `Docs data built: ${data.stats.dxGuideCount} DX guides, ${data.stats.legacyRuleCount} legacy rules, ${data.stats.evalTaskCount} eval tasks -> docs/data.json\n`,
+    `Docs data built: ${data.stats.dxGuideCount} DX guides, ${data.stats.legacyRuleCount} legacy rules, ${data.stats.evalTaskCount} eval tasks -> docs/data.json + docs/legacy-rules.js\n`,
   );
 }

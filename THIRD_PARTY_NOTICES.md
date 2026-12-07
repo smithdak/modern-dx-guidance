@@ -10,3 +10,9 @@ This repository distributes **Modern DX Guidance** alongside a vendored copy of 
 - **Guide Content License**: Documentation and guide content under `vendor/modern-web-guidance/skill/guides/` and `skills/modern-web-guidance/guides/` are licensed under **Creative Commons Attribution 4.0 International (CC-BY 4.0)** ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).
 - **Derived Specifications & Documentation**: Portions of the vendored web documentation are derived from [MDN Web Docs](https://developer.mozilla.org/) by Mozilla Contributors and [W3C](https://www.w3.org/), [WHATWG](https://whatwg.org), and [IETF](https://www.ietf.org) specifications.
 - **Bundled Upstream Dependency Notices**: Preserved verbatim in [`vendor/modern-web-guidance/THIRD_PARTY_NOTICES`](vendor/modern-web-guidance/THIRD_PARTY_NOTICES) and copied to `skills/modern-web-guidance/THIRD_PARTY_NOTICES` on build.
+
+## Schibsted Grotesk & JetBrains Mono Webfonts (`docs/fonts/`)
+
+- **Schibsted Grotesk**: [Schibsted / Google Fonts](https://fonts.google.com/specimen/Schibsted+Grotesk), licensed under SIL Open Font License 1.1 (OFL-1.1).
+- **JetBrains Mono**: [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono), licensed under SIL Open Font License 1.1 (OFL-1.1).
+- **Self-Hosting**: Both variable WOFF2 families are stored locally in `docs/fonts/` so the static documentation explorer operates without third-party CDN requests.

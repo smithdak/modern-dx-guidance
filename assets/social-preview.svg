@@ -1,84 +1,161 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Modern DX Guidance social preview">
   <defs>
-    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F172A" />
-      <stop offset="55%" stop-color="#172554" />
-      <stop offset="100%" stop-color="#1E3A8A" />
-    </linearGradient>
-    <linearGradient id="accent-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#10B981" />
-    </linearGradient>
-    <radialGradient id="glow-sky" cx="84%" cy="18%" r="42%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="glow-emerald" cx="18%" cy="88%" r="40%">
-      <stop offset="0%" stop-color="#10B981" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
-    </radialGradient>
+    <clipPath id="stage-clip">
+      <rect x="684" y="128" width="520" height="332" rx="12" />
+    </clipPath>
   </defs>
 
-  <!-- Background & ambient glows -->
-  <rect width="1280" height="640" fill="url(#bg-grad)" />
-  <rect width="1280" height="640" fill="url(#glow-sky)" />
-  <rect width="1280" height="640" fill="url(#glow-emerald)" />
+  <!-- Studio Obsidian canvas -->
+  <rect width="1280" height="640" fill="#090a0d" />
 
-  <!-- Subtle architectural grid -->
-  <g stroke="#94A3B8" stroke-opacity="0.08" stroke-width="1">
-    <line x1="80" y1="0" x2="80" y2="640" />
-    <line x1="1200" y1="0" x2="1200" y2="640" />
-    <line x1="0" y1="72" x2="1280" y2="72" />
-    <line x1="0" y1="568" x2="1280" y2="568" />
+  <!-- Outer precision frame -->
+  <rect x="36" y="36" width="1208" height="568" rx="22" fill="#111319" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.5" />
+
+  <!-- Top header rail inside card -->
+  <g transform="translate(72, 68)">
+    <!-- 4-quadrant composable brand mark matching docs/favicon.svg & assets/logo.svg -->
+    <rect x="0" y="0" width="42" height="42" rx="10" fill="#0f172a" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
+    <rect x="6" y="6" width="13.5" height="13.5" rx="3.5" fill="#f8fafc" />
+    <rect x="22.5" y="6" width="13.5" height="13.5" rx="3.5" fill="#2563eb" />
+    <rect x="6" y="22.5" width="13.5" height="13.5" rx="3.5" fill="#475569" />
+    <circle cx="29.25" cy="29.25" r="6.75" fill="#10b981" />
+    <path d="M26 29.4l2.2 2.2 4.4-4.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+
+    <text x="56" y="27" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="21" font-weight="600" letter-spacing="-0.02em">
+      Modern DX Guidance
+    </text>
+
+    <!-- Version pill -->
+    <rect x="268" y="9" width="66" height="24" rx="12" fill="#151821" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1" />
+    <text x="301" y="25" text-anchor="middle" fill="#a1a8b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="500">
+      v1.0.0
+    </text>
   </g>
 
-  <!-- Main container card -->
-  <rect x="64" y="56" width="1152" height="528" rx="28" fill="#0F172A" fill-opacity="0.58" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="2" />
+  <!-- Right-aligned trust metadata on header rail -->
+  <text x="1216" y="95" text-anchor="end" fill="#959eb0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="500">
+    Zero runtime deps · Node.js &gt;= 22 · Apache-2.0
+  </text>
 
-  <!-- Logo Mark (scaled from assets/logo.svg) -->
-  <g transform="translate(116, 108) scale(1.1)">
-    <rect x="0" y="0" width="120" height="120" rx="24" fill="#0B1222" stroke="#334155" stroke-width="2" />
-    <rect x="18" y="20" width="38" height="38" rx="8" fill="#38BDF8" />
-    <rect x="64" y="20" width="38" height="38" rx="8" fill="url(#accent-grad)" opacity="0.92" />
-    <rect x="18" y="66" width="38" height="34" rx="8" fill="#6366F1" />
-    <circle cx="83" cy="83" r="18" fill="#10B981" />
-    <path d="M75 83l5 5 11-11" fill="none" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Subtle header hairline -->
+  <line x1="72" y1="128" x2="640" y2="128" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
+
+  <!-- Left column: Thesis & Install CLI -->
+  <g transform="translate(72, 178)">
+    <text x="0" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="49" font-weight="600" letter-spacing="-0.032em">
+      Modern DX guidance
+    </text>
+    <text x="0" y="55" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="49" font-weight="600" letter-spacing="-0.032em">
+      for coding agents.
+    </text>
+
+    <text x="0" y="102" fill="#a1a8b8" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="400">
+      Verified offline patterns for composable DXP, enterprise
+    </text>
+    <text x="0" y="130" fill="#a1a8b8" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="400">
+      commerce, and privacy-first Martech — with a 30-rule
+    </text>
+    <text x="0" y="158" fill="#a1a8b8" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="400">
+      deterministic legacy scanner and 12 calibrated evals.
+    </text>
+
+    <!-- CLI install pill -->
+    <g transform="translate(0, 194)">
+      <rect x="0" y="0" width="568" height="58" rx="12" fill="#0b0d12" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.25" />
+      <text x="20" y="35" fill="#959eb0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">$</text>
+      <text x="40" y="35" fill="#ff9492" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">npx</text>
+      <text x="78" y="35" fill="#79c0ff" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">-y</text>
+      <text x="108" y="35" fill="#eef2f6" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16.5" font-weight="500">modern-dx-guidance@latest install</text>
+    </g>
+
+    <!-- Inline telemetry strip (matches docs hero telemetry strip) -->
+    <line x1="0" y1="286" x2="568" y2="286" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1" />
+    <g transform="translate(0, 326)">
+      <text x="0" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">52</text>
+      <text x="0" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">DX Guides</text>
+
+      <text x="112" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">214</text>
+      <text x="112" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Vendored Web</text>
+
+      <text x="242" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">30</text>
+      <text x="242" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Legacy Rules</text>
+
+      <text x="360" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">12</text>
+      <text x="392" y="0" fill="#6ee7b7" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600">100%</text>
+      <text x="360" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Golden Evals</text>
+
+      <text x="478" y="0" fill="#f4f5f7" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="600" letter-spacing="-0.02em">10</text>
+      <text x="478" y="24" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Ecosystems</text>
+    </g>
   </g>
 
-  <!-- Title & Tagline -->
-  <text x="284" y="162" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-0.02em">
-    Modern DX Guidance
-  </text>
-  <text x="284" y="212" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="25" font-weight="500">
-    Composable DXP, Enterprise Commerce &amp; Martech Skills for AI Coding Agents
-  </text>
+  <!-- Right column: Signature Legacy vs Modern Comparison Stage mirror -->
+  <g>
+    <!-- Outer stage housing -->
+    <rect x="672" y="116" width="544" height="356" rx="18" fill="#0b0d12" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.5" />
 
-  <!-- Key Metric Cards -->
-  <g transform="translate(116, 296)">
-    <rect x="0" y="0" width="246" height="104" rx="16" fill="#1E293B" fill-opacity="0.88" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="1.5" />
-    <text x="22" y="44" fill="#38BDF8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="700">52 DX + 214 Web</text>
-    <text x="22" y="76" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="500">Offline Guides (11 Domains)</text>
+    <!-- Clipped split panes -->
+    <g clip-path="url(#stage-clip)">
+      <!-- Left pane: Legacy baseline -->
+      <rect x="684" y="128" width="260" height="332" fill="#140f13" />
+      <rect x="684" y="128" width="260" height="40" fill="#1c1317" />
+      <line x1="684" y1="168" x2="944" y2="168" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
+      <circle cx="702" cy="148" r="4" fill="#fda4af" />
+      <text x="714" y="152" fill="#fda4af" font-family="'Schibsted Grotesk', -apple-system, sans-serif" font-size="13" font-weight="600">Legacy · 1 in file</text>
 
-    <rect x="268" y="0" width="246" height="104" rx="16" fill="#1E293B" fill-opacity="0.88" stroke="#10B981" stroke-opacity="0.4" stroke-width="1.5" />
-    <text x="290" y="44" fill="#10B981" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="700">30 Legacy Rules</text>
-    <text x="290" y="76" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="500">SARIF 2.1.0 &amp; Markdown</text>
+      <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">
+        <text x="698" y="196" fill="#8b949e">// Deprecated JSS SDK</text>
+        <text x="698" y="218"><tspan fill="#ff9492">import</tspan><tspan fill="#eef2f6"> { </tspan><tspan fill="#d2a8ff">SitecoreContext</tspan><tspan fill="#eef2f6"> } </tspan><tspan fill="#ff9492">from</tspan></text>
+        <text x="712" y="240" fill="#a5d6ff">"&#64;sitecore-jss/sitecore-jss";</text>
+        <text x="698" y="308"><tspan fill="#ff9492">export async function</tspan></text>
+        <text x="698" y="330"><tspan fill="#d2a8ff">getStaticProps</tspan><tspan fill="#eef2f6">(ctx) {</tspan></text>
+        <text x="712" y="352"><tspan fill="#ff9492">const</tspan><tspan fill="#eef2f6"> svc = </tspan><tspan fill="#ff9492">new</tspan></text>
+        <text x="726" y="374"><tspan fill="#d2a8ff">RestLayoutService</tspan><tspan fill="#eef2f6">();</tspan></text>
+        <text x="712" y="396"><tspan fill="#ff9492">return</tspan><tspan fill="#eef2f6"> svc.</tspan><tspan fill="#d2a8ff">fetch</tspan><tspan fill="#eef2f6">(ctx);</tspan></text>
+        <text x="698" y="418" fill="#eef2f6">}</text>
+      </g>
 
-    <rect x="536" y="0" width="246" height="104" rx="16" fill="#1E293B" fill-opacity="0.88" stroke="#6366F1" stroke-opacity="0.45" stroke-width="1.5" />
-    <text x="558" y="44" fill="#A5B4FC" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="700">Zero Dependencies</text>
-    <text x="558" y="76" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="500">BM25 + TF-IDF RRF Search</text>
+      <!-- Right pane: Modern golden -->
+      <rect x="944" y="128" width="260" height="332" fill="#0b0d12" />
+      <rect x="944" y="128" width="260" height="40" fill="#13161e" />
+      <line x1="944" y1="168" x2="1204" y2="168" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
+      <circle cx="964" cy="148" r="4" fill="#6ee7b7" />
+      <text x="976" y="152" fill="#6ee7b7" font-family="'Schibsted Grotesk', -apple-system, sans-serif" font-size="13" font-weight="600">Modern · 0 findings</text>
 
-    <rect x="804" y="0" width="244" height="104" rx="16" fill="#1E293B" fill-opacity="0.88" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" />
-    <text x="826" y="44" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="700">Node &gt;= 22</text>
-    <text x="826" y="76" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="500">10 Agent Ecosystems</text>
+      <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">
+        <text x="964" y="196" fill="#8b949e">// Content SDK App Router</text>
+        <text x="964" y="218"><tspan fill="#ff9492">import</tspan><tspan fill="#eef2f6"> { </tspan><tspan fill="#d2a8ff">defineConfig</tspan><tspan fill="#eef2f6"> } </tspan><tspan fill="#ff9492">from</tspan></text>
+        <text x="978" y="240" fill="#a5d6ff">"@sitecore-content-sdk/nextjs";</text>
+        <text x="964" y="308"><tspan fill="#ff9492">export default</tspan><tspan fill="#d2a8ff"> defineConfig</tspan><tspan fill="#eef2f6">({</tspan></text>
+        <text x="978" y="330" fill="#eef2f6">api: {</text>
+        <text x="992" y="352"><tspan fill="#eef2f6">edge: { contextId: </tspan><tspan fill="#7ee787">env</tspan><tspan fill="#eef2f6">.ID },</tspan></text>
+        <text x="978" y="374" fill="#eef2f6">},</text>
+        <text x="978" y="396"><tspan fill="#eef2f6">defaultSite: </tspan><tspan fill="#a5d6ff">"main"</tspan><tspan fill="#eef2f6">,</tspan></text>
+        <text x="964" y="418" fill="#eef2f6">});</text>
+      </g>
+
+      <!-- Crisp divider line + grab handle positioned cleanly in the code stanza break -->
+      <line x1="944" y1="128" x2="944" y2="460" stroke="#ffffff" stroke-opacity="0.26" stroke-width="2" />
+      <circle cx="944" cy="276" r="14" fill="#ffffff" />
+      <path d="M940 271l-4 5 4 5M948 271l4 5-4 5" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <!-- Rule chips + status row under stage -->
+    <g transform="translate(672, 492)">
+      <rect x="0" y="0" width="184" height="30" rx="15" fill="#f43f5e" fill-opacity="0.16" />
+      <text x="92" y="19.5" text-anchor="middle" fill="#fda4af" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500">
+        sitecore-legacy-jss
+      </text>
+
+      <rect x="194" y="0" width="214" height="30" rx="15" fill="#10b981" fill-opacity="0.15" />
+      <text x="301" y="19.5" text-anchor="middle" fill="#6ee7b7" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500">
+        0% baseline -&gt; 100% golden
+      </text>
+    </g>
+
+    <!-- Subtle bottom note -->
+    <text x="672" y="556" fill="#959eb0" font-family="'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="500">
+      Hybrid BM25 + TF-IDF RRF search · SARIF 2.1.0 CI action · Offline-first
+    </text>
   </g>
-
-  <!-- Install Command Pill -->
-  <rect x="116" y="446" width="1048" height="80" rx="16" fill="#020617" fill-opacity="0.85" stroke="#334155" stroke-width="1.5" />
-  <circle cx="152" cy="486" r="7" fill="#10B981" />
-  <text x="176" y="495" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="26" font-weight="600">
-    $ npx -y modern-dx-guidance@latest install
-  </text>
-  <text x="980" y="494" fill="#38BDF8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="600">
-    Apache-2.0
-  </text>
 </svg>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { buildDocsData } from "../src/build/build-docs.ts";
+import { buildDocsData, buildDocsLegacyRulesModule } from "../src/build/build-docs.ts";
 import { VALID_CATEGORIES } from "../src/core/categories.ts";
 import { LEGACY_RULES } from "../src/legacy-scan/rules.ts";
 
@@ -149,9 +149,13 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
 
   it("validates static docs/ explorer files and docs/data.json parity with corpus, rules, and evals", () => {
     assert.ok(fs.existsSync(path.join(REPO_ROOT, "docs", ".nojekyll")));
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, "docs", "favicon.svg")));
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, "docs", "fonts", "schibsted-grotesk-latin.woff2")));
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, "docs", "fonts", "jetbrains-mono-latin.woff2")));
     const html = readRepoFile("docs/index.html");
     const css = readRepoFile("docs/styles.css");
     const appJs = readRepoFile("docs/app.js");
+    const legacyRulesJs = readRepoFile("docs/legacy-rules.js");
     const dataRaw = readRepoFile("docs/data.json");
 
     // Zero external CDN script/stylesheet references
@@ -159,6 +163,66 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     assert.equal(/<link[^>]+href=["']https?:\/\//i.test(html), false);
     assert.ok(css.length > 200);
     assert.equal(/\binnerHTML\b/.test(appJs), false, "docs/app.js must avoid innerHTML for XSS safety");
+    const cssWithoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.equal(
+      /\btransition:\s*all\b/i.test(cssWithoutComments),
+      false,
+      "docs/styles.css must specify exact transition properties",
+    );
+    assert.equal(
+      /\bease-in\b(?!-out)/i.test(cssWithoutComments),
+      false,
+      "docs/styles.css must avoid ease-in on UI motion",
+    );
+    assert.ok(
+      /@media\s*\(prefers-color-scheme:\s*dark\)/.test(cssWithoutComments),
+      "docs/styles.css must provide pre-JS prefers-color-scheme: dark fallback to avoid dark-mode FOUC",
+    );
+    assert.ok(
+      /scroll-margin-top:\s*\d+px/.test(cssWithoutComments),
+      "docs/styles.css must set scroll-margin-top so sticky header never occludes jumped sections",
+    );
+    assert.ok(
+      /for=["']cmd-input["']/.test(html) && /id=["']cmd-input["'][\s\S]{0,160}role=["']combobox["']/.test(html),
+      "docs/index.html must expose an accessible label and combobox role on #cmd-input",
+    );
+    assert.equal(
+      /el\(["']button["'],\s*["']search-clear["']\)/.test(appJs),
+      false,
+      "docs/app.js must use .toast-close rather than absolute .search-clear inside stacked toasts",
+    );
+    assert.equal(
+      /\bgridTemplateColumns\b/.test(appJs),
+      false,
+      "docs/app.js must not mutate CSS Grid columns per frame during Hero Stage drag; use compositor clip-path + translate3d",
+    );
+    assert.equal(
+      /\bactiveBtn\.scrollIntoView\b/.test(appJs),
+      false,
+      "docs/app.js must use tabRoot.scrollTo() rather than activeBtn.scrollIntoView() so mobile page load stays at scrollY=0",
+    );
+    assert.ok(
+      /\.badge-plat\s*\{[^}]*display:\s*block\s*;/.test(cssWithoutComments),
+      "docs/styles.css must render .badge-plat as block so text-overflow: ellipsis works inside flex rows",
+    );
+    assert.ok(
+      /\.popover-menu\[data-align=["']left["']\]/.test(cssWithoutComments),
+      "docs/styles.css must support left-aligned .popover-menu on wrapped mobile controls",
+    );
+    assert.ok(
+      /property=["']og:title["']/.test(html) &&
+        /property=["']og:image["']/.test(html) &&
+        /name=["']twitter:card["']/.test(html) &&
+        /name=["']twitter:image["']/.test(html),
+      "docs/index.html must include Open Graph and Twitter Card social metadata",
+    );
+
+    const expectedLegacyRulesJs = buildDocsLegacyRulesModule(REPO_ROOT);
+    assert.equal(
+      legacyRulesJs.replace(/\r\n/g, "\n"),
+      expectedLegacyRulesJs,
+      "docs/legacy-rules.js is out of sync with buildDocsLegacyRulesModule(); run npm run build:docs",
+    );
 
     const parsed = JSON.parse(dataRaw) as ReturnType<typeof buildDocsData>;
     const expected = buildDocsData(REPO_ROOT);
@@ -172,6 +236,25 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     assert.equal(parsed.guides.length, 52);
     assert.equal(parsed.rules.length, 30);
     assert.equal(parsed.evals.tasks.length, 12);
+    assert.equal(
+      parsed.ecosystems.filter((e) => e.id !== "all").length,
+      10,
+      "docs/data.json must expose all 10 supported coding-agent ecosystems",
+    );
+    assert.ok(parsed.guides.every((g) => g.title.length > 0 && g.overview.length > 0));
+    assert.ok(
+      parsed.evals.tasks.every(
+        (t) =>
+          Boolean(t.baselineSnippet?.code) &&
+          Boolean(t.goldenSnippet?.code) &&
+          typeof t.baselineSnippet?.fileFindings === "number" &&
+          t.baselineSnippet.fileFindings <= t.baselineFindings &&
+          typeof t.baselineSnippet?.totalFiles === "number" &&
+          t.baselineSnippet.totalFiles >= 1 &&
+          Array.isArray(t.baselineSnippet?.siblingFiles),
+      ),
+      "Every eval task in docs/data.json must include baseline/golden snippets with reconciled fileFindings and multi-file metadata",
+    );
     assert.equal(parsed.evals.calibration.baselinePassRate, 0);
     assert.equal(parsed.evals.calibration.goldenPassRate, 1);
   });
