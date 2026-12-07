@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { buildDocsData, buildDocsLegacyRulesModule } from "../src/build/build-docs.ts";
+import {
+  buildDocsBootData,
+  buildDocsData,
+  buildDocsLegacyRulesModule,
+  buildDocsWebGuidesData,
+} from "../src/build/build-docs.ts";
 import { VALID_CATEGORIES } from "../src/core/categories.ts";
 import { LEGACY_RULES } from "../src/legacy-scan/rules.ts";
 
@@ -238,16 +243,20 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     assert.equal(
       /\bactiveBtn\.scrollIntoView\b/.test(appJs),
       false,
-      "docs/app.js must use tabRoot.scrollTo() rather than activeBtn.scrollIntoView() so mobile page load stays at scrollY=0",
+      "docs/app.js must not call activeBtn.scrollIntoView() on page boot so mobile load stays at scrollY=0",
     );
     assert.ok(
-      /\.editorial-list\s*\{/.test(cssWithoutComments) &&
-        /\.quiet-disclosure\s*\{/.test(cssWithoutComments),
-      "docs/styles.css must define calm .editorial-list rows and .quiet-disclosure progressive disclosures",
+      /<dialog\b[^>]*id=["']inspector-dialog["']/i.test(html) &&
+        /<dialog\b[^>]*id=["']cmd-dialog["']/i.test(html) &&
+        /\bpopover(?:=|[\s>])/i.test(html) &&
+        /<nav\b/i.test(html),
+      "docs/index.html must use native <dialog> modals, popover overlays, and a <nav> landmark",
     );
     assert.ok(
-      /\.popover-menu\[data-align=["']left["']\]/.test(cssWithoutComments),
-      "docs/styles.css must support left-aligned .popover-menu on wrapped mobile controls",
+      /\blight-dark\(/i.test(cssWithoutComments) &&
+        /scroll-padding-top\s*:/i.test(cssWithoutComments) &&
+        /font-size-adjust\s*:/i.test(cssWithoutComments),
+      "docs/styles.css must use light-dark(), scroll-padding-top, and font-size-adjust",
     );
     assert.ok(
       /property=["']og:title["']/.test(html) &&
@@ -353,5 +362,17 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     );
     assert.equal(parsed.evals.calibration.baselinePassRate, 0);
     assert.equal(parsed.evals.calibration.goldenPassRate, 1);
+
+    const parsedBoot = JSON.parse(readRepoFile("docs/boot.json")) as ReturnType<typeof buildDocsBootData>;
+    const expectedBoot = buildDocsBootData(REPO_ROOT, expected);
+    assert.deepEqual(parsedBoot, expectedBoot, "docs/boot.json is out of sync; run npm run build:docs");
+    assert.equal(parsedBoot.guides.length, 59);
+    assert.ok(!parsedBoot.guideTypes.some((t) => t.id === "integration"), "Dead guideType 'integration' must not be emitted");
+
+    const parsedWeb = JSON.parse(readRepoFile("docs/web-guides.json")) as ReturnType<typeof buildDocsWebGuidesData>;
+    const expectedWeb = buildDocsWebGuidesData(REPO_ROOT);
+    assert.deepEqual(parsedWeb, expectedWeb, "docs/web-guides.json is out of sync; run npm run build:docs");
+    assert.equal(parsedWeb.totalCount, 214);
+    assert.equal(parsedWeb.guides.find((g) => g.id === "prompt-api")?.preview, true);
   });
 });

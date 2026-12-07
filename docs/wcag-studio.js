@@ -1,6 +1,8 @@
-/* Frontier WCAG 2.2 Accessibility Studio (zero external dependencies, pure DOM construction) */
+/* Lazy-loaded Frontier WCAG 2.2 Accessibility Studio (pure DOM construction, zero unsafe sinks) */
 import { WCAG_RULES } from "./wcag-rules.js";
 import { analyzeRenderedDocument, analyzeStaticSource, computeWcagScore } from "./wcag-analyzer.js";
+import { createCodeEditor } from "./code-editor.js";
+import { badgeClassForSeverity, el, pluralize, scrollBehavior, severityDotClass } from "./syntax.js";
 
 const WCAG_FIXTURES = [
   {
@@ -74,7 +76,7 @@ input:focus { outline: none; }
 .helper-copy { color: #4a4a55; background-color: #ffffff; }
 input { border: 1px solid #585862; min-height: 36px; padding: 6px 10px; }
 .primary-btn { min-height: 36px; padding: 8px 14px; color: #ffffff; background-color: #111113; }
-:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #0f5c6e; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }`,
   },
 ];
@@ -87,46 +89,42 @@ const PRINCIPLES = [
   { id: "robust", label: "Robust" },
 ];
 
-function el(tag, className, content, attrs) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (typeof content === "string") node.textContent = content;
-  else if (Array.isArray(content)) node.append(...content);
-  if (attrs) {
-    for (const [k, v] of Object.entries(attrs)) {
-      if (k === "type" || k === "id") node[k] = v;
-      else node.setAttribute(k, v);
-    }
-  }
-  return node;
-}
+const WCAG_COORDS = new Map(WCAG_RULES.map((r, i) => [r.ruleId, `W-${String(i + 1).padStart(2, "0")}`]));
 
-function clearNode(node) {
-  while (node.firstChild) node.removeChild(node.firstChild);
-}
-
-function dotClassForSeverity(sev) {
-  return sev === "error" ? "dot-fail" : sev === "warning" ? "dot-warn" : "dot-note";
-}
-
-function badgeClassForSeverity(sev) {
-  return sev === "error" ? "badge-error" : sev === "warning" ? "badge-warning" : "badge-domain";
-}
-
-function buildSafeSrcdoc(htmlSource, cssSource) {
-  const strippedScripts = (htmlSource || "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+function buildSafeSrcdoc(htmlSource, cssSource, isSelfAudit = false) {
+  const strippedScripts = (htmlSource || "")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<link\b[^>]*href=["']\.\/styles\.css["'][^>]*>/gi, "");
   const cleanCss = (cssSource || "").replace(/<\/style>/gi, "");
+  const theme = document.documentElement.dataset.theme || "light";
+  const baseUrl = new URL("./", window.location.href).href;
+  const baseTag = isSelfAudit ? `<base href="${baseUrl}" />` : "";
+  const themeStyle = isSelfAudit ? "" : "body{margin:12px;}";
+
   if (/<html[\s>]/i.test(strippedScripts)) {
-    if (/<\/head>/i.test(strippedScripts)) {
-      return strippedScripts.replace(/<\/head>/i, `<style>${cleanCss}</style></head>`);
+    const withTheme = strippedScripts.replace(
+      /<html([^>]*)>/i,
+      (_m, attrs) => `<html${attrs} data-theme="${theme}">`,
+    );
+    if (/<head[^>]*>/i.test(withTheme)) {
+      return withTheme.replace(/<\/head>/i, `${baseTag}<style>${themeStyle}${cleanCss}</style></head>`);
     }
-    return `<style>${cleanCss}</style>${strippedScripts}`;
+    return `${baseTag}<style>${themeStyle}${cleanCss}</style>${withTheme}`;
   }
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><style>body{margin:12px;font-family:system-ui,sans-serif;}${cleanCss}</style></head><body>${strippedScripts}</body></html>`;
+  return `<!DOCTYPE html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8" />${baseTag}<style>body{margin:12px;font-family:system-ui,sans-serif;}${cleanCss}</style></head><body>${strippedScripts}</body></html>`;
 }
 
-export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
-  if (!container) return { runLiveDocsAudit: () => {} };
+export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify, onStateChange }) {
+  if (!container) {
+    return {
+      runLiveDocsAudit: () => {},
+      jumpToRule: () => {},
+      onShow: () => {},
+      syncState: () => {},
+      getState: () => ({ level: "AA", mode: "rendered", fixtureId: WCAG_FIXTURES[0].id }),
+      focusWorkspace: () => {},
+    };
+  }
 
   const st = {
     fixtureId: WCAG_FIXTURES[0].id,
@@ -136,20 +134,30 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
     level: "AA",
     mode: "rendered",
     principle: "all",
+    activeBuffer: "html",
+    selfAuditActive: false,
     liveDocsStatus: "",
     liveDocsCache: null,
   };
 
   let debounceTimer = null;
+  let lastFindings = [];
 
+  const headingEl = el("h2", "panel-heading", "Frontier WCAG 2.2 Accessibility Studio", {
+    id: "wcag-heading",
+    tabindex: "-1",
+  });
   const scoreValEl = el("strong", "", "100", { id: "wcag-score-value" });
   const scoreGradeEl = el("span", "score-grade", "A+", { id: "wcag-score-grade" });
   const scoreFillEl = el("span", "score-meter-fill", "", { id: "wcag-score-fill" });
   const summaryEl = el("span", "pane-label", "0 findings", { id: "wcag-findings-summary" });
-  const metaEl = el("span", "pane-meta", "22 rules", { id: "wcag-rule-count-meta" });
-  const principleBarEl = el("div", "wcag-principle-bar", "", { role: "group", "aria-label": "Filter WCAG findings by principle" });
-  const findingsListEl = el("div", "live-findings-list scroll-fade-y", "", { id: "wcag-findings-list" });
-  const probeStatusEl = el("span", "pane-meta", "Sandboxed DOM probe ready", { id: "wcag-probe-status" });
+  const metaEl = el("span", "pane-meta", `${WCAG_RULES.length} checks`, { id: "wcag-rule-count-meta" });
+  const principleBarEl = el("div", "wcag-principle-bar", "", {
+    role: "group",
+    "aria-label": "Filter WCAG findings by principle",
+  });
+  const findingsListEl = el("div", "live-findings-list", "", { id: "wcag-findings-list" });
+  const probeStatusEl = el("span", "pane-meta", "Measuring preview...", { id: "wcag-probe-status" });
   const cliCodeEl = el("code", "scanner-cli-code", "", { id: "wcag-cli-cmd" });
 
   const fileInputEl = el("input", "", "", {
@@ -160,23 +168,32 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
   });
   fileInputEl.value = st.file;
 
-  const htmlEditorEl = el("textarea", "code-editor wcag-code-editor", "", {
-    id: "wcag-html-input",
-    rows: "8",
-    spellcheck: "false",
-    placeholder: "Paste HTML, JSX, TSX, Vue, Svelte, or Astro markup...",
-    "aria-label": "HTML or JSX source to audit",
-  });
-  htmlEditorEl.value = st.html;
+  const scheduleRun = () => {
+    st.selfAuditActive = false;
+    st.liveDocsStatus = "";
+    syncSelfAuditBanner();
+    syncBufferTabLabels();
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => runAudit(true), 90);
+  };
 
-  const cssEditorEl = el("textarea", "code-editor wcag-css-editor", "", {
-    id: "wcag-css-input",
-    rows: "5",
-    spellcheck: "false",
-    placeholder: "Paste stylesheet CSS rules for rendered CSSOM + contrast evaluation...",
-    "aria-label": "CSS stylesheet to audit",
+  const htmlEditor = createCodeEditor({
+    id: "wcag-html-input",
+    ariaLabel: "HTML or JSX source to audit",
+    placeholder: "Paste HTML, JSX, TSX, Vue, Svelte, or Astro markup...",
+    initialValue: st.html,
+    minLines: 18,
+    onInput: scheduleRun,
   });
-  cssEditorEl.value = st.css;
+
+  const cssEditor = createCodeEditor({
+    id: "wcag-css-input",
+    ariaLabel: "CSS stylesheet to audit",
+    placeholder: "Paste CSS stylesheet rules for rendered CSSOM and contrast evaluation...",
+    initialValue: st.css,
+    minLines: 18,
+    onInput: scheduleRun,
+  });
 
   // Sandboxed preview iframe: allow-same-origin WITHOUT allow-scripts prevents pasted script execution
   const previewFrame = el("iframe", "wcag-preview-frame", "", {
@@ -184,6 +201,71 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
     title: "Sandboxed live WCAG geometry preview",
     sandbox: "allow-same-origin",
   });
+
+  const bufferButtons = new Map();
+  const fixtureButtons = new Map();
+  const principleButtons = new Map();
+  const modeButtons = new Map();
+  const levelButtons = new Map();
+
+  const selfAuditBannerText = el("span", "", "");
+  const exitSelfAuditBtn = el("button", "text-btn", "Return to scratchpad", { type: "button" });
+  const selfAuditBanner = el("div", "suite-notice hidden", [selfAuditBannerText, exitSelfAuditBtn], {
+    id: "wcag-self-audit-banner",
+  });
+
+  function syncBufferTabLabels() {
+    const htmlLines = htmlEditor.getLineCount();
+    const cssLines = cssEditor.getLineCount();
+    const htmlBtn = bufferButtons.get("html");
+    const cssBtn = bufferButtons.get("css");
+    if (htmlBtn) htmlBtn.textContent = `HTML / JSX (${htmlLines} lines)`;
+    if (cssBtn) cssBtn.textContent = `CSS Stylesheet (${cssLines} lines)`;
+  }
+
+  function setBufferTab(buf) {
+    st.activeBuffer = buf === "css" ? "css" : "html";
+    for (const [id, btn] of bufferButtons.entries()) {
+      const active = id === st.activeBuffer;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    }
+    htmlEditor.root.classList.toggle("hidden", st.activeBuffer !== "html");
+    cssEditor.root.classList.toggle("hidden", st.activeBuffer !== "css");
+    requestAnimationFrame(() => {
+      (st.activeBuffer === "html" ? htmlEditor : cssEditor).syncScroll();
+    });
+  }
+
+  function syncSelfAuditBanner() {
+    selfAuditBanner.classList.toggle("hidden", !st.selfAuditActive);
+    liveDocsBtn.setAttribute("aria-pressed", st.selfAuditActive ? "true" : "false");
+    liveDocsBtn.classList.toggle("active", st.selfAuditActive);
+    if (st.selfAuditActive) {
+      selfAuditBannerText.textContent = `Self-Audit active: ${st.liveDocsStatus || "docs/index.html"} (scratchpad preserved).`;
+    }
+  }
+
+  function syncFixtureButtons() {
+    for (const [id, b] of fixtureButtons.entries()) {
+      const active = !st.selfAuditActive && id === st.fixtureId;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  function syncModeAndLevelButtons() {
+    for (const [id, b] of modeButtons.entries()) {
+      const active = id === st.mode;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const [lvl, b] of levelButtons.entries()) {
+      const active = lvl === st.level;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
 
   function updateCliCommand() {
     const modeFlag = st.mode === "static" ? "static" : "rendered";
@@ -199,14 +281,24 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
         probeStatusEl.textContent = "Preview unavailable";
         return;
       }
-      const controls = [...doc.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, [role="button"]')];
+      const controls = [
+        ...doc.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, [role="button"]'),
+      ];
+      let measured = 0;
       let smallTargets = 0;
       for (const node of controls) {
         const rect = node.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0 && (rect.width < 24 || rect.height < 24)) {
-          if (node.tagName === "A" && node.closest("p, li, dd, dt, blockquote, td")) continue;
-          smallTargets++;
+        if (rect.width > 0 && rect.height > 0) {
+          measured++;
+          if (rect.width < 24 || rect.height < 24) {
+            if (node.tagName === "A" && node.closest("p, li, dd, dt, blockquote, td")) continue;
+            smallTargets++;
+          }
         }
+      }
+      if (controls.length > 0 && measured === 0) {
+        probeStatusEl.textContent = "Awaiting visible frame";
+        return;
       }
       const hasOverflow = win ? doc.documentElement.scrollWidth > win.innerWidth + 1 : false;
       probeStatusEl.textContent = `Live probe: ${controls.length} controls · ${smallTargets} < 24px · overflow ${hasOverflow ? "yes" : "0px"}`;
@@ -215,25 +307,34 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
     }
   }
 
-  previewFrame.addEventListener("load", probeIframeGeometry);
+  previewFrame.addEventListener("load", () => {
+    requestAnimationFrame(probeIframeGeometry);
+  });
+
+  function isCssFinding(f) {
+    if ((f.file || "").endsWith(".css")) return true;
+    const cssText = st.selfAuditActive ? st.liveDocsCache?.css || "" : st.css;
+    if (f.sourceMode === "rendered" && ["wcag-focus-visible-suppressed", "wcag-reduced-motion-guard"].includes(f.ruleId)) {
+      return cssText.length > 0 && f.line <= cssText.split("\n").length;
+    }
+    return false;
+  }
 
   function evaluateCurrentInputs() {
     const file = (fileInputEl.value || "src/page.html").trim() || "src/page.html";
-    let findings = [];
     if (st.mode === "rendered") {
       const cssList = st.css.trim() ? [st.css] : [];
-      const res = analyzeRenderedDocument(file, st.html, cssList, { level: st.level, viewport: "desktop" });
-      findings = res.findings;
-    } else {
-      findings = analyzeStaticSource(file, st.html, { level: st.level });
-      if (st.css.trim()) {
-        findings = findings.concat(analyzeStaticSource("styles/preview.css", st.css, { level: st.level }));
-      }
+      return analyzeRenderedDocument(file, st.html, cssList, { level: st.level, viewport: "desktop" }).findings;
+    }
+    let findings = analyzeStaticSource(file, st.html, { level: st.level });
+    if (st.css.trim()) {
+      findings = findings.concat(analyzeStaticSource("styles/preview.css", st.css, { level: st.level }));
     }
     return findings;
   }
 
   function renderFindingsAndScore(findings) {
+    lastFindings = findings;
     const scoreData = computeWcagScore(findings);
     scoreValEl.textContent = String(scoreData.score);
     scoreGradeEl.textContent = scoreData.grade;
@@ -241,47 +342,82 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
     else scoreGradeEl.dataset.tier = scoreData.score >= 70 ? "warn" : "fail";
 
     scoreFillEl.style.transform = `scaleX(${scoreData.score / 100})`;
-    scoreFillEl.style.backgroundColor = scoreData.score >= 90 ? "var(--success)" : scoreData.score >= 70 ? "var(--warning)" : "var(--danger)";
+    scoreFillEl.style.backgroundColor =
+      scoreData.score >= 90 ? "var(--success)" : scoreData.score >= 70 ? "var(--warning)" : "var(--danger)";
 
+    const htmlMarkers = [];
+    const cssMarkers = [];
     const countsByPrinciple = { all: findings.length, perceivable: 0, operable: 0, understandable: 0, robust: 0 };
     for (const f of findings) {
       if (countsByPrinciple[f.principle] !== undefined) countsByPrinciple[f.principle]++;
+      if (isCssFinding(f)) cssMarkers.push({ line: f.line, severity: f.severity });
+      else htmlMarkers.push({ line: f.line, severity: f.severity });
+    }
+    if (!st.selfAuditActive) {
+      htmlEditor.setMarkers(htmlMarkers);
+      cssEditor.setMarkers(cssMarkers);
     }
 
-    clearNode(principleBarEl);
+    // Fix F5: patch POUR filter buttons in place so focused button is never unmounted
     for (const p of PRINCIPLES) {
+      const btn = principleButtons.get(p.id);
+      if (!btn) continue;
       const active = st.principle === p.id;
-      const btn = el("button", `pill-btn${active ? " active" : ""}`, `${p.label} (${countsByPrinciple[p.id] ?? 0})`, {
-        type: "button",
-        "aria-pressed": active ? "true" : "false",
-      });
-      btn.addEventListener("click", () => {
-        st.principle = p.id;
-        renderFindingsAndScore(findings);
-      });
-      principleBarEl.appendChild(btn);
+      btn.textContent = `${p.label} (${countsByPrinciple[p.id] ?? 0})`;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
 
     const visible = st.principle === "all" ? findings : findings.filter((f) => f.principle === st.principle);
-    summaryEl.textContent = `${findings.length} ${findings.length === 1 ? "finding" : "findings"}`;
-    metaEl.textContent = st.liveDocsStatus || `${st.level} · ${st.mode}`;
+    summaryEl.textContent = pluralize(findings.length, "finding", "findings");
+    metaEl.textContent = st.selfAuditActive ? st.liveDocsStatus || "docs/index.html" : `Level ${st.level} · ${st.mode}`;
 
-    clearNode(findingsListEl);
     if (visible.length === 0) {
-      findingsListEl.appendChild(
+      findingsListEl.replaceChildren(
         el("div", "finding-clean", [
-          el("strong", "", findings.length === 0 ? `Zero WCAG 2.2 ${st.level} findings` : `No ${st.principle} findings`),
-          el("p", "", findings.length === 0
-            ? "All 22 Perceivable, Operable, Understandable, and Robust checks passed."
-            : "Switch principle filter to All to inspect findings in other categories."),
+          el(
+            "strong",
+            "",
+            findings.length === 0 ? `Zero WCAG 2.2 ${st.level} findings` : `No ${st.principle} findings`,
+          ),
+          el(
+            "p",
+            "",
+            findings.length === 0
+              ? `All ${WCAG_RULES.length} Perceivable, Operable, Understandable, and Robust checks passed.`
+              : "Switch principle filter to All to inspect findings in other categories.",
+          ),
         ]),
       );
       return;
     }
 
+    const frag = document.createDocumentFragment();
     for (const f of visible) {
-      const guideBtn = el("button", "text-btn", "Open WCAG guide →", { type: "button" });
+      const cssTarget = isCssFinding(f);
+      const coord = WCAG_COORDS.get(f.ruleId) || "W-00";
+      const guideBtn = el("button", "text-btn", "Open WCAG guide \u2192", { type: "button" });
       guideBtn.addEventListener("click", () => onOpenGuide?.(f.guideId || "wcag-accessibility-engineering", guideBtn));
+
+      let lineControl;
+      if (!st.selfAuditActive) {
+        lineControl = el(
+          "button",
+          "finding-line-btn",
+          `${coord} · ${cssTarget ? "CSS" : "HTML"} L${f.line}`,
+          {
+            type: "button",
+            title: `Jump to line ${f.line} in ${cssTarget ? "CSS" : "HTML"} buffer`,
+          },
+        );
+        lineControl.addEventListener("click", () => {
+          const targetBuf = cssTarget ? "css" : "html";
+          setBufferTab(targetBuf);
+          (targetBuf === "css" ? cssEditor : htmlEditor).highlightLine(f.line, f.severity);
+        });
+      } else {
+        lineControl = el("span", "finding-line", `${coord} · ${cssTarget ? "CSS" : "HTML"} L${f.line}`);
+      }
 
       const metaBadges = el("div", "wcag-finding-meta", [
         el("span", `badge ${badgeClassForSeverity(f.severity)}`, `SC ${f.criterion} · ${f.level}`),
@@ -289,36 +425,35 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
         ...(f.selector ? [el("span", "badge badge-mono", f.selector)] : []),
       ]);
 
-      const children = [
-        el("div", "finding-head", [
-          el("div", "finding-rule-wrap", [
-            el("span", `status-dot ${dotClassForSeverity(f.severity)}`, "", { "aria-hidden": "true" }),
-            el("span", "finding-rule-id", f.ruleId),
+      frag.appendChild(
+        el("article", "finding-item", [
+          el("div", "finding-head", [
+            el("div", "finding-rule-wrap", [
+              el("span", `status-dot ${severityDotClass(f.severity)}`, "", { "aria-hidden": "true" }),
+              el("span", "finding-rule-id", f.ruleId),
+            ]),
+            lineControl,
           ]),
-          el("span", "finding-line", `line ${f.line}`),
+          metaBadges,
+          el("p", "finding-msg", f.detail ? `${f.message} (${f.detail})` : f.message),
+          el("p", "wcag-remediation", `Fix: ${f.remediation}`),
+          el("div", "finding-foot", [el("span", "finding-guard", `Drop guard: ${f.dropWhen}`), guideBtn]),
         ]),
-        metaBadges,
-        el("p", "finding-msg", f.detail ? `${f.message} (${f.detail})` : f.message),
-        el("p", "wcag-remediation", `Fix: ${f.remediation}`),
-        el("div", "finding-foot", [
-          el("span", "finding-guard", `Drop guard: ${f.dropWhen}`),
-          guideBtn,
-        ]),
-      ];
-      findingsListEl.appendChild(el("article", "finding-item", children));
+      );
     }
+    findingsListEl.replaceChildren(frag);
   }
 
   function runAudit(updatePreview = true) {
-    st.liveDocsStatus = "";
+    st.html = htmlEditor.getValue();
+    st.css = cssEditor.getValue();
     st.file = fileInputEl.value;
-    st.html = htmlEditorEl.value;
-    st.css = cssEditorEl.value;
     updateCliCommand();
+    syncBufferTabLabels();
     const findings = evaluateCurrentInputs();
     renderFindingsAndScore(findings);
     if (updatePreview) {
-      previewFrame.srcdoc = buildSafeSrcdoc(st.html, st.css);
+      previewFrame.srcdoc = buildSafeSrcdoc(st.html, st.css, false);
     }
   }
 
@@ -329,48 +464,91 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
         if (!htmlRes.ok || !cssRes.ok) throw new Error("Unable to fetch ./index.html and ./styles.css");
         st.liveDocsCache = { html: await htmlRes.text(), css: await cssRes.text() };
       }
-      const overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const res = analyzeRenderedDocument("docs/index.html", st.liveDocsCache.html, [st.liveDocsCache.css], {
-        level: st.level,
-        viewport: window.innerWidth <= 760 ? "mobile" : "desktop",
-      });
-      st.liveDocsStatus = `Live docs/index.html · ${res.nodeCount} nodes · ${overflowPx}px overflow`;
-      fileInputEl.value = "docs/index.html";
-      htmlEditorEl.value = st.liveDocsCache.html;
-      cssEditorEl.value = st.liveDocsCache.css;
+      st.selfAuditActive = true;
       st.principle = "all";
-      renderFindingsAndScore(res.findings);
-      previewFrame.srcdoc = buildSafeSrcdoc(st.liveDocsCache.html, st.liveDocsCache.css);
-      onNotify?.(`Live docs/index.html WCAG ${st.level} audit: ${res.findings.length} findings, ${overflowPx}px overflow`);
+      const overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const viewport = window.innerWidth <= 760 ? "mobile" : "desktop";
+      let findings = [];
+      let nodeCount = 0;
+
+      if (st.mode === "rendered") {
+        const res = analyzeRenderedDocument("docs/index.html", st.liveDocsCache.html, [st.liveDocsCache.css], {
+          level: st.level,
+          viewport,
+        });
+        findings = res.findings;
+        nodeCount = res.nodeCount;
+      } else {
+        findings = analyzeStaticSource("docs/index.html", st.liveDocsCache.html, { level: st.level }).concat(
+          analyzeStaticSource("docs/styles.css", st.liveDocsCache.css, { level: st.level }),
+        );
+      }
+
+      st.liveDocsStatus = `docs/index.html (${st.level} · ${st.mode}${nodeCount ? ` · ${nodeCount} nodes` : ""} · ${overflowPx}px overflow)`;
+      syncFixtureButtons();
+      syncSelfAuditBanner();
+      updateCliCommand();
+      renderFindingsAndScore(findings);
+      previewFrame.srcdoc = buildSafeSrcdoc(st.liveDocsCache.html, st.liveDocsCache.css, true);
+      onNotify?.(`Live docs/index.html WCAG ${st.level} audit: ${pluralize(findings.length, "finding", "findings")}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       onNotify?.(`Live docs audit failed (${msg})`, "error");
     }
   }
 
-  // Build Panel Structure
+  exitSelfAuditBtn.addEventListener("click", () => {
+    st.selfAuditActive = false;
+    st.liveDocsStatus = "";
+    syncFixtureButtons();
+    syncSelfAuditBanner();
+    runAudit(true);
+    htmlEditor.focus();
+  });
+
+  // Create persistent POUR filter buttons once
+  for (const p of PRINCIPLES) {
+    const active = st.principle === p.id;
+    const btn = el("button", `pill-btn${active ? " active" : ""}`, `${p.label} (0)`, {
+      type: "button",
+      "aria-pressed": active ? "true" : "false",
+    });
+    btn.dataset.principle = p.id;
+    btn.addEventListener("click", () => {
+      st.principle = p.id;
+      renderFindingsAndScore(lastFindings);
+    });
+    principleButtons.set(p.id, btn);
+    principleBarEl.appendChild(btn);
+  }
+
   const headerRow = el("div", "panel-header-row", [
     el("div", "", [
-      el("h2", "panel-heading", "Siteimprove-Style WCAG 2.2 Accessibility & Digital Quality Studio"),
-      el("p", "panel-sub", "Zero-dependency static + rendered CSSOM, 0–100 POUR conformance score, AccName 1.2, target size, and link-quality checks."),
+      headingEl,
+      el(
+        "p",
+        "panel-sub",
+        `Static + rendered DOM/CSSOM audit with 0-100 POUR conformance score, contrast, target size, and AccName 1.2 checks across ${WCAG_RULES.length} rules.`,
+      ),
     ]),
-    el("div", "score-inline", [
-      el("div", "score-inline-top", [
-        el("span", "score-num", [scoreValEl, el("span", "score-den", "/100")]),
-        scoreGradeEl,
-      ]),
-      el("div", "score-meter", [scoreFillEl], { "aria-hidden": "true" }),
-    ], { id: "wcag-score-readout", "aria-live": "polite" }),
+    el(
+      "div",
+      "score-inline",
+      [
+        el("div", "score-inline-top", [
+          el("span", "score-num", [scoreValEl, el("span", "score-den", "/100")]),
+          scoreGradeEl,
+        ]),
+        el("div", "score-meter", [scoreFillEl], { "aria-hidden": "true" }),
+      ],
+      { id: "wcag-score-readout", "aria-live": "polite" },
+    ),
   ]);
 
-  const fixtureStrip = el("div", "preset-strip scroll-fade-x", "", { role: "group", "aria-label": "WCAG sample fixtures" });
-  function syncFixtureButtons() {
-    for (const b of fixtureStrip.querySelectorAll(".pill-btn")) {
-      const active = b.dataset.fixtureId === st.fixtureId;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-    }
-  }
+  const fixtureStrip = el("div", "preset-strip", "", {
+    role: "group",
+    "aria-label": "WCAG sample fixtures",
+  });
   for (const fx of WCAG_FIXTURES) {
     const active = fx.id === st.fixtureId;
     const btn = el("button", `pill-btn${active ? " active" : ""}`, fx.label, {
@@ -379,18 +557,26 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
     });
     btn.dataset.fixtureId = fx.id;
     btn.addEventListener("click", () => {
+      st.selfAuditActive = false;
+      st.liveDocsStatus = "";
       st.fixtureId = fx.id;
       st.principle = "all";
       fileInputEl.value = fx.file;
-      htmlEditorEl.value = fx.html;
-      cssEditorEl.value = fx.css;
+      htmlEditor.setValue(fx.html);
+      cssEditor.setValue(fx.css);
       syncFixtureButtons();
+      syncSelfAuditBanner();
       runAudit(true);
+      onStateChange?.();
     });
+    fixtureButtons.set(fx.id, btn);
     fixtureStrip.appendChild(btn);
   }
 
-  const levelSwitch = el("div", "segmented-switch", "", { role: "group", "aria-label": "WCAG conformance level" });
+  const levelSwitch = el("div", "segmented-switch", "", {
+    role: "group",
+    "aria-label": "WCAG conformance level",
+  });
   for (const lvl of ["AA", "AAA"]) {
     const active = st.level === lvl;
     const btn = el("button", `seg-btn${active ? " active" : ""}`, `Level ${lvl}`, {
@@ -399,19 +585,23 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
     });
     btn.addEventListener("click", () => {
       st.level = lvl;
-      for (const sib of levelSwitch.querySelectorAll(".seg-btn")) {
-        const isMe = sib === btn;
-        sib.classList.toggle("active", isMe);
-        sib.setAttribute("aria-pressed", isMe ? "true" : "false");
-      }
-      if (st.liveDocsStatus) void runLiveDocsAudit();
+      syncModeAndLevelButtons();
+      if (st.selfAuditActive) void runLiveDocsAudit();
       else runAudit(false);
+      onStateChange?.();
     });
+    levelButtons.set(lvl, btn);
     levelSwitch.appendChild(btn);
   }
 
-  const modeSwitch = el("div", "segmented-switch", "", { role: "group", "aria-label": "WCAG analysis mode" });
-  for (const [id, label] of [["rendered", "Rendered DOM+CSSOM"], ["static", "Static Source"]]) {
+  const modeSwitch = el("div", "segmented-switch", "", {
+    role: "group",
+    "aria-label": "WCAG analysis mode",
+  });
+  for (const [id, label] of [
+    ["rendered", "Rendered DOM+CSSOM"],
+    ["static", "Static Source"],
+  ]) {
     const active = st.mode === id;
     const btn = el("button", `seg-btn${active ? " active" : ""}`, label, {
       type: "button",
@@ -419,19 +609,19 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
     });
     btn.addEventListener("click", () => {
       st.mode = id;
-      for (const sib of modeSwitch.querySelectorAll(".seg-btn")) {
-        const isMe = sib === btn;
-        sib.classList.toggle("active", isMe);
-        sib.setAttribute("aria-pressed", isMe ? "true" : "false");
-      }
-      runAudit(false);
+      syncModeAndLevelButtons();
+      if (st.selfAuditActive) void runLiveDocsAudit();
+      else runAudit(false);
+      onStateChange?.();
     });
+    modeButtons.set(id, btn);
     modeSwitch.appendChild(btn);
   }
 
-  const liveDocsBtn = el("button", "btn btn-secondary btn-sm", "Audit Live Docs Page (DOM)", {
+  const liveDocsBtn = el("button", "btn btn-secondary btn-sm", "Audit Live Docs Page", {
     type: "button",
     id: "wcag-audit-live-docs",
+    "aria-pressed": "false",
   });
   liveDocsBtn.addEventListener("click", () => void runLiveDocsAudit());
 
@@ -440,84 +630,181 @@ export function initWcagStudio({ container, onCopy, onOpenGuide, onNotify }) {
     el("div", "wcag-toolbar-group", [modeSwitch, levelSwitch, liveDocsBtn]),
   ]);
 
+  const bufferSwitch = el("div", "segmented-switch", "", {
+    role: "tablist",
+    "aria-label": "WCAG source buffers",
+  });
+  for (const [id, label] of [
+    ["html", "HTML / JSX"],
+    ["css", "CSS Stylesheet"],
+  ]) {
+    const active = id === st.activeBuffer;
+    const btn = el("button", `seg-btn${active ? " active" : ""}`, label, {
+      type: "button",
+      role: "tab",
+      "aria-selected": active ? "true" : "false",
+    });
+    btn.addEventListener("click", () => setBufferTab(id));
+    bufferButtons.set(id, btn);
+    bufferSwitch.appendChild(btn);
+  }
+
   const clearBtn = el("button", "text-btn", "Clear", { type: "button", id: "wcag-clear-code" });
   clearBtn.addEventListener("click", () => {
+    st.selfAuditActive = false;
+    st.liveDocsStatus = "";
     st.fixtureId = "";
     syncFixtureButtons();
-    htmlEditorEl.value = "";
-    cssEditorEl.value = "";
+    syncSelfAuditBanner();
+    htmlEditor.setValue("");
+    cssEditor.setValue("");
     runAudit(true);
-    htmlEditorEl.focus();
+    setBufferTab("html");
+    htmlEditor.focus();
   });
 
   const editorPane = el("div", "scanner-editor-pane", [
-    el("div", "pane-bar", [
-      el("label", "filename-field", [el("span", "sr-only", "Virtual filename"), fileInputEl]),
-      el("div", "pane-bar-actions", [clearBtn]),
+    el("div", "pane-bar pane-bar-wrap", [
+      bufferSwitch,
+      el("div", "pane-bar-actions", [
+        el("label", "filename-field", [el("span", "sr-only", "Virtual filename"), fileInputEl]),
+        clearBtn,
+      ]),
     ]),
-    el("div", "wcag-editors-stack", [htmlEditorEl, cssEditorEl]),
+    htmlEditor.root,
+    cssEditor.root,
   ]);
-
-  const resultsPane = el("div", "scanner-results-pane", [
-    el("div", "pane-bar", [summaryEl, metaEl]),
-    principleBarEl,
-    findingsListEl,
-  ], { "aria-live": "polite" });
-
-  const workspace = el("div", "wcag-workspace", [editorPane, resultsPane]);
 
   const previewBox = el("div", "wcag-preview-box", [
     el("div", "pane-bar", [el("span", "pane-label", "Sandboxed Live Preview (no scripts)"), probeStatusEl]),
     previewFrame,
   ]);
 
-  const copyCliBtn = el("button", "btn btn-secondary btn-sm btn-copy", [
-    el("span", "copy-state copy-state-idle", "Copy CLI"),
-    el("span", "copy-state copy-state-done", "Copied", { "aria-hidden": "true" }),
-  ], { type: "button", id: "wcag-copy-cli" });
-  copyCliBtn.addEventListener("click", () => void onCopy?.(cliCodeEl.textContent || "", copyCliBtn, "Copied wcag-scan CLI command"));
+  const resultsPane = el("div", "scanner-results-pane", [
+    el("div", "pane-bar", [summaryEl, metaEl]),
+    selfAuditBanner,
+    principleBarEl,
+    findingsListEl,
+  ]);
+
+  const rightStack = el("div", "wcag-right-col", [resultsPane, previewBox]);
+  const workspace = el("div", "wcag-workspace", [editorPane, rightStack]);
+
+  const copyCliBtn = el(
+    "button",
+    "btn btn-secondary btn-sm btn-copy",
+    [
+      el("span", "copy-state copy-state-idle", "Copy CLI"),
+      el("span", "copy-state copy-state-done", "Copied", { "aria-hidden": "true" }),
+    ],
+    { type: "button", id: "wcag-copy-cli" },
+  );
+  copyCliBtn.addEventListener("click", () =>
+    void onCopy?.(cliCodeEl.textContent || "", copyCliBtn, "Copied wcag-scan CLI command"),
+  );
 
   const cliBar = el("div", "scanner-cli-bar", [cliCodeEl, copyCliBtn]);
 
-  const rulesListEl = el("div", "editorial-list", WCAG_RULES.map((rule) => {
-    const gBtn = el("button", "text-btn", `Open guide: ${rule.guideId} →`, { type: "button" });
-    gBtn.addEventListener("click", () => onOpenGuide?.(rule.guideId, gBtn));
-    return el("article", "rule-row", [
-      el("div", "rule-row-top", [
-        el("h3", "rule-row-title", [
-          el("span", `status-dot ${dotClassForSeverity(rule.severity)}`, "", { "aria-hidden": "true" }),
-          document.createTextNode(rule.ruleId),
+  const rulesListEl = el(
+    "div",
+    "atlas-list",
+    WCAG_RULES.map((rule) => {
+      const coord = WCAG_COORDS.get(rule.ruleId) || "W-00";
+      const gBtn = el("button", "text-btn", `Open guide: ${rule.guideId} \u2192`, { type: "button" });
+      gBtn.addEventListener("click", () => onOpenGuide?.(rule.guideId, gBtn));
+      return el("article", "rule-row", [
+        el("div", "rule-row-top", [
+          el("h3", "rule-row-title", [
+            el("span", "coord-chip", coord),
+            el("span", `status-dot ${severityDotClass(rule.severity)}`, "", { "aria-hidden": "true" }),
+            document.createTextNode(rule.ruleId),
+          ]),
+          el("div", "badge-row", [
+            el("span", `badge ${badgeClassForSeverity(rule.severity)}`, `${rule.severity} · SC ${rule.criterion} (${rule.level})`),
+            el("span", "badge", rule.principle),
+          ]),
         ]),
-        el("div", "badge-row", [
-          el("span", `badge ${badgeClassForSeverity(rule.severity)}`, `${rule.severity} · SC ${rule.criterion} (${rule.level})`),
-          el("span", "badge", rule.principle),
+        el("p", "rule-row-desc", `${rule.message} Remediation: ${rule.remediation}`),
+        el("div", "rule-row-guards", [
+          el("div", "", [el("strong", "", "Keep when: "), document.createTextNode(rule.keepWhen)]),
+          el("div", "", [el("strong", "", "Drop when: "), document.createTextNode(rule.dropWhen)]),
         ]),
-      ]),
-      el("p", "rule-row-desc", `${rule.message} Remediation: ${rule.remediation}`),
-      el("div", "rule-row-guards", [
-        el("div", "", [el("strong", "", "Keep when: "), document.createTextNode(rule.keepWhen)]),
-        el("div", "", [el("strong", "", "Drop when: "), document.createTextNode(rule.dropWhen)]),
-      ]),
-      el("div", "rule-row-actions", [gBtn]),
-    ]);
-  }));
+        el("div", "rule-row-actions", [gBtn]),
+      ], { id: `wcag-rule-${rule.ruleId}`, tabindex: "-1" });
+    }),
+  );
 
-  const disclosure = el("details", "quiet-disclosure", [
-    el("summary", "", `Browse all ${WCAG_RULES.length} WCAG 2.2 checks`),
-    el("div", "disclosure-body", [rulesListEl]),
-  ], { id: "wcag-rules-disclosure" });
+  const disclosure = el(
+    "details",
+    "atlas-disclosure",
+    [
+      el("summary", "", `Browse all ${WCAG_RULES.length} WCAG 2.2 checks`),
+      el("div", "disclosure-body", [rulesListEl]),
+    ],
+    { id: "wcag-rules-disclosure" },
+  );
 
-  const scheduleRun = () => {
-    if (debounceTimer) clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => runAudit(true), 90);
-  };
-  htmlEditorEl.addEventListener("input", scheduleRun);
-  cssEditorEl.addEventListener("input", scheduleRun);
-  fileInputEl.addEventListener("input", scheduleRun);
-
-  clearNode(container);
-  container.append(headerRow, controlsBar, workspace, previewBox, cliBar, disclosure);
+  container.replaceChildren(headerRow, controlsBar, workspace, cliBar, disclosure);
+  setBufferTab("html");
+  syncFixtureButtons();
+  syncModeAndLevelButtons();
+  syncSelfAuditBanner();
   runAudit(true);
 
-  return { runLiveDocsAudit };
+  return {
+    runLiveDocsAudit,
+    jumpToRule(ruleId) {
+      disclosure.open = true;
+      requestAnimationFrame(() => {
+        const target = document.getElementById(`wcag-rule-${ruleId}`);
+        target?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+        target?.focus({ preventScroll: true });
+      });
+    },
+    onShow() {
+      requestAnimationFrame(() => {
+        probeIframeGeometry();
+        (st.activeBuffer === "html" ? htmlEditor : cssEditor).syncScroll();
+      });
+    },
+    syncState(opts = {}) {
+      let changed = false;
+      if (opts.fixtureId && fixtureButtons.has(opts.fixtureId) && opts.fixtureId !== st.fixtureId) {
+        const fx = WCAG_FIXTURES.find((f) => f.id === opts.fixtureId);
+        if (fx) {
+          st.selfAuditActive = false;
+          st.liveDocsStatus = "";
+          st.fixtureId = fx.id;
+          fileInputEl.value = fx.file;
+          htmlEditor.setValue(fx.html);
+          cssEditor.setValue(fx.css);
+          changed = true;
+        }
+      }
+      if ((opts.level === "AA" || opts.level === "AAA") && opts.level !== st.level) {
+        st.level = opts.level;
+        changed = true;
+      }
+      if ((opts.mode === "rendered" || opts.mode === "static") && opts.mode !== st.mode) {
+        st.mode = opts.mode;
+        changed = true;
+      }
+      if (changed) {
+        syncFixtureButtons();
+        syncModeAndLevelButtons();
+        syncSelfAuditBanner();
+        runAudit(true);
+      }
+    },
+    getState() {
+      return {
+        fixtureId: st.selfAuditActive ? "" : st.fixtureId,
+        level: st.level,
+        mode: st.mode,
+      };
+    },
+    focusWorkspace() {
+      headingEl.focus();
+    },
+  };
 }

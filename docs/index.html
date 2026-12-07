@@ -4,9 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
-    <title>Modern DX Guidance — Digital &amp; Agentic Engineering Corpus</title>
+    <meta name="theme-color" content="#f4f6f8" />
+    <title>Modern DX Guidance: Digital &amp; Agentic Engineering Corpus</title>
     <meta
       name="description"
       content="59 offline DX guides, 214 web guides, 50 Snyk-style security/QA/DX checks, and 22 Siteimprove-style WCAG 2.2 checks for digital and agentic teams."
@@ -14,17 +13,17 @@
     <link rel="canonical" href="https://smithdak.github.io/modern-dx-guidance/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://smithdak.github.io/modern-dx-guidance/" />
-    <meta property="og:title" content="Modern DX Guidance — Digital &amp; Agentic Engineering Corpus" />
+    <meta property="og:title" content="Modern DX Guidance: Digital &amp; Agentic Engineering Corpus" />
     <meta
       property="og:description"
-      content="Built for delivering modern digital and agentic experiences across small-to-large multi-team engagements. Offline guides, coding-agent skills, and deterministic checks — zero dependencies."
+      content="Built for delivering modern digital and agentic experiences across small-to-large multi-team engagements. Offline guides, coding-agent skills, and deterministic checks with zero dependencies."
     />
     <meta
       property="og:image"
       content="https://raw.githubusercontent.com/smithdak/modern-dx-guidance/main/assets/social-preview.png"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Modern DX Guidance — Digital &amp; Agentic Engineering Corpus" />
+    <meta name="twitter:title" content="Modern DX Guidance: Digital &amp; Agentic Engineering Corpus" />
     <meta
       name="twitter:description"
       content="Built for delivering modern digital and agentic experiences across small-to-large multi-team engagements."
@@ -36,16 +35,23 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preload" href="./fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./boot.json" as="fetch" crossorigin />
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem("modern-dx-guidance-theme");
+          var saved =
+            localStorage.getItem("modern-dx-guidance-color-scheme") ||
+            localStorage.getItem("modern-dx-guidance-theme");
           var prefersDark =
             typeof window.matchMedia === "function" &&
             window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var theme =
-            saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
-          document.documentElement.dataset.theme = theme;
+          var scheme = saved === "dark" || saved === "light" ? saved : "light dark";
+          var resolved = scheme === "light dark" ? (prefersDark ? "dark" : "light") : scheme;
+          var csMeta = document.querySelector('meta[name="color-scheme"]');
+          if (csMeta) csMeta.content = scheme;
+          var tcMeta = document.querySelector('meta[name="theme-color"]');
+          if (tcMeta) tcMeta.content = resolved === "dark" ? "#121518" : "#f4f6f8";
+          document.documentElement.dataset.theme = resolved;
         } catch (_) {}
       })();
     </script>
@@ -74,8 +80,8 @@
     <a class="skip-link" href="#workbench">Skip to workbench</a>
 
     <header class="site-header" id="site-header">
-      <div class="container header-inner">
-        <a href="#top" class="brand" aria-label="Modern DX Guidance home">
+      <div class="atlas-container header-inner">
+        <a href="#guides" class="brand" aria-label="Modern DX Guidance home">
           <span class="brand-mark" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
               <rect x="2" y="2" width="10.5" height="10.5" rx="3" fill="currentColor" opacity="0.92" />
@@ -94,20 +100,129 @@
           <span class="brand-name">Modern DX Guidance</span>
         </a>
 
+        <nav class="workspace-nav" aria-label="Primary workspaces">
+          <div class="workspace-tabs" id="main-tabs" role="tablist" aria-label="Workspaces">
+            <button
+              type="button"
+              role="tab"
+              id="tab-guides"
+              class="workspace-tab-btn active"
+              tabindex="0"
+              aria-selected="true"
+              aria-controls="panel-guides"
+              data-tab="guides"
+            >
+              Guides
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-scanner"
+              class="workspace-tab-btn"
+              tabindex="-1"
+              aria-selected="false"
+              aria-controls="panel-scanner"
+              data-tab="scanner"
+            >
+              Scanner
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-wcag"
+              class="workspace-tab-btn"
+              tabindex="-1"
+              aria-selected="false"
+              aria-controls="panel-wcag"
+              data-tab="wcag"
+            >
+              WCAG 2.2
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-readiness"
+              class="workspace-tab-btn"
+              tabindex="-1"
+              aria-selected="false"
+              aria-controls="panel-readiness"
+              data-tab="readiness"
+            >
+              IP Readiness
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-benchmarks"
+              class="workspace-tab-btn"
+              tabindex="-1"
+              aria-selected="false"
+              aria-controls="panel-benchmarks"
+              data-tab="benchmarks"
+            >
+              Benchmarks
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-cli"
+              class="workspace-tab-btn"
+              tabindex="-1"
+              aria-selected="false"
+              aria-controls="panel-cli"
+              data-tab="cli"
+            >
+              Install
+            </button>
+          </div>
+        </nav>
+
         <div class="header-actions">
           <button
             type="button"
             class="cmd-trigger"
             id="open-command-palette"
-            aria-label="Open quick command palette"
-            data-tooltip="Search guides, checks, benchmarks &amp; actions"
+            aria-keyshortcuts="Control+K Meta+K"
+            data-tooltip="Search 273 guides, 72 checks &amp; commands"
           >
             <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.75" />
               <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
             </svg>
             <span class="cmd-trigger-label">Search</span>
-            <kbd class="kbd" id="cmd-shortcut-kbd">⌘K</kbd>
+            <kbd class="kbd" id="cmd-shortcut-kbd" aria-hidden="true">⌘K</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn btn-copy"
+            id="share-view-btn"
+            aria-label="Copy shareable view URL"
+            data-tooltip="Copy shareable view URL"
+          >
+            <span class="copy-state copy-state-idle">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="copy-state copy-state-done" aria-hidden="true">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
           </button>
 
           <button
@@ -163,366 +278,133 @@
     </header>
 
     <main id="top">
-      <section class="hero-section" aria-label="Introduction">
-        <div class="container hero-inner">
-          <h1 class="hero-title hero-enter hero-enter-lead">
-            Modern guidance for digital &amp; agentic teams.
-          </h1>
-          <p class="hero-lead hero-enter hero-enter-support">
-            Built for delivering modern digital and agentic experiences across small-to-large
-            multi-team engagements. Offline guides, coding-agent skills, and deterministic checks
-            — zero dependencies.
-          </p>
-
-          <div class="hero-install hero-enter hero-enter-actions" id="hero-install" aria-label="Install command">
-            <span class="cmd-prompt" aria-hidden="true">$</span>
-            <code class="install-cmd-text scroll-fade-x" id="hero-install-cmd">npx -y modern-dx-guidance@latest install</code>
-            <button
-              type="button"
-              class="btn btn-secondary btn-sm btn-copy"
-              id="hero-copy-btn"
-              aria-label="Copy install command"
-            >
-              <span class="copy-state copy-state-idle">Copy</span>
-              <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
-            </button>
-          </div>
-
-          <p class="hero-meta-line hero-enter hero-enter-actions" id="hero-meta-line">
-            59 guides &middot; 214 web guides &middot; 50 checks &middot; 22 WCAG &middot; 10 agents
-          </p>
-        </div>
-      </section>
-
-      <section class="workbench-section" id="workbench" aria-label="Guidance Workbench">
-        <div class="container">
-          <div class="featured-grid" id="featured-grid">
-            <article class="featured-card">
-              <div class="featured-card-body">
-                <span class="badge badge-error">Snyk-Style Security &middot; 16 Checks</span>
-                <h2 class="featured-card-title">Security Scanner</h2>
-                <p class="featured-card-desc">
-                  SAST (XSS, eval, SQL/cmd injection, SSRF, prototype pollution), secrets, CSP/CORS/cookies, and package.json supply-chain hygiene.
-                </p>
-              </div>
-              <div class="featured-card-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="spotlight-open-security">Open Security Scanner &rarr;</button>
-              </div>
-            </article>
-
-            <article class="featured-card">
-              <div class="featured-card-body">
-                <span class="badge badge-domain">Siteimprove-Style &middot; 22 Checks</span>
-                <h2 class="featured-card-title">Frontier WCAG 2.2 Scanner</h2>
-                <p class="featured-card-desc">
-                  Static &amp; rendered DOM/CSSOM audit with 0&ndash;100 POUR conformance score, contrast, target size, AccName 1.2 &amp; link checks.
-                </p>
-              </div>
-              <div class="featured-card-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="spotlight-open-wcag">Open WCAG 2.2 Audit &rarr;</button>
-              </div>
-            </article>
-
-            <article class="featured-card">
-              <div class="featured-card-body">
-                <span class="badge badge-warning">Privacy &middot; 2027 Deadlines</span>
-                <h2 class="featured-card-title">GA4 &rarr; Ads IP Readiness</h2>
-                <p class="featured-card-desc">
-                  Jan 11, 2027 sGTM per-tag IP default &amp; Feb 1, 2027 GA4/Firebase EEA/UK/CH encrypted IP flow to Google Ads.
-                </p>
-              </div>
-              <div class="featured-card-actions">
-                <button type="button" class="btn btn-secondary btn-sm" id="spotlight-open-studio">Open Readiness Studio &rarr;</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="spotlight-open-guide">Playbook</button>
-              </div>
-            </article>
-          </div>
-
-          <div class="tabs-center">
-            <div class="clip-tabs scroll-fade-x" id="main-tabs" role="tablist" aria-label="Sections">
-              <div class="clip-tabs-track" data-clip-track>
+      <section class="workstation-shell" id="workbench" data-active-tab="guides" aria-label="Guidance Workbench">
+        <div class="atlas-container">
+          <div class="intro-strip" id="intro-strip">
+            <div class="intro-copy">
+              <h1 class="intro-title">Offline digital &amp; agentic engineering atlas.</h1>
+              <p class="intro-lead" id="hero-meta-line">
+                59 DX guides &middot; 214 Google web guides &middot; 50 checks &middot; 22 WCAG &middot; 10 agents
+              </p>
+            </div>
+            <div class="intro-actions">
+              <div class="hero-install" id="hero-install" aria-label="Install command">
+                <span class="cmd-prompt" aria-hidden="true">$</span>
+                <code class="install-cmd-text" id="hero-install-cmd">npx -y modern-dx-guidance@latest install</code>
                 <button
                   type="button"
-                  role="tab"
-                  id="tab-guides"
-                  class="clip-tab-btn"
-                  tabindex="0"
-                  aria-selected="true"
-                  aria-controls="panel-guides"
-                  data-tab="guides"
+                  class="btn btn-secondary btn-sm btn-copy"
+                  id="hero-copy-btn"
+                  aria-label="Copy install command"
                 >
-                  Guides
+                  <span class="copy-state copy-state-idle">Copy</span>
+                  <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
                 </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-scanner"
-                  class="clip-tab-btn"
-                  tabindex="-1"
-                  aria-selected="false"
-                  aria-controls="panel-scanner"
-                  data-tab="scanner"
-                >
-                  Scanner
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-wcag"
-                  class="clip-tab-btn"
-                  tabindex="-1"
-                  aria-selected="false"
-                  aria-controls="panel-wcag"
-                  data-tab="wcag"
-                >
-                  WCAG 2.2
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-readiness"
-                  class="clip-tab-btn"
-                  tabindex="-1"
-                  aria-selected="false"
-                  aria-controls="panel-readiness"
-                  data-tab="readiness"
-                >
-                  IP Readiness
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-benchmarks"
-                  class="clip-tab-btn"
-                  tabindex="-1"
-                  aria-selected="false"
-                  aria-controls="panel-benchmarks"
-                  data-tab="benchmarks"
-                >
-                  Benchmarks
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-cli"
-                  class="clip-tab-btn"
-                  tabindex="-1"
-                  aria-selected="false"
-                  aria-controls="panel-cli"
-                  data-tab="cli"
-                >
-                  Install
-                </button>
-                <div class="clip-tabs-overlay" data-clip-overlay aria-hidden="true">
-                  <span class="clip-tab-clone">Guides</span>
-                  <span class="clip-tab-clone">Scanner</span>
-                  <span class="clip-tab-clone">WCAG 2.2</span>
-                  <span class="clip-tab-clone">IP Readiness</span>
-                  <span class="clip-tab-clone">Benchmarks</span>
-                  <span class="clip-tab-clone">Install</span>
-                </div>
               </div>
-            </div>
-          </div>
-
-          <!-- PANEL 1: GUIDES -->
-          <section id="panel-guides" role="tabpanel" aria-labelledby="tab-guides" class="panel">
-            <h2 class="sr-only">Guides</h2>
-            <div class="controls-bar">
-              <label class="search-wrap">
-                <span class="sr-only">Filter guides</span>
-                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.75" />
-                  <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-                </svg>
-                <input
-                  id="guide-search"
-                  type="search"
-                  placeholder="Filter guides..."
-                  autocomplete="off"
-                />
-                <button type="button" class="search-clear hidden" id="guide-search-clear" aria-label="Clear guide search">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                  </svg>
-                </button>
-              </label>
-
-              <div class="popover-anchor" id="type-filter-anchor">
-                <button
-                  type="button"
-                  class="btn btn-secondary popover-trigger"
-                  id="guide-type-trigger"
-                  aria-haspopup="listbox"
-                  aria-expanded="false"
-                  aria-controls="guide-type-menu"
-                >
-                  <span id="guide-type-label">Type: All</span>
-                  <svg class="icon chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </button>
-                <div class="popover-menu" id="guide-type-menu" role="listbox" aria-label="Filter by guide type" data-state="closed" data-align="right">
-                  <button type="button" class="popover-option" role="option" aria-selected="true" data-type="all">
-                    <span>All guide types</span>
-                    <span class="option-check" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="popover-option" role="option" aria-selected="false" data-type="platform">
-                    <span>Platform SDKs</span>
-                    <span class="option-check" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="popover-option" role="option" aria-selected="false" data-type="discipline">
-                    <span>Domain Disciplines</span>
-                    <span class="option-check" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="popover-option" role="option" aria-selected="false" data-type="integration">
-                    <span>Integrations &amp; Standards</span>
-                    <span class="option-check" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="popover-option" role="option" aria-selected="false" data-type="pattern">
-                    <span>Architecture Patterns</span>
-                    <span class="option-check" aria-hidden="true"></span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="domain-rail scroll-fade-x" id="domain-rail" role="group" aria-label="Filter by domain"></div>
-
-            <div class="results-bar">
-              <p class="result-meta" id="guide-count-label">Loading guides...</p>
-              <button type="button" class="text-btn hidden" id="guide-reset-filters">Reset filters</button>
-            </div>
-
-            <div id="guides-list" class="editorial-list"></div>
-
-            <p class="corpus-footnote" id="web-corpus-footnote">
-              Includes 214 vendored web platform guides from Google’s modern-web-guidance for complete offline frontend + DX coverage.
-            </p>
-          </section>
-
-          <!-- PANEL 1B: IP READINESS STUDIO -->
-          <section id="panel-readiness" role="tabpanel" aria-labelledby="tab-readiness" class="panel hidden"></section>
-
-          <!-- PANEL 2: SCANNER -->
-          <section id="panel-scanner" role="tabpanel" aria-labelledby="tab-scanner" class="panel hidden">
-            <div class="panel-header-row">
-              <div>
-                <h2 class="panel-heading">Live Snyk-style security, QA &amp; DX checker</h2>
-                <p class="panel-sub">
-                  Runs all 50 deterministic SAST, secrets, config, package.json supply-chain, site quality/SEO, and DXP/Martech checks in your browser.
-                </p>
-              </div>
-              <div class="score-inline" id="live-score-readout" aria-live="polite">
-                <div class="score-inline-top">
-                  <span class="score-num">
-                    <strong id="live-score-value">100</strong><span class="score-den">/100</span>
-                  </span>
-                  <span class="score-grade" id="live-score-grade">A+</span>
-                </div>
-                <div class="score-meter" aria-hidden="true">
-                  <span class="score-meter-fill" id="live-score-fill"></span>
-                </div>
-              </div>
-            </div>
-
-            <div class="suite-pill-bar" id="scanner-suite-pills" role="group" aria-label="Filter scanner checks by suite">
-              <button type="button" class="pill-btn active" data-suite="all" aria-pressed="true">All (50)</button>
-              <button type="button" class="pill-btn" data-suite="security" aria-pressed="false">Snyk-Style Security (16)</button>
-              <button type="button" class="pill-btn" data-suite="siteimprove" aria-pressed="false">Site Quality &amp; SEO (7)</button>
-              <button type="button" class="pill-btn" data-suite="dxp-martech" aria-pressed="false">DXP &amp; Martech (27)</button>
-            </div>
-
-            <div class="scanner-controls-row">
-              <div class="preset-strip scroll-fade-x" id="scanner-presets" role="group" aria-label="Sample fixtures"></div>
-              <div class="segmented-switch" id="scanner-mode-toggle" role="group" aria-label="Fixture state">
-                <button type="button" class="seg-btn active" data-scanner-mode="legacy" aria-pressed="true">Legacy</button>
-                <button type="button" class="seg-btn" data-scanner-mode="modern" aria-pressed="false">Modern</button>
-              </div>
-            </div>
-
-            <div class="scanner-workspace">
-              <div class="scanner-editor-pane">
-                <div class="pane-bar">
-                  <label class="filename-field">
-                    <span class="sr-only">Virtual filename for context rules</span>
-                    <input type="text" id="scanner-filename" value="src/pages/[[...path]].tsx" spellcheck="false" />
-                  </label>
-                  <div class="pane-bar-actions">
-                    <label class="toggle-inline" data-tooltip="Simulates @sitecore-content-sdk/* in workspace">
-                      <input type="checkbox" id="scanner-has-content-sdk" />
-                      <span>SitecoreAI SDK</span>
-                    </label>
-                    <button type="button" class="text-btn" id="scanner-clear-code">Clear</button>
-                  </div>
-                </div>
-                <label class="sr-only" for="scanner-code-input">Paste or edit code to scan</label>
-                <textarea
-                  id="scanner-code-input"
-                  class="code-editor"
-                  rows="13"
-                  spellcheck="false"
-                  placeholder="Paste TypeScript, TSX, HTML, or C# snippet to scan..."
-                ></textarea>
-              </div>
-
-              <div class="scanner-results-pane" aria-live="polite">
-                <div class="pane-bar">
-                  <span class="pane-label" id="scanner-findings-summary">0 findings</span>
-                  <span class="pane-meta" id="scanner-rule-count-meta">50 checks</span>
-                </div>
-                <div class="live-findings-list scroll-fade-y" id="live-findings-list"></div>
-              </div>
-            </div>
-
-            <div class="scanner-cli-bar">
-              <code class="scanner-cli-code" id="scanner-cli-cmd">npx -y modern-dx-guidance@latest security-scan . --format markdown</code>
-              <button type="button" class="btn btn-secondary btn-sm btn-copy" id="scanner-copy-cli">
-                <span class="copy-state copy-state-idle">Copy CLI</span>
-                <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="quick-ip-readiness">
+                2027 IP Readiness &rarr;
               </button>
             </div>
+          </div>
 
-            <details class="quiet-disclosure" id="rules-disclosure">
-              <summary id="rules-disclosure-summary">Browse all 50 checks</summary>
-              <div class="disclosure-body">
+          <!-- PANEL 1: GUIDES ATLAS -->
+          <section id="panel-guides" role="tabpanel" aria-labelledby="tab-guides" class="panel">
+            <h2 class="sr-only">Guides Catalog</h2>
+            <div class="atlas-guides-layout">
+              <aside class="atlas-rail" aria-label="Corpus and domain index">
+                <div class="rail-section">
+                  <span class="rail-label">Corpus</span>
+                  <div class="corpus-switcher" id="corpus-switcher" role="group" aria-label="Select guide corpus"></div>
+                </div>
+                <div class="rail-section">
+                  <span class="rail-label">Domains</span>
+                  <div class="domain-rail" id="domain-rail" role="group" aria-label="Filter by domain"></div>
+                </div>
+              </aside>
+
+              <div class="atlas-main">
                 <div class="controls-bar">
                   <label class="search-wrap">
-                    <span class="sr-only">Filter checks</span>
+                    <span class="sr-only">Filter guides</span>
                     <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.75" />
                       <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
                     </svg>
                     <input
-                      id="rule-search"
+                      id="guide-search"
                       type="search"
-                      placeholder="Filter checks..."
+                      placeholder="Filter guides..."
                       autocomplete="off"
                     />
+                    <button type="button" class="search-clear hidden" id="guide-search-clear" aria-label="Clear guide search">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                      </svg>
+                    </button>
                   </label>
-                  <div class="pill-group" id="rule-severity-pills" role="group" aria-label="Filter by severity">
-                    <button type="button" class="pill-btn active" data-severity="all" aria-pressed="true">All</button>
-                    <button type="button" class="pill-btn" data-severity="error" aria-pressed="false">Error</button>
-                    <button type="button" class="pill-btn" data-severity="warning" aria-pressed="false">Warning</button>
-                    <button type="button" class="pill-btn" data-severity="note" aria-pressed="false">Note</button>
+
+                  <div class="popover-anchor" id="type-filter-anchor">
+                    <button
+                      type="button"
+                      class="btn btn-secondary popover-trigger"
+                      id="guide-type-trigger"
+                      popovertarget="guide-type-menu"
+                    >
+                      <span id="guide-type-label">Type: All</span>
+                      <svg class="icon chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <div
+                      class="popover-menu"
+                      id="guide-type-menu"
+                      popover="auto"
+                      role="listbox"
+                      aria-label="Filter by guide type"
+                    ></div>
                   </div>
                 </div>
-                <p class="result-meta" id="rule-count-label">Loading checks...</p>
-                <div id="rules-list" class="editorial-list"></div>
+
+                <div class="results-bar">
+                  <p class="result-meta" id="guide-count-label">Loading guides...</p>
+                  <button type="button" class="text-btn hidden" id="guide-reset-filters">Reset filters</button>
+                </div>
+
+                <div id="guides-list" class="atlas-list"></div>
+                <div id="guides-more-bar" class="atlas-more-bar hidden">
+                  <span id="guides-more-meta"></span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="guides-show-all-btn">Show all guides</button>
+                </div>
+
+                <p class="corpus-footnote" id="web-corpus-footnote">
+                  Offline corpus includes 59 Modern DX guides plus all 214 vendored Google modern-web-guidance guides.
+                </p>
               </div>
-            </details>
+            </div>
           </section>
 
-          <!-- PANEL 2B: FRONTIER WCAG 2.2 STUDIO -->
-          <section id="panel-wcag" role="tabpanel" aria-labelledby="tab-wcag" class="panel hidden"></section>
+          <!-- PANEL 2: LIVE SCANNER (LAZY MOUNTED) -->
+          <section id="panel-scanner" role="tabpanel" aria-labelledby="tab-scanner" class="panel hidden">
+            <p class="result-meta">Loading 50-rule code scanner...</p>
+          </section>
 
-          <!-- PANEL 3: BENCHMARKS -->
+          <!-- PANEL 3: FRONTIER WCAG 2.2 STUDIO (LAZY MOUNTED) -->
+          <section id="panel-wcag" role="tabpanel" aria-labelledby="tab-wcag" class="panel hidden">
+            <p class="result-meta">Loading WCAG 2.2 accessibility studio...</p>
+          </section>
+
+          <!-- PANEL 4: 2027 IP READINESS STUDIO (LAZY MOUNTED) -->
+          <section id="panel-readiness" role="tabpanel" aria-labelledby="tab-readiness" class="panel hidden">
+            <p class="result-meta">Loading 2027 IP Readiness studio...</p>
+          </section>
+
+          <!-- PANEL 5: CALIBRATED BENCHMARKS -->
           <section id="panel-benchmarks" role="tabpanel" aria-labelledby="tab-benchmarks" class="panel hidden">
             <div class="panel-header-row">
               <div>
-                <h2 class="panel-heading" id="bench-heading">13 calibrated benchmarks</h2>
+                <h2 class="panel-heading" id="bench-heading" tabindex="-1">13 calibrated benchmarks</h2>
                 <p class="panel-sub" id="bench-summary-copy">
-                  0% legacy baseline pass &rarr; 100% modern golden pass. Click any benchmark to inspect the before/after code.
+                  0% legacy baseline pass &rarr; 100% modern golden pass. Compare before and after fixtures.
                 </p>
               </div>
               <button
@@ -535,47 +417,46 @@
               </button>
             </div>
 
-            <div id="eval-list" class="editorial-list"></div>
+            <div id="eval-list" class="atlas-list"></div>
           </section>
 
-          <!-- PANEL 4: INSTALL -->
+          <!-- PANEL 6: INSTALL, .MDGRC POLICY & CI AUTOMATION -->
           <section id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" class="panel hidden">
             <div class="panel-header-row">
               <div>
-                <h2 class="panel-heading">Install for your coding agent</h2>
+                <h2 class="panel-heading" id="cli-heading" tabindex="-1">Install skills &amp; configure .mdgrc</h2>
                 <p class="panel-sub">
-                  Pick your environment to generate the offline skill install command.
+                  Pick your coding agent, delivery profile, and CI gate commands. Zero runtime dependencies.
                 </p>
               </div>
             </div>
 
             <div class="chip-grid" id="cli-agent-chips" role="group" aria-label="Target coding agent"></div>
 
-            <div class="generated-cmd-block">
-              <div class="generated-cmd-top">
-                <span class="generated-cmd-meta" id="cli-target-dir">Target: ./.agents/skills</span>
-                <button type="button" class="btn btn-primary btn-sm btn-copy" id="cli-copy-main">
-                  <span class="copy-state copy-state-idle">Copy</span>
-                  <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
-                </button>
-              </div>
-              <pre class="cmd-pre"><code id="cli-generated-cmd">npx -y modern-dx-guidance@latest install</code></pre>
-            </div>
+            <div class="cli-columns">
+              <div class="cli-col">
+                <div class="generated-cmd-block">
+                  <div class="generated-cmd-top">
+                    <span class="generated-cmd-meta" id="cli-target-dir">Target: ./.agents/skills</span>
+                    <button type="button" class="btn btn-primary btn-sm btn-copy" id="cli-copy-main">
+                      <span class="copy-state copy-state-idle">Copy</span>
+                      <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+                    </button>
+                  </div>
+                  <pre class="cmd-pre"><code id="cli-generated-cmd">npx -y modern-dx-guidance@latest install</code></pre>
+                </div>
 
-            <div class="generated-cmd-block hidden" id="cli-plugin-block">
-              <div class="generated-cmd-top">
-                <span class="generated-cmd-meta" id="cli-plugin-label">Native plugin install</span>
-                <button type="button" class="btn btn-secondary btn-sm btn-copy" id="cli-copy-plugin">
-                  <span class="copy-state copy-state-idle">Copy</span>
-                  <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
-                </button>
-              </div>
-              <pre class="cmd-pre"><code id="cli-plugin-cmd"></code></pre>
-            </div>
+                <div class="generated-cmd-block hidden" id="cli-plugin-block">
+                  <div class="generated-cmd-top">
+                    <span class="generated-cmd-meta" id="cli-plugin-label">Native plugin install</span>
+                    <button type="button" class="btn btn-secondary btn-sm btn-copy" id="cli-copy-plugin">
+                      <span class="copy-state copy-state-idle">Copy</span>
+                      <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+                    </button>
+                  </div>
+                  <pre class="cmd-pre"><code id="cli-plugin-cmd"></code></pre>
+                </div>
 
-            <details class="quiet-disclosure" id="install-advanced">
-              <summary>Customize bundle, .mdgrc policy &amp; CI</summary>
-              <div class="disclosure-body">
                 <div class="advanced-grid">
                   <div class="builder-group">
                     <span class="builder-label">Skill bundle</span>
@@ -599,7 +480,9 @@
                     </div>
                   </div>
                 </div>
+              </div>
 
+              <div class="cli-col">
                 <div class="policy-section">
                   <div class="policy-head">
                     <div>
@@ -635,93 +518,85 @@
                     <pre class="cmd-pre"><code id="mdgrc-preview-json"></code></pre>
                   </div>
                 </div>
+              </div>
+            </div>
 
-                <div class="ci-section">
-                  <h3 class="sub-heading">CLI &amp; CI automation</h3>
-                  <div class="editorial-list ci-list">
-                    <div class="ci-row">
-                      <div class="ci-row-head">
-                        <span class="ci-row-title">Workspace stack detector (<code>doctor</code>)</span>
-                        <button type="button" class="btn btn-ghost btn-sm btn-copy" data-copy-inline="npx -y modern-dx-guidance@latest doctor . --json">
-                          <span class="copy-state copy-state-idle">Copy</span>
-                          <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
-                        </button>
-                      </div>
-                      <pre class="cmd-pre"><code data-lang="sh">npx -y modern-dx-guidance@latest doctor . --json</code></pre>
-                    </div>
+            <div class="ci-section">
+              <h3 class="sub-heading">CLI &amp; CI automation</h3>
+              <div class="ci-list">
+                <div class="ci-row">
+                  <div class="ci-row-head">
+                    <span class="ci-row-title">Workspace stack detector (<code>doctor</code>)</span>
+                    <button type="button" class="btn btn-ghost btn-sm btn-copy" data-copy-inline="npx -y modern-dx-guidance@latest doctor . --json">
+                      <span class="copy-state copy-state-idle">Copy</span>
+                      <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+                    </button>
+                  </div>
+                  <pre class="cmd-pre"><code data-lang="sh">npx -y modern-dx-guidance@latest doctor . --json</code></pre>
+                </div>
 
-                    <div class="ci-row">
-                      <div class="ci-row-head">
-                        <span class="ci-row-title">SARIF 2.1.0 &amp; Markdown CI gate</span>
-                        <button type="button" class="btn btn-ghost btn-sm btn-copy" data-copy-inline="npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output results.sarif">
-                          <span class="copy-state copy-state-idle">Copy</span>
-                          <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
-                        </button>
-                      </div>
-                      <pre class="cmd-pre"><code data-lang="sh">npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output results.sarif</code></pre>
-                    </div>
+                <div class="ci-row">
+                  <div class="ci-row-head">
+                    <span class="ci-row-title">SARIF 2.1.0 &amp; Markdown CI gate</span>
+                    <button type="button" class="btn btn-ghost btn-sm btn-copy" data-copy-inline="npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output results.sarif">
+                      <span class="copy-state copy-state-idle">Copy</span>
+                      <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+                    </button>
+                  </div>
+                  <pre class="cmd-pre"><code data-lang="sh">npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output results.sarif</code></pre>
+                </div>
 
-                    <div class="ci-row">
-                      <div class="ci-row-head">
-                        <span class="ci-row-title">Security &amp; WCAG 2.2 CI gates</span>
-                        <button
-                          type="button"
-                          class="btn btn-ghost btn-sm btn-copy"
-                          data-copy-inline="npx -y modern-dx-guidance@latest security-scan . --format sarif --fail-on-findings&#10;npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format sarif --fail-on-findings"
-                        >
-                          <span class="copy-state copy-state-idle">Copy</span>
-                          <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
-                        </button>
-                      </div>
-                      <pre class="cmd-pre"><code data-lang="sh">npx -y modern-dx-guidance@latest security-scan . --format sarif --fail-on-findings
+                <div class="ci-row">
+                  <div class="ci-row-head">
+                    <span class="ci-row-title">Security &amp; WCAG 2.2 CI gates</span>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm btn-copy"
+                      data-copy-inline="npx -y modern-dx-guidance@latest security-scan . --format sarif --fail-on-findings&#10;npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format sarif --fail-on-findings"
+                    >
+                      <span class="copy-state copy-state-idle">Copy</span>
+                      <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+                    </button>
+                  </div>
+                  <pre class="cmd-pre"><code data-lang="sh">npx -y modern-dx-guidance@latest security-scan . --format sarif --fail-on-findings
 npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format sarif --fail-on-findings</code></pre>
-                    </div>
+                </div>
 
-                    <div class="ci-row">
-                      <div class="ci-row-head">
-                        <span class="ci-row-title">Reusable GitHub Action</span>
-                        <button
-                          type="button"
-                          class="btn btn-ghost btn-sm btn-copy"
-                          data-copy-inline="- uses: smithdak/modern-dx-guidance@v1&#10;  with:&#10;    path: &quot;.&quot;&#10;    format: &quot;sarif&quot;&#10;    output-file: &quot;modern-dx-results.sarif&quot;"
-                        >
-                          <span class="copy-state copy-state-idle">Copy</span>
-                          <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
-                        </button>
-                      </div>
-                      <pre class="cmd-pre"><code data-lang="yaml">- uses: smithdak/modern-dx-guidance@v1
+                <div class="ci-row">
+                  <div class="ci-row-head">
+                    <span class="ci-row-title">Reusable GitHub Action</span>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm btn-copy"
+                      data-copy-inline="- uses: smithdak/modern-dx-guidance@v1&#10;  with:&#10;    path: &quot;.&quot;&#10;    format: &quot;sarif&quot;&#10;    output-file: &quot;modern-dx-results.sarif&quot;"
+                    >
+                      <span class="copy-state copy-state-idle">Copy</span>
+                      <span class="copy-state copy-state-done" aria-hidden="true">Copied</span>
+                    </button>
+                  </div>
+                  <pre class="cmd-pre"><code data-lang="yaml">- uses: smithdak/modern-dx-guidance@v1
   with:
     path: "."
     format: "sarif"
     output-file: "modern-dx-results.sarif"</code></pre>
-                    </div>
-                  </div>
                 </div>
               </div>
-            </details>
+            </div>
           </section>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
+      <div class="atlas-container footer-inner">
         <span>Modern DX Guidance &middot; Zero dependencies &middot; Node.js &ge; 22 &middot; Apache-2.0 &amp; CC-BY-4.0</span>
         <span id="footer-meta"></span>
       </div>
     </footer>
 
-    <!-- VAUL-STYLE SLIDE-OVER INSPECTOR DRAWER -->
-    <div class="drawer-root" id="drawer-root" data-state="closed" aria-hidden="true">
-      <div class="drawer-scrim" id="drawer-scrim"></div>
-      <aside
-        class="drawer-panel"
-        id="drawer-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="drawer-title"
-        tabindex="-1"
-      >
+    <!-- NATIVE TOP-LAYER INSPECTOR DIALOG -->
+    <dialog class="inspector-dialog" id="inspector-dialog" closedby="any" aria-labelledby="drawer-title">
+      <div class="drawer-panel" id="drawer-panel">
         <div class="drawer-drag-bar" id="drawer-drag-handle" aria-hidden="true">
           <span class="drawer-drag-pill"></span>
         </div>
@@ -737,14 +612,14 @@ npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format
             </svg>
           </button>
         </div>
-        <div class="drawer-body scroll-fade-y" id="drawer-body"></div>
+        <div class="drawer-body" id="drawer-body"></div>
         <div class="drawer-footer" id="drawer-footer"></div>
-      </aside>
-    </div>
+        <div class="sr-only" id="inspector-live" aria-live="polite"></div>
+      </div>
+    </dialog>
 
-    <!-- RAYCAST-STYLE INSTANT COMMAND PALETTE (INTENTIONALLY ZERO OPEN/CLOSE ANIMATION) -->
-    <div class="cmd-root hidden" id="cmd-root" role="dialog" aria-modal="true" aria-label="Quick command palette">
-      <div class="cmd-scrim" id="cmd-scrim"></div>
+    <!-- NATIVE TOP-LAYER COMMAND PALETTE (INTENTIONALLY ZERO OPEN/CLOSE ANIMATION) -->
+    <dialog class="cmd-dialog-modal" id="cmd-dialog" closedby="any" aria-label="Search command palette">
       <div class="cmd-dialog">
         <div class="cmd-input-row">
           <label class="sr-only" for="cmd-input">Search guides, legacy checks, benchmarks, or commands</label>
@@ -759,12 +634,12 @@ npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format
             aria-expanded="false"
             aria-autocomplete="list"
             aria-controls="cmd-results"
-            placeholder="Search guides, checks, benchmarks..."
+            placeholder="Search 273 guides, 72 checks, benchmarks, or actions..."
             autocomplete="off"
           />
           <kbd class="kbd">ESC</kbd>
         </div>
-        <div class="cmd-results scroll-fade-y" id="cmd-results" role="listbox"></div>
+        <div class="cmd-results" id="cmd-results" role="listbox" aria-label="Search results"></div>
         <div class="cmd-footer">
           <span id="cmd-count">0 matches</span>
           <span class="cmd-hints">
@@ -773,13 +648,14 @@ npx -y modern-dx-guidance@latest wcag-scan . --mode rendered --level aa --format
           </span>
         </div>
       </div>
-    </div>
+    </dialog>
 
-    <!-- SONNER-STYLE STACKED TOAST VIEWPORT -->
-    <ol class="toaster" id="toaster" aria-label="Notifications" aria-live="polite" data-expanded="false"></ol>
+    <!-- NATIVE POPOVER TOAST REGION -->
+    <ol class="toaster" id="toaster" popover="manual" role="region" aria-label="Notifications" data-expanded="false"></ol>
+    <div class="sr-only" id="sr-status" aria-live="polite"></div>
 
-    <!-- SMART ORIGIN-AWARE TOOLTIP PORTAL -->
-    <div class="tooltip-portal" id="tooltip-portal" role="tooltip" data-state="closed" data-instant="false"></div>
+    <!-- TOP-LAYER ORIGIN-AWARE TOOLTIP -->
+    <div class="tooltip-portal" id="tooltip-portal" popover="manual" role="tooltip" data-state="closed" data-instant="false"></div>
 
     <script type="module" src="./app.js"></script>
   </body>

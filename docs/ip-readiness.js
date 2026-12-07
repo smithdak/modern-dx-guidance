@@ -1,4 +1,5 @@
-/* Interactive GA4 -> Google Ads & sGTM IP Readiness Studio (pure DOM construction) */
+/* Interactive GA4 -> Google Ads & sGTM IP Readiness Studio (pure DOM, in-place patching for zero focus loss) */
+import { el, renderHighlightedCode } from "./syntax.js";
 
 const REGIONS = [
   { id: "eea", label: "EEA / UK / Switzerland" },
@@ -38,31 +39,13 @@ const BLUEPRINT_TABS = [
   { id: "playwright", label: "Playwright Proof" },
 ];
 
-function el(tag, className, content, attrs) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (typeof content === "string") node.textContent = content;
-  else if (Array.isArray(content)) node.append(...content);
-  if (attrs) {
-    for (const [k, v] of Object.entries(attrs)) {
-      if (k === "type" || k === "id") node[k] = v;
-      else node.setAttribute(k, v);
-    }
-  }
-  return node;
-}
-
-function clearNode(node) {
-  while (node.firstChild) node.removeChild(node.firstChild);
+function findLabel(options, id) {
+  return options.find((o) => o.id === id)?.label || id;
 }
 
 function formatSelectedLabels(options, set) {
   const active = options.filter((o) => set.has(o.id)).map((o) => o.label);
   return active.length ? active.join(", ") : "None selected";
-}
-
-function findLabel(options, id) {
-  return options.find((o) => o.id === id)?.label || id;
 }
 
 function evaluateReadiness(st) {
@@ -132,7 +115,7 @@ function evaluateReadiness(st) {
     ? {
         badge: "Monitor",
         badgeClass: "",
-        detail: "Neither linked GA4->Google Ads nor Firebase SDK is selected. Keep product links audited quarterly.",
+        detail: "Neither linked GA4\u2192Google Ads nor Firebase SDK is selected. Keep product links audited quarterly.",
         action: "Verify no legacy GA4-to-Google Ads links exist in GA4 Admin.",
       }
     : !hasEea && !hasUsReg
@@ -163,7 +146,7 @@ function evaluateReadiness(st) {
   const exposures = [
     {
       title: "No GA4 Admin or sGTM UI opt-out toggle exists",
-      why: "Neither GA4 Admin nor sGTM offers a global checkbox to disable the Jan 11 or Feb 1, 2027 IP changes—only architectural controls enforce compliance.",
+      why: "Neither GA4 Admin nor sGTM offers a global checkbox to disable the Jan 11 or Feb 1, 2027 IP changes: only architectural controls enforce compliance.",
     },
     {
       title: "Google Signals stopped governing Ads sharing (June 15, 2026)",
@@ -375,7 +358,7 @@ function buildMarkdownBrief(st, evaluation) {
   const sgtmCode = getBlueprintSnippet("sgtm", st).code;
   const consentCode = getBlueprintSnippet("consent", st).code;
   const lines = [
-    "# GA4 -> Google Ads & sGTM IP Readiness Brief (2027 Deadlines)",
+    "# GA4 \u2192 Google Ads & sGTM IP Readiness Brief (2027 Deadlines)",
     "",
     `- **Risk Verdict:** ${evaluation.risk.level} — ${evaluation.risk.summary}`,
     `- **Client Regions:** ${formatSelectedLabels(REGIONS, st.regions)}`,
@@ -387,7 +370,7 @@ function buildMarkdownBrief(st, evaluation) {
     "## Two Active 2027 Deadlines",
     "",
     `1. **Jan 11, 2027 — sGTM Per-Tag Full IP Default (${evaluation.janMilestone.badge})**: ${evaluation.janMilestone.action}`,
-    `2. **Feb 1, 2027 — GA4 / Firebase -> Google Ads IP Flow (${evaluation.febMilestone.badge})**: ${evaluation.febMilestone.action}`,
+    `2. **Feb 1, 2027: GA4 / Firebase \u2192 Google Ads IP Flow (${evaluation.febMilestone.badge})**: ${evaluation.febMilestone.action}`,
     "",
     "## Why This Is a Consent & Architecture Issue",
     "",
@@ -433,8 +416,8 @@ function downloadMarkdownBrief(filename, content) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScanner, onNotify, renderHighlightedCode }) {
-  if (!container) return;
+export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScanner, onNotify }) {
+  if (!container) return { focusWorkspace: () => {} };
 
   const st = {
     regions: new Set(["eea"]),
@@ -446,220 +429,289 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
     checked: new Set(),
   };
 
-  function toggleSet(set, value) {
-    if (set.has(value)) {
-      if (set.size > 1 || set === st.stack) set.delete(value);
-    } else {
-      set.add(value);
-    }
-    render();
-  }
+  const controlButtons = new Map();
+  const blueprintButtons = new Map();
+  const checkRecords = new Map();
 
-  function buildControlRow(label, options, isSelected, onPick) {
+  function buildControlRow(groupKey, label, options, onPick) {
+    const map = new Map();
     const pills = options.map((opt) => {
-      const active = isSelected(opt.id);
-      const btn = el("button", `pill-btn${active ? " active" : ""}`, opt.label, {
-        type: "button",
-        "aria-pressed": active ? "true" : "false",
-      });
+      const btn = el("button", "pill-btn", opt.label, { type: "button", "aria-pressed": "false" });
       btn.addEventListener("click", () => onPick(opt.id));
+      map.set(opt.id, btn);
       return btn;
     });
+    controlButtons.set(groupKey, map);
     return el("div", "studio-control-row", [
       el("span", "builder-label", label),
       el("div", "pill-group", pills, { role: "group", "aria-label": label }),
     ]);
   }
 
-  function render() {
+  function toggleSet(set, value) {
+    if (set.has(value)) {
+      if (set.size > 1 || set === st.stack) set.delete(value);
+    } else {
+      set.add(value);
+    }
+    updateView();
+  }
+
+  const headingEl = el("h2", "panel-heading", "GA4 \u2192 Google Ads & sGTM IP Readiness Studio", {
+    id: "readiness-heading",
+    tabindex: "-1",
+  });
+  const verdictBadge = el("span", "badge", "Risk: Moderate", { id: "readiness-verdict-badge" });
+  const verdictNote = el("p", "studio-verdict-note", "");
+
+  const headerRow = el("div", "panel-header-row", [
+    el("div", "", [
+      headingEl,
+      el(
+        "p",
+        "panel-sub",
+        "Assesses June 15, 2026 Google Signals deprecation, Aug 3, 2026 IAB TCF Feature 3 disclosure, Jan 11, 2027 sGTM per-tag full IP default, and Feb 1, 2027 GA4/Firebase \u2192 Google Ads IP flow.",
+      ),
+    ]),
+    el("div", "studio-verdict", [verdictBadge]),
+  ]);
+
+  const controlsPanel = el("div", "studio-controls", [
+    buildControlRow("regions", "1. Client Regions", REGIONS, (id) => toggleSet(st.regions, id)),
+    buildControlRow("stack", "2. Google Stack", STACK_OPTIONS, (id) => toggleSet(st.stack, id)),
+    buildControlRow("consent", "3. Consent Setup", CONSENT_OPTIONS, (id) => {
+      st.consent = id;
+      updateView();
+    }),
+    buildControlRow("tcf", "4. IAB TCF v2.2 Active?", TCF_OPTIONS, (id) => {
+      st.tcf = id;
+      updateView();
+    }),
+    buildControlRow("posture", "5. Legal IP Posture", POSTURE_OPTIONS, (id) => {
+      st.posture = id;
+      updateView();
+    }),
+  ]);
+
+  function makeMilestoneDom(dateLabel, title) {
+    const badgeEl = el("span", "badge", "");
+    const detailEl = el("p", "studio-card-copy", "");
+    const actionText = document.createTextNode("");
+    const card = el("article", "studio-card", [
+      el("div", "studio-card-head", [el("span", "studio-date", dateLabel), badgeEl]),
+      el("h3", "studio-card-title", title),
+      detailEl,
+      el("p", "studio-card-action", [el("strong", "", "Next action: "), actionText]),
+    ]);
+    return { card, badgeEl, detailEl, actionText };
+  }
+
+  const janCard = makeMilestoneDom("Jan 11, 2027", "sGTM Per-Tag Full IP Default");
+  const febCard = makeMilestoneDom("Feb 1, 2027", "GA4 / Firebase \u2192 Google Ads IP Flow");
+  const milestonesRow = el("div", "studio-milestones", [janCard.card, febCard.card]);
+
+  const exposureList = el("ul", "studio-exposure-list");
+  const exposuresSection = el("section", "studio-section", [
+    el("h3", "sub-heading", "Why this is a consent & architecture issue"),
+    exposureList,
+  ]);
+
+  const progressEl = el("span", "badge badge-mono", "0/10 completed", { id: "readiness-progress-badge" });
+  const roleGrid = el("div", "studio-checklist-grid");
+  const roleGroups = new Map();
+  const checklistSection = el("section", "studio-section", [
+    el("div", "studio-section-head", [el("h3", "sub-heading", "Role-by-role readiness checklist"), progressEl]),
+    roleGrid,
+  ]);
+
+  const segSwitch = el(
+    "div",
+    "segmented-switch",
+    BLUEPRINT_TABS.map((t) => {
+      const btn = el("button", "seg-btn", t.label, { type: "button", "aria-pressed": "false" });
+      btn.addEventListener("click", () => {
+        st.blueprintTab = t.id;
+        updateView();
+      });
+      blueprintButtons.set(t.id, btn);
+      return btn;
+    }),
+    { role: "group", "aria-label": "Implementation blueprints" },
+  );
+
+  const snippetFileEl = el("span", "pane-file", "");
+  const codeNode = el("code");
+  const copySnippetBtn = el(
+    "button",
+    "btn btn-ghost btn-sm btn-copy",
+    [
+      el("span", "copy-state copy-state-idle", "Copy snippet"),
+      el("span", "copy-state copy-state-done", "Copied", { "aria-hidden": "true" }),
+    ],
+    { type: "button" },
+  );
+  copySnippetBtn.addEventListener("click", () => {
+    const snippet = getBlueprintSnippet(st.blueprintTab, st);
+    void onCopy(snippet.code, copySnippetBtn, "Copied blueprint snippet");
+  });
+
+  const blueprintSection = el("section", "studio-section", [
+    el("div", "studio-section-head", [el("h3", "sub-heading", "Tailored implementation blueprints"), segSwitch]),
+    el("div", "drawer-code-wrap", [
+      el("div", "pane-bar", [snippetFileEl, copySnippetBtn]),
+      el("pre", "cmd-pre", [codeNode]),
+    ]),
+  ]);
+
+  const dlBtn = el("button", "btn btn-primary btn-sm", "Download Client Brief (.md)", { type: "button" });
+  dlBtn.addEventListener("click", () => {
+    const evalData = evaluateReadiness(st);
+    downloadMarkdownBrief("ga4-ads-ip-readiness-brief.md", buildMarkdownBrief(st, evalData));
+    onNotify?.("Downloaded ga4-ads-ip-readiness-brief.md");
+  });
+
+  const copyBriefBtn = el(
+    "button",
+    "btn btn-secondary btn-sm btn-copy",
+    [
+      el("span", "copy-state copy-state-idle", "Copy Client Brief"),
+      el("span", "copy-state copy-state-done", "Copied", { "aria-hidden": "true" }),
+    ],
+    { type: "button" },
+  );
+  copyBriefBtn.addEventListener("click", () => {
+    const evalData = evaluateReadiness(st);
+    void onCopy(buildMarkdownBrief(st, evalData), copyBriefBtn, "Copied Client Brief (.md)");
+  });
+
+  const scanBtn = el("button", "btn btn-secondary btn-sm", "Test in Live Scanner \u2192", { type: "button" });
+  scanBtn.addEventListener("click", () => onOpenScanner("ga4-ads-ip-consent-readiness"));
+
+  const playbookBtn = el("button", "btn btn-ghost btn-sm", "Open Full Playbook", { type: "button" });
+  playbookBtn.addEventListener("click", () => onOpenGuide("google-analytics-ads-ip-consent-governance", playbookBtn));
+
+  const actionsBar = el("div", "studio-actions", [dlBtn, copyBriefBtn, scanBtn, playbookBtn]);
+
+  const layoutGrid = el("div", "readiness-layout", [
+    el("aside", "readiness-sidebar", [controlsPanel]),
+    el("div", "readiness-main", [
+      verdictNote,
+      milestonesRow,
+      exposuresSection,
+      checklistSection,
+      blueprintSection,
+      actionsBar,
+    ]),
+  ]);
+
+  function syncChecklistInPlace(checklist) {
+    for (const group of checklist) {
+      let grpRec = roleGroups.get(group.role);
+      if (!grpRec) {
+        const itemsWrap = el("div", "studio-role-items");
+        const groupEl = el("div", "studio-role-group", [
+          el("h4", "studio-role-title", group.role),
+          itemsWrap,
+        ]);
+        grpRec = { groupEl, itemsWrap };
+        roleGroups.set(group.role, grpRec);
+        roleGrid.appendChild(groupEl);
+      }
+
+      for (const item of group.items) {
+        let rec = checkRecords.get(item.id);
+        if (!rec) {
+          const cb = el("input", "", "", { type: "checkbox" });
+          const textNode = el("span", "", item.text);
+          const labelEl = el("label", "toggle-inline studio-check-item", [cb, textNode]);
+          cb.addEventListener("change", () => {
+            if (cb.checked) st.checked.add(item.id);
+            else st.checked.delete(item.id);
+            updateProgressOnly();
+          });
+          rec = { labelEl, cb, textNode };
+          checkRecords.set(item.id, rec);
+        }
+        rec.cb.checked = st.checked.has(item.id);
+        if (rec.textNode.textContent !== item.text) rec.textNode.textContent = item.text;
+        if (rec.labelEl.parentNode !== grpRec.itemsWrap) grpRec.itemsWrap.appendChild(rec.labelEl);
+      }
+    }
+  }
+
+  function updateProgressOnly() {
     const evalData = evaluateReadiness(st);
     const totalTasks = evalData.checklist.reduce((acc, g) => acc + g.items.length, 0);
     const doneTasks = evalData.checklist.reduce(
       (acc, g) => acc + g.items.filter((i) => st.checked.has(i.id)).length,
       0,
     );
-
-    const frag = document.createDocumentFragment();
-
-    // 1. Header Row + Risk Verdict
-    const verdictBadge = el("span", `badge ${evalData.risk.badgeClass}`, `Risk: ${evalData.risk.level}`);
-    frag.appendChild(
-      el("div", "panel-header-row", [
-        el("div", "", [
-          el("h2", "panel-heading", "GA4 → Google Ads & sGTM IP Readiness Studio"),
-          el(
-            "p",
-            "panel-sub",
-            "Assesses June 15, 2026 Google Signals deprecation, Aug 3, 2026 IAB TCF Feature 3 disclosure, Jan 11, 2027 sGTM per-tag full IP default, and Feb 1, 2027 GA4/Firebase → Google Ads IP flow.",
-          ),
-        ]),
-        el("div", "studio-verdict", [verdictBadge]),
-      ]),
-    );
-
-    // 2. 5 Plain-English Client Triage Controls
-    frag.appendChild(
-      el("div", "studio-controls", [
-        buildControlRow("1. Client Regions", REGIONS, (id) => st.regions.has(id), (id) => toggleSet(st.regions, id)),
-        buildControlRow("2. Google Stack", STACK_OPTIONS, (id) => st.stack.has(id), (id) => toggleSet(st.stack, id)),
-        buildControlRow("3. Consent Setup", CONSENT_OPTIONS, (id) => st.consent === id, (id) => {
-          st.consent = id;
-          render();
-        }),
-        buildControlRow("4. IAB TCF v2.2 Active?", TCF_OPTIONS, (id) => st.tcf === id, (id) => {
-          st.tcf = id;
-          render();
-        }),
-        buildControlRow("5. Legal IP Posture", POSTURE_OPTIONS, (id) => st.posture === id, (id) => {
-          st.posture = id;
-          render();
-        }),
-      ]),
-    );
-
-    // Verdict Summary Note
-    frag.appendChild(el("p", "studio-verdict-note", evalData.risk.summary));
-
-    // 3. 2-Date Milestone Cards
-    const buildMilestoneCard = (dateLabel, title, m) =>
-      el("article", "studio-card", [
-        el("div", "studio-card-head", [
-          el("span", "studio-date", dateLabel),
-          el("span", `badge ${m.badgeClass}`, m.badge),
-        ]),
-        el("h3", "studio-card-title", title),
-        el("p", "studio-card-copy", m.detail),
-        el("p", "studio-card-action", [el("strong", "", "Next action: "), document.createTextNode(m.action)]),
-      ]);
-
-    frag.appendChild(
-      el("div", "studio-milestones", [
-        buildMilestoneCard("Jan 11, 2027", "sGTM Per-Tag Full IP Default", evalData.janMilestone),
-        buildMilestoneCard("Feb 1, 2027", "GA4 / Firebase → Google Ads IP Flow", evalData.febMilestone),
-      ]),
-    );
-
-    // 4. Why This Is a Consent Issue (Dynamic Exposure List)
-    frag.appendChild(
-      el("section", "studio-section", [
-        el("h3", "sub-heading", "Why this is a consent & architecture issue"),
-        el(
-          "ul",
-          "studio-exposure-list",
-          evalData.exposures.map((ex) =>
-            el("li", "", [el("strong", "", `${ex.title}: `), document.createTextNode(ex.why)]),
-          ),
-        ),
-      ]),
-    );
-
-    // 5. Role-by-Role Interactive Checklist
-    const progressEl = el("span", "badge badge-mono", `${doneTasks}/${totalTasks} completed`);
-    const roleGrid = el(
-      "div",
-      "studio-checklist-grid",
-      evalData.checklist.map((group) =>
-        el("div", "studio-role-group", [
-          el("h4", "studio-role-title", group.role),
-          el(
-            "div",
-            "studio-role-items",
-            group.items.map((item) => {
-              const cb = el("input", "", "", { type: "checkbox" });
-              cb.checked = st.checked.has(item.id);
-              cb.addEventListener("change", () => {
-                if (cb.checked) st.checked.add(item.id);
-                else st.checked.delete(item.id);
-                render();
-              });
-              return el("label", "toggle-inline studio-check-item", [cb, el("span", "", item.text)]);
-            }),
-          ),
-        ]),
-      ),
-    );
-    frag.appendChild(
-      el("section", "studio-section", [
-        el("div", "studio-section-head", [el("h3", "sub-heading", "Role-by-role readiness checklist"), progressEl]),
-        roleGrid,
-      ]),
-    );
-
-    // 6. Tailored Implementation Blueprints
-    const snippet = getBlueprintSnippet(st.blueprintTab, st);
-    const segSwitch = el(
-      "div",
-      "segmented-switch",
-      BLUEPRINT_TABS.map((t) => {
-        const active = t.id === st.blueprintTab;
-        const btn = el("button", `seg-btn${active ? " active" : ""}`, t.label, {
-          type: "button",
-          "aria-pressed": active ? "true" : "false",
-        });
-        btn.addEventListener("click", () => {
-          st.blueprintTab = t.id;
-          render();
-        });
-        return btn;
-      }),
-      { role: "group", "aria-label": "Implementation blueprints" },
-    );
-
-    const copySnippetBtn = el(
-      "button",
-      "btn btn-ghost btn-sm btn-copy",
-      [
-        el("span", "copy-state copy-state-idle", "Copy snippet"),
-        el("span", "copy-state copy-state-done", "Copied", { "aria-hidden": "true" }),
-      ],
-      { type: "button" },
-    );
-    copySnippetBtn.addEventListener("click", () => void onCopy(snippet.code, copySnippetBtn, "Copied blueprint snippet"));
-
-    const codeNode = el("code");
-    renderHighlightedCode(codeNode, snippet.code, snippet.lang);
-
-    frag.appendChild(
-      el("section", "studio-section", [
-        el("div", "studio-section-head", [el("h3", "sub-heading", "Tailored implementation blueprints"), segSwitch]),
-        el("div", "drawer-code-wrap", [
-          el("div", "pane-bar", [el("span", "pane-file", snippet.file), copySnippetBtn]),
-          el("pre", "cmd-pre", [codeNode]),
-        ]),
-      ]),
-    );
-
-    // 7. Action & Export Bar
-    const dlBtn = el("button", "btn btn-primary btn-sm", "Download Client Brief (.md)", { type: "button" });
-    dlBtn.addEventListener("click", () => {
-      downloadMarkdownBrief("ga4-ads-ip-readiness-brief.md", buildMarkdownBrief(st, evalData));
-      onNotify?.("Downloaded ga4-ads-ip-readiness-brief.md");
-    });
-
-    const copyBriefBtn = el(
-      "button",
-      "btn btn-secondary btn-sm btn-copy",
-      [
-        el("span", "copy-state copy-state-idle", "Copy Client Brief"),
-        el("span", "copy-state copy-state-done", "Copied", { "aria-hidden": "true" }),
-      ],
-      { type: "button" },
-    );
-    copyBriefBtn.addEventListener("click", () =>
-      void onCopy(buildMarkdownBrief(st, evalData), copyBriefBtn, "Copied Client Brief (.md)"),
-    );
-
-    const scanBtn = el("button", "btn btn-secondary btn-sm", "Test in Live Scanner →", { type: "button" });
-    scanBtn.addEventListener("click", () => onOpenScanner("ga4-ads-ip-consent-readiness"));
-
-    const playbookBtn = el("button", "btn btn-ghost btn-sm", "Open Full Playbook", { type: "button" });
-    playbookBtn.addEventListener("click", () => onOpenGuide("google-analytics-ads-ip-consent-governance", playbookBtn));
-
-    frag.appendChild(el("div", "studio-actions", [dlBtn, copyBriefBtn, scanBtn, playbookBtn]));
-
-    clearNode(container);
-    container.appendChild(frag);
+    progressEl.textContent = `${doneTasks}/${totalTasks} completed`;
   }
 
-  render();
+  function updateView() {
+    const evalData = evaluateReadiness(st);
+
+    // Sync triage button states in place without recreating buttons
+    for (const [id, btn] of controlButtons.get("regions").entries()) {
+      const active = st.regions.has(id);
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const [id, btn] of controlButtons.get("stack").entries()) {
+      const active = st.stack.has(id);
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const [key, val] of [
+      ["consent", st.consent],
+      ["tcf", st.tcf],
+      ["posture", st.posture],
+    ]) {
+      for (const [id, btn] of controlButtons.get(key).entries()) {
+        const active = id === val;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+    }
+
+    verdictBadge.className = `badge ${evalData.risk.badgeClass}`;
+    verdictBadge.textContent = `Risk: ${evalData.risk.level}`;
+    verdictNote.textContent = evalData.risk.summary;
+
+    for (const [cardDom, data] of [
+      [janCard, evalData.janMilestone],
+      [febCard, evalData.febMilestone],
+    ]) {
+      cardDom.badgeEl.className = `badge ${data.badgeClass}`;
+      cardDom.badgeEl.textContent = data.badge;
+      cardDom.detailEl.textContent = data.detail;
+      cardDom.actionText.nodeValue = data.action;
+    }
+
+    exposureList.replaceChildren(
+      ...evalData.exposures.map((ex) => el("li", "", [el("strong", "", `${ex.title}: `), document.createTextNode(ex.why)])),
+    );
+
+    syncChecklistInPlace(evalData.checklist);
+    updateProgressOnly();
+
+    for (const [id, btn] of blueprintButtons.entries()) {
+      const active = id === st.blueprintTab;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    const snippet = getBlueprintSnippet(st.blueprintTab, st);
+    snippetFileEl.textContent = snippet.file;
+    renderHighlightedCode(codeNode, snippet.code, snippet.lang);
+  }
+
+  container.replaceChildren(headerRow, layoutGrid);
+  updateView();
+
+  return {
+    focusWorkspace() {
+      headingEl.focus();
+    },
+  };
 }

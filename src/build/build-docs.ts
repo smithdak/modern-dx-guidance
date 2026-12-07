@@ -119,6 +119,77 @@ export interface DocsEcosystemEntry {
   pluginCommand: string | null;
 }
 
+export interface DocsGuideTypeOption {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface DocsBootGuideEntry {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  category: string;
+  guideType: string;
+  platforms: string[];
+  standards: string[];
+  relatedRules: string[];
+  featured: boolean;
+  tokenCount: number;
+  retrieveCommand: string;
+  sourcePath: string;
+}
+
+export interface DocsBootData {
+  schemaVersion: string;
+  generatedAt: string;
+  package: {
+    name: string;
+    displayName: string;
+    version: string;
+    repositoryUrl: string;
+  };
+  stats: DocsData["stats"];
+  upstreamWeb: {
+    name: string;
+    version: string;
+    guideCount: number;
+    repository: string;
+  };
+  categories: DocsCategoryEntry[];
+  guideTypes: DocsGuideTypeOption[];
+  guides: DocsBootGuideEntry[];
+}
+
+export interface DocsWebGuideEntry {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  category: string;
+  featuresUsed: string[];
+  preview: boolean;
+  tokenCount: number;
+  sourcePath: string;
+  retrieveCommand: string;
+}
+
+export interface DocsWebCategoryEntry {
+  slug: string;
+  title: string;
+  count: number;
+}
+
+export interface DocsWebGuidesData {
+  schemaVersion: string;
+  version: string;
+  repository: string;
+  totalCount: number;
+  categories: DocsWebCategoryEntry[];
+  guides: DocsWebGuideEntry[];
+}
+
 export interface DocsData {
   schemaVersion: string;
   generatedAt: string;
@@ -815,13 +886,237 @@ export function buildDocsWcagModules(repoRoot: string): Record<string, string> {
   };
 }
 
+interface RawUpstreamWebGuide {
+  id: string;
+  description: string;
+  category: string;
+  featuresUsed?: string[];
+  tokenCount?: number;
+  volatileFeatures?: unknown[];
+}
+
+const DX_GUIDE_TYPE_LABELS: Readonly<Record<string, string>> = {
+  platform: "Platform SDKs",
+  discipline: "Domain Disciplines",
+  pattern: "Architecture Patterns",
+  integration: "Integrations & Standards",
+};
+
+const WEB_CATEGORY_LABELS: Readonly<Record<string, string>> = {
+  accessibility: "Accessibility",
+  "built-in-ai": "Built-in AI",
+  css: "CSS & Layout",
+  forms: "Forms & Input",
+  html: "HTML",
+  js: "JavaScript",
+  performance: "Performance",
+  privacy: "Privacy & Security",
+  pwa: "PWA & Offline",
+  security: "Security",
+  "ui-atoms": "UI Atoms",
+  "ui-behaviors": "UI Behaviors",
+  "ui-components": "UI Components",
+  "user-experience": "User Experience",
+  "visual-design": "Visual Design",
+  wasm: "WebAssembly",
+  webmcp: "WebMCP",
+};
+
+function formatSlugTitle(slug: string): string {
+  return (
+    WEB_CATEGORY_LABELS[slug] ??
+    slug
+      .split("-")
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ")
+  );
+}
+
+export function buildDocsBootData(
+  repoRoot: string,
+  prebuiltData?: DocsData,
+): DocsBootData {
+  const data = prebuiltData ?? buildDocsData(repoRoot);
+  const typeCounts = new Map<string, number>();
+  for (const g of data.guides) {
+    typeCounts.set(g.guideType, (typeCounts.get(g.guideType) ?? 0) + 1);
+  }
+  const guideTypes: DocsGuideTypeOption[] = [...typeCounts.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([id, count]) => ({
+      id,
+      label: DX_GUIDE_TYPE_LABELS[id] ?? formatSlugTitle(id),
+      count,
+    }));
+
+  const guides: DocsBootGuideEntry[] = data.guides.map((g, idx) => ({
+    id: g.id,
+    code: `DX-${String(idx + 1).padStart(2, "0")}`,
+    title: g.title,
+    description: g.description,
+    category: g.category,
+    guideType: g.guideType,
+    platforms: g.platforms,
+    standards: g.standards,
+    relatedRules: g.relatedRules,
+    featured: g.featured,
+    tokenCount: g.tokenCount,
+    retrieveCommand: g.retrieveCommand,
+    sourcePath: g.sourcePath,
+  }));
+
+  return {
+    schemaVersion: "1.0.0",
+    generatedAt: data.generatedAt,
+    package: {
+      name: data.package.name,
+      displayName: data.package.displayName,
+      version: data.package.version,
+      repositoryUrl: data.package.repositoryUrl,
+    },
+    stats: data.stats,
+    upstreamWeb: {
+      name: data.upstreamWeb.name,
+      version: data.upstreamWeb.version,
+      guideCount: data.upstreamWeb.guideCount,
+      repository: data.upstreamWeb.repository,
+    },
+    categories: data.categories,
+    guideTypes,
+    guides,
+  };
+}
+
+export function buildDocsWebGuidesData(repoRoot: string): DocsWebGuidesData {
+  const upstream = readJsonFile<RawUpstreamMeta>(
+    path.join(repoRoot, "vendor", "modern-web-guidance", "UPSTREAM.json"),
+  );
+  const indexedGuides = readJsonFile<RawUpstreamWebGuide[]>(
+    path.join(repoRoot, "vendor", "modern-web-guidance", "skill", "gen", "guides.json"),
+  );
+  const indexedMap = new Map<string, RawUpstreamWebGuide>(
+    indexedGuides.map((g) => [g.id, g]),
+  );
+
+  const webGuidesRoot = path.join(
+    repoRoot,
+    "vendor",
+    "modern-web-guidance",
+    "skill",
+    "guides",
+  );
+  const relFiles = collectFixtureFiles(webGuidesRoot, webGuidesRoot).filter((f) =>
+    f.endsWith(".md"),
+  );
+
+  const rawEntries = relFiles.map((relPosix) => {
+    const absPath = path.join(webGuidesRoot, relPosix);
+    const id = path.posix.basename(relPosix, ".md");
+    const relDir = path.posix.dirname(relPosix);
+    const fromJson = indexedMap.get(id);
+    const category =
+      fromJson?.category || (relDir && relDir !== "." ? relDir : "web-platform");
+    const rawMd = readFileSync(absPath, "utf8");
+    const rich = extractGuideRichMetadata(absPath, formatSlugTitle(id), "");
+    const title = rich.title || formatSlugTitle(id);
+    const description = fromJson?.description || rich.overview || title;
+    const featuresUsed = Array.isArray(fromJson?.featuresUsed)
+      ? fromJson.featuresUsed
+      : id === "prompt-api"
+        ? ["Prompt API (Gemini Nano)"]
+        : [];
+    const preview = !fromJson;
+    const tokenCount =
+      typeof fromJson?.tokenCount === "number"
+        ? fromJson.tokenCount
+        : Math.round(rawMd.length / 4);
+
+    return {
+      id,
+      title,
+      description,
+      category,
+      featuresUsed,
+      preview,
+      tokenCount,
+      sourcePath: `vendor/modern-web-guidance/skill/guides/${relPosix}`,
+      retrieveCommand: `npx -y modern-web-guidance@latest retrieve "${id}"`,
+    };
+  });
+
+  rawEntries.sort((a, b) =>
+    a.category === b.category
+      ? a.id.localeCompare(b.id)
+      : a.category.localeCompare(b.category),
+  );
+
+  const categoryCounts = new Map<string, number>();
+  const guides: DocsWebGuideEntry[] = rawEntries.map((entry, idx) => {
+    categoryCounts.set(
+      entry.category,
+      (categoryCounts.get(entry.category) ?? 0) + 1,
+    );
+    return {
+      id: entry.id,
+      code: `WEB-${String(idx + 1).padStart(3, "0")}`,
+      title: entry.title,
+      description: entry.description,
+      category: entry.category,
+      featuresUsed: entry.featuresUsed,
+      preview: entry.preview,
+      tokenCount: entry.tokenCount,
+      sourcePath: entry.sourcePath,
+      retrieveCommand: entry.retrieveCommand,
+    };
+  });
+
+  const categories: DocsWebCategoryEntry[] = [...categoryCounts.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([slug, count]) => ({
+      slug,
+      title: formatSlugTitle(slug),
+      count,
+    }));
+
+  return {
+    schemaVersion: "1.0.0",
+    version: upstream.version ?? "1.0.0",
+    repository:
+      upstream.repository ?? "https://github.com/GoogleChrome/modern-web-guidance",
+    totalCount: guides.length,
+    categories,
+    guides,
+  };
+}
+
 export function buildDocs(repoRoot: string): DocsData {
   const data = buildDocsData(repoRoot);
+  const boot = buildDocsBootData(repoRoot, data);
+  const webGuides = buildDocsWebGuidesData(repoRoot);
+  if (
+    data.upstreamWeb.guideCount > 0 &&
+    webGuides.totalCount !== data.upstreamWeb.guideCount
+  ) {
+    throw new Error(
+      `Vendored web guides mismatch: UPSTREAM.json=${data.upstreamWeb.guideCount}, files=${webGuides.totalCount}`,
+    );
+  }
   const docsDir = path.join(repoRoot, "docs");
   mkdirSync(docsDir, { recursive: true });
   writeFileSync(
     path.join(docsDir, "data.json"),
     JSON.stringify(data, null, 2) + "\n",
+    "utf8",
+  );
+  writeFileSync(
+    path.join(docsDir, "boot.json"),
+    JSON.stringify(boot) + "\n",
+    "utf8",
+  );
+  writeFileSync(
+    path.join(docsDir, "web-guides.json"),
+    JSON.stringify(webGuides) + "\n",
     "utf8",
   );
   writeFileSync(
