@@ -9,7 +9,7 @@ This repository builds and distributes **Modern DX Guidance**, an offline-first 
 - `src/legacy-scan/` — Deterministic scanner detecting deprecated DXP, commerce, and Martech patterns with `keepWhen`/`dropWhen` context rules.
 - `src/cli/` — Zero-dependency CLI (`modern-dx.ts`, `installer.ts`, `skills-runner.ts`, `args.ts`, `version.ts`).
 - `src/build/` — Build pipeline (`build-dist.ts`), upstream web sync (`sync-web.ts`), and repository integrity validator (`validate-repo.ts`).
-- `guides/` — Authoritative Markdown source guides (`11` categories, `52` guides) plus `guides/modern-dx-guidance/SKILL.md`.
+- `guides/` — Authoritative Markdown source guides (`11` categories, `55` guides) plus `guides/modern-dx-guidance/SKILL.md`.
 - `skills-src/` — Source standalone skill packs (`dxp-platform-architecture`, `composable-commerce-checkout`, `martech-privacy-telemetry`, `agency-consulting-operations`).
 - `vendor/modern-web-guidance/` — Vendored upstream `modern-web-guidance` skill bundle synced via `npm run sync:web` (`UPSTREAM.json`, `LICENSE`, `THIRD_PARTY_NOTICES`, `skill/`).
 - `skills/` — Generated distributable output created by `npm run build` (**never hand-edit `skills/`**; edit `src/`, `guides/`, or `skills-src/`, or run `npm run sync:web`, and rebuild).

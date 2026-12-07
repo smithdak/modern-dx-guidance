@@ -113,7 +113,7 @@ jobs:
       - run: npm run verify:lighthouse-budget
 ```
 
-Coordinate governance policies across `multi-brand-multi-locale-governance` (via `npx -y modern-dx-guidance@latest retrieve "multi-brand-multi-locale-governance"`), `dxp-preview-and-revalidation` (via `npx -y modern-dx-guidance@latest retrieve "dxp-preview-and-revalidation"`), `privacy` (via `npx -y modern-dx-guidance@latest retrieve "privacy"`), and `non-coding-marops-boundary` (via `npx -y modern-dx-guidance@latest retrieve "non-coding-marops-boundary"`).
+Coordinate governance policies across `multi-brand-multi-locale-governance` (via `npx -y modern-dx-guidance@latest retrieve "multi-brand-multi-locale-governance"`), `dxp-preview-and-revalidation` (via `npx -y modern-dx-guidance@latest retrieve "dxp-preview-and-revalidation"`), `privacy` (via `npx -y modern-dx-guidance@latest retrieve "privacy"`), and `non-coding-marops-boundary` (via `npx -y modern-dx-guidance@latest retrieve "non-coding-marops-boundary"`). For AI-assisted engineering and agentic integrations, enforce `mcp-and-agentic-tool-boundaries` (via `npx -y modern-dx-guidance@latest retrieve "mcp-and-agentic-tool-boundaries"`) and `agent-evals-and-multi-agent-guardrails` (via `npx -y modern-dx-guidance@latest retrieve "agent-evals-and-multi-agent-guardrails"`).
 
 ## Anti-Patterns & Deprecated Approaches
 

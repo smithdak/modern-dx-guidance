@@ -13,7 +13,7 @@
 <p align="center">
   <code>Node.js &gt;= 22</code> &middot;
   <code>Zero Runtime Dependencies</code> &middot;
-  <code>52 DX + 214 Web Guides</code> &middot;
+  <code>55 DX + 214 Web Guides</code> &middot;
   <code>6 Skill Packs</code> &middot;
   <code>10 Agent Ecosystems</code> &middot;
   <code>Apache-2.0 &amp; CC-BY-4.0</code>
@@ -88,7 +88,7 @@ Coding agents frequently default to legacy digital experience and Martech patter
 
 ## What's Included
 
-**52 authoritative DX guides across 11 domains** plus a vendored copy of Google's **`modern-web-guidance`** (**214 modern web platform guides**) for one cohesive, air-gapped install—built to be token-efficient, action-oriented, and aligned with current official documentation.
+**55 authoritative DX guides across 11 domains** plus a vendored copy of Google's **`modern-web-guidance`** (**214 modern web platform guides**) for one cohesive, air-gapped install—built to be token-efficient, action-oriented, and aligned with current official documentation.
 
 <table width="100%" style="border-collapse: collapse; border: none;">
   <tr style="border: none;">
@@ -97,8 +97,8 @@ Coding agents frequently default to legacy digital experience and Martech patter
       <p style="font-size: 0.9em; line-height: 1.4;">Opportunity qualification, RFP compliance matrices, technical discovery &amp; <code>legacy-scan</code> audits, WBS/SOW estimation, and ARB gates.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;">
-      <h4>🏛️ Agency Delivery (7)</h4>
-      <p style="font-size: 0.9em; line-height: 1.4;">Multi-team governance, composable boundaries, delivery operations, QA/release &amp; cutover, client onboarding, and managed services.</p>
+      <h4>🏛️ Agency Delivery (9)</h4>
+      <p style="font-size: 0.9em; line-height: 1.4;">Multi-team governance, composable boundaries, delivery operations, MCP/agentic tool boundaries, agent evals, QA/release &amp; cutover, and managed services.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;">
       <h4>⚙️ Agency Practice (4)</h4>
@@ -139,8 +139,8 @@ Coding agents frequently default to legacy digital experience and Martech patter
       <p style="font-size: 0.9em; line-height: 1.4;">HMAC verification, transactional outbox &amp; idempotency, HubSpot v3/date-versioned APIs &amp; Forms, Marketo Engage REST, and SFMC APIs.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;">
-      <h4>🔍 Technical SEO &amp; Feeds (4)</h4>
-      <p style="font-size: 0.9em; line-height: 1.4;">Crawl budget &amp; SSR metadata, Schema.org JSON-LD, sharded sitemaps, edge <code>robots.txt</code>, <code>hreflang</code>, first-party attribution, and Google Merchant API v1.</p>
+      <h4>🔍 Technical SEO &amp; Feeds (5)</h4>
+      <p style="font-size: 0.9em; line-height: 1.4;">Crawl budget &amp; SSR metadata, Schema.org JSON-LD, sharded sitemaps, edge <code>robots.txt</code>, <code>llms.txt</code> agentic discovery, <code>hreflang</code>, and Google Merchant API v1.</p>
     </td>
     <td width="33%" valign="top" style="border: none; padding: 6px;"></td>
   </tr>
@@ -149,7 +149,7 @@ Coding agents frequently default to legacy digital experience and Martech patter
 _Explore an example guide:_ [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-xm-cloud-content-sdk.md) · [Google Consent Mode v2](guides/privacy/google-consent-mode-v2.md) · [commercetools Composable Checkout](guides/commerce/commercetools-composable-checkout.md)
 
 <details>
-<summary><strong>Browse all 52 guides across 11 categories</strong></summary>
+<summary><strong>Browse all 55 guides across 11 categories</strong></summary>
 
 ### `agency-presales` (4)
 - **[agency-presales](guides/agency-presales/agency-presales.md)** — Agency Pre-Sales, Discovery & Solution Architecture
@@ -157,7 +157,7 @@ _Explore an example guide:_ [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-
 - **[technical-discovery-and-platform-audits](guides/agency-presales/technical-discovery-and-platform-audits.md)** — Technical Discovery & Platform Audits
 - **[sow-estimation-and-architecture-reviews](guides/agency-presales/sow-estimation-and-architecture-reviews.md)** — SOW Estimation & Solution Architecture Reviews
 
-### `agency-delivery` (7)
+### `agency-delivery` (9)
 - **[agency-delivery](guides/agency-delivery/agency-delivery.md)** — Enterprise Agency Delivery Governance
 - **[composable-architecture-boundaries](guides/agency-delivery/composable-architecture-boundaries.md)** — Composable Architecture Boundaries
 - **[multi-brand-multi-locale-governance](guides/agency-delivery/multi-brand-multi-locale-governance.md)** — Multi-Brand & Multi-Locale Governance
@@ -165,6 +165,8 @@ _Explore an example guide:_ [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-
 - **[delivery-operations-and-engagement-governance](guides/agency-delivery/delivery-operations-and-engagement-governance.md)** — Delivery Operations & Engagement Governance
 - **[qa-release-management-and-cutover](guides/agency-delivery/qa-release-management-and-cutover.md)** — QA, Release Management & Production Cutover
 - **[client-onboarding-enablement-and-managed-services](guides/agency-delivery/client-onboarding-enablement-and-managed-services.md)** — Client Onboarding, Enablement & Managed Services
+- **[mcp-and-agentic-tool-boundaries](guides/agency-delivery/mcp-and-agentic-tool-boundaries.md)** — MCP & Agentic Tool Boundaries
+- **[agent-evals-and-multi-agent-guardrails](guides/agency-delivery/agent-evals-and-multi-agent-guardrails.md)** — Agent Evals & Multi-Agent Guardrails
 
 ### `agency-practice` (4)
 - **[agency-practice](guides/agency-practice/agency-practice.md)** — Internal Agency Practice Operations & Partner Ecosystem
@@ -219,11 +221,12 @@ _Explore an example guide:_ [Sitecore XM Cloud Content SDK](guides/dxp/sitecore-
 - **[marketo-engage-rest-integrations](guides/crm-integrations/marketo-engage-rest-integrations.md)** — Adobe Marketo Engage REST Integrations
 - **[salesforce-marketing-cloud-apis](guides/crm-integrations/salesforce-marketing-cloud-apis.md)** — Salesforce Marketing Cloud Engagement APIs
 
-### `technical-seo` (4)
+### `technical-seo` (5)
 - **[technical-seo](guides/technical-seo/technical-seo.md)** — Technical SEO & Core Web Vitals Engineering
 - **[structured-data-json-ld](guides/technical-seo/structured-data-json-ld.md)** — Server-Rendered Schema.org JSON-LD Structured Data
 - **[sitemaps-robots-hreflang-canonicals](guides/technical-seo/sitemaps-robots-hreflang-canonicals.md)** — Dynamic Sharded Sitemaps, Edge `robots.txt`, `hreflang` & Canonicals
 - **[first-party-attribution-google-merchant-api](guides/technical-seo/first-party-attribution-google-merchant-api.md)** — First-Party Attribution Capture & Google Merchant API v1
+- **[agentic-discovery-and-llms-txt](guides/technical-seo/agentic-discovery-and-llms-txt.md)** — Agentic Discovery, `llms.txt` & Structured Metadata
 
 </details>
 
@@ -322,7 +325,7 @@ npx -y modern-dx-guidance@latest doctor ./apps/storefront --json
 ## Reproducible Eval Suite & `docs/` Explorer
 
 - **Reproducible Evaluation Harness ([`evals/`](evals/README.md))**: Deterministic 12-task benchmark comparing legacy `baseline/` fixtures (`0%` pass rate) against compliant `golden/` implementations (`100%` pass rate) using [`evals/tasks.json`](evals/tasks.json) and `npm run eval:calibrate -- --check`.
-- **Static Docs Explorer ([`docs/`](docs/index.html))**: Zero-dependency vanilla HTML5/CSS3/JS explorer backed by `docs/data.json` (generated via `npm run build:docs`) for searching all 52 guides, inspecting all 30 legacy rules, and reviewing eval calibration results.
+- **Static Docs Explorer ([`docs/`](docs/index.html))**: Zero-dependency vanilla HTML5/CSS3/JS explorer backed by `docs/data.json` (generated via `npm run build:docs`) and [`docs/llms.txt`](docs/llms.txt) for searching all 55 guides, inspecting all 30 legacy rules, and reviewing eval calibration results.
 
 ## Available Skill Packs
 
@@ -330,7 +333,7 @@ Install the unified default (`modern-dx-guidance` + `modern-web-guidance`), opt 
 
 | Skill Pack | Purpose | Source |
 | :--- | :--- | :--- |
-| `modern-dx-guidance` | Primary monoskill with offline hybrid search, `.mdgrc`-aware guide retrieval, catalog browser, and `legacy-scan` across all 52 DX guides | [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
+| `modern-dx-guidance` | Primary monoskill with offline hybrid search, `.mdgrc`-aware guide retrieval, catalog browser, and `legacy-scan` across all 55 DX guides | [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
 | `modern-web-guidance` | Vendored Google Chrome/Edge/Firefox/MDN skill with offline semantic + BM25 search and `legacy-scan` across 214 modern web platform guides | [`SKILL.md`](vendor/modern-web-guidance/skill/SKILL.md) |
 | `dxp-platform-architecture` | Multi-team governance, composable BFF/preview/revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM EDS | [`SKILL.md`](skills-src/dxp-platform-architecture/SKILL.md) |
 | `composable-commerce-checkout` | Shopify Hydrogen & Functions, commercetools Composable Commerce & Checkout SDK, Adobe Commerce Drop-ins/API Mesh/App Builder, OrderCloud & Configured Commerce | [`SKILL.md`](skills-src/composable-commerce-checkout/SKILL.md) |
@@ -493,7 +496,7 @@ npx -y modern-dx-guidance@latest install --all --via-skills-cli
 
 | Directory | Role |
 | :--- | :--- |
-| [`guides/`](guides) | Authoritative Markdown guides (`11` categories, `52` guides) and primary [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
+| [`guides/`](guides) | Authoritative Markdown guides (`11` categories, `55` guides) and primary [`SKILL.md`](guides/modern-dx-guidance/SKILL.md) |
 | [`skills-src/`](skills-src) | Source definitions and reference docs for the 4 standalone DX skill packs |
 | [`vendor/modern-web-guidance/`](vendor/modern-web-guidance) | Vendored Google `modern-web-guidance` bundle (synced via `npm run sync:web`, tracked in [`UPSTREAM.json`](vendor/modern-web-guidance/UPSTREAM.json)) |
 | [`src/`](src) | Zero-dependency TypeScript source (Node `>= 22` type stripping, `erasableSyntaxOnly: true`) |

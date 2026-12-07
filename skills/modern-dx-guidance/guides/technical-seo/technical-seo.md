@@ -77,6 +77,7 @@ Third-party analytics, CDP, and CMP bundles are the leading cause of INP regress
 
 - Emit type-safe Schema.org JSON-LD via `structured-data-json-ld` (via `npx -y modern-dx-guidance@latest retrieve "structured-data-json-ld"`).
 - Implement sharded XML sitemaps, edge `robots.txt`, `hreflang`, and canonicals via `sitemaps-robots-hreflang-canonicals` (via `npx -y modern-dx-guidance@latest retrieve "sitemaps-robots-hreflang-canonicals"`).
+- Govern `/llms.txt` manifests, AI crawler `robots.txt` policies, and Markdown content negotiation via `agentic-discovery-and-llms-txt` (via `npx -y modern-dx-guidance@latest retrieve "agentic-discovery-and-llms-txt"`).
 - Capture consent-gated first-party attribution and sync Google Merchant API v1 feeds via `first-party-attribution-google-merchant-api` (via `npx -y modern-dx-guidance@latest retrieve "first-party-attribution-google-merchant-api"`).
 
 ## Anti-Patterns & Deprecated Approaches

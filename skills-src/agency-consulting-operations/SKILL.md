@@ -1,11 +1,11 @@
 ---
 name: agency-consulting-operations
-description: Agency consulting lifecycle skill for digital experience and commerce practices covering behind-the-scenes internal and client-facing roles across pre-sales, RFPs, technical discovery/audits, SOW estimation, and Solution Architecture Review Board (ARB) gates; delivery operations, engagement governance, QA/release management, cutover, client onboarding/enablement, and managed services; and internal practice operations including staffing/utilization, reusable accelerators/IP governance, knowledge management, and partner co-sell/certifications. Trigger when structuring consulting pursuits, delivery governance, release gates, or practice operations. DO NOT trigger for paid media buying, campaign calendars, email creative/copywriting, or social media tooling.
+description: Consulting lifecycle skill for small-to-large multi-team digital and agentic engagements covering internal and client-facing roles across pre-sales, RFPs, technical discovery, SOW estimation, and ARB gates; delivery governance, QA/release, cutover, onboarding, and managed services; and practice operations including staffing, reusable accelerators/IP, knowledge management, and partner co-sell. Trigger when structuring consulting pursuits, delivery governance, release gates, or practice operations. DO NOT trigger for paid media buying, campaign calendars, email creative/copywriting, or social media tooling.
 ---
 
 # Agency Consulting Operations
 
-Use this skill when structuring, auditing, or executing behind-the-scenes and client-facing consulting operations across composable DXP, enterprise commerce, and engineering-facing Martech engagements.
+Use this skill when structuring, auditing, or executing behind-the-scenes and client-facing consulting operations across small-to-large multi-team digital and agentic engagements (composable DXP, commerce, and engineering-facing Martech).
 
 ## Core Consulting Lifecycle Principles
 

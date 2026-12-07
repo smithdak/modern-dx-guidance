@@ -158,6 +158,7 @@ export const ENTERPRISE_CUTOVER_SEQUENCE: readonly CutoverStep[] = [
 - **Synthetic Canary & Multi-Region Smoke Suites:** On multi-locale storefronts, run synthetic Playwright checks per region/currency (e.g., `en-us`, `de-de`, `fr-ca`) verifying tax calculation, payment methods, and locale cookie behavior immediately after cutover.
 - **Load & Failover Chaos Rehearsals:** Execute k6 traffic tests at `2–3x` expected peak concurrency (e.g., seasonal promotions) and verify that BFF circuit breakers degrade gracefully when downstream ERP pricing or inventory APIs throttle.
 - **Rollback Boundary for Irreversible Data Migrations:** When cutover involves schema migrations or customer/order data synchronization, enforce expand-and-contract database migrations and dual-write or replayable event queues so application rollback never corrupts persisted order state.
+- **AI-Assisted Delivery & Eval Gates:** When squads ship coding-agent-assisted changes or automated skill packs, enforce deterministic eval calibration, SARIF static checks, and read-only challenger verification via `agent-evals-and-multi-agent-guardrails` (via `npx -y modern-dx-guidance@latest retrieve "agent-evals-and-multi-agent-guardrails"`).
 
 ## Verification Checklist
 

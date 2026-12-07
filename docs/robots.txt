@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://smithdak.github.io/modern-dx-guidance/sitemap.xml

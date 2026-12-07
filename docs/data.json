@@ -11,7 +11,7 @@
     "repositoryUrl": "https://github.com/smithdak/modern-dx-guidance"
   },
   "stats": {
-    "dxGuideCount": 52,
+    "dxGuideCount": 55,
     "categoryCount": 11,
     "webGuideCount": 214,
     "legacyRuleCount": 30,
@@ -117,7 +117,7 @@
       "slug": "agency-delivery",
       "title": "Enterprise & Multi-Team Agency Delivery",
       "description": "Multi-team digital experience & commerce delivery operations, engagement governance, QA/release management, client onboarding/enablement, managed services, composable architecture boundaries, multi-brand/multi-locale routing, and engineering-vs-MarOps scope contracts.",
-      "guideCount": 7
+      "guideCount": 9
     },
     {
       "slug": "agency-practice",
@@ -171,7 +171,7 @@
       "slug": "technical-seo",
       "title": "Technical SEO, Structured Data & Attribution",
       "description": "Server-rendered Schema.org JSON-LD, dynamic sharded XML sitemaps, edge robots.txt, hreflang/canonicals, first-party UTM/click-ID capture, and Google Merchant API v1.",
-      "guideCount": 4
+      "guideCount": 5
     }
   ],
   "guides": [
@@ -386,9 +386,49 @@
         "core-web-vitals"
       ],
       "previewFeature": false,
-      "tokenCount": 2198,
+      "tokenCount": 2277,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agency-delivery\"",
       "sourcePath": "guides/agency-delivery/agency-delivery.md"
+    },
+    {
+      "id": "agent-evals-and-multi-agent-guardrails",
+      "title": "Coding Agent Evals, Skill Packaging & Multi-Agent CI Guardrails",
+      "description": "Build deterministic coding agent eval suites with baseline-vs-golden calibration, SKILL.md progressive disclosure budgets, concise AGENTS.md rules, SARIF checks, and multi-agent CI guardrails.",
+      "overview": "Engineering teams adopting coding agents and multi-agent workflows for composable DXP and commerce delivery often ship brittle AGENTS.md files, bloated SKILL.md prompts that trigger on unrelated tasks, and unverified agent-authored pull requests. Treating agent guidance, skill packaging, and multi-agent verification as deterministic software artifacts—calibrated with baseline-vs-golden evals and enforced through SARIF CI gates—keeps automated code generation accurate, auditable, and safe at enterprise scale.",
+      "whenToUse": [
+        "Establishing measurable quality benchmarks (0% baseline vs. 100% golden uplift) before rolling out internal coding-agent skills or guidance packs across squads.",
+        "Authoring or auditing SKILL.md frontmatter trigger budgets, references/ progressive disclosure layouts, and concise repository AGENTS.md contracts.",
+        "Wiring deterministic static analysis (SARIF 2.1.0) and read-only challenger verification into GitHub Actions pull-request gates for agent-generated code.",
+        "Coordinating multi-agent ownership boundaries alongside {{ GUIDE_REF('agency-delivery') }} and {{ GUIDE_REF('qa-release-management-and-cutover') }}."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/evals/calibration-harness.ts\nexport interface EvalAssertionResult {\n  id: string;\n  passed: boolean;\n  detail: string;\n}\n\nexport interface EvalTaskDefinition {\n  taskId: string;\n  category: \"dxp\" | \"commerce\" | \"privacy\" | \"technical-seo\" | \"agency-delivery\";\n  grade(candidateOutput: string): EvalAssertionResult[];\n}\n\nexport interface CalibrationReport {\n  taskId: string;\n  baselinePassRate: number;\n  goldenPassRate: number;\n  uplift: number;\n  calibrated: boolean;\n}\n\nexport function calibrateTask(\n  task: EvalTaskDefinition,\n  baselineOutput: string,\n  goldenOutput: string\n): CalibrationReport {\n  const baselineResults = task.grade(baselineOutput);\n  const goldenResults = task.grade(goldenOutput);"
+      },
+      "relatedRules": [],
+      "category": "agency-delivery",
+      "guideType": "pattern",
+      "platforms": [
+        "nodejs",
+        "github-actions",
+        "vercel"
+      ],
+      "standards": [
+        "agent-skills",
+        "sarif-2-1-0",
+        "agents-md"
+      ],
+      "previewFeature": false,
+      "tokenCount": 2454,
+      "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agent-evals-and-multi-agent-guardrails\"",
+      "sourcePath": "guides/agency-delivery/agent-evals-and-multi-agent-guardrails.md"
     },
     {
       "id": "client-onboarding-enablement-and-managed-services",
@@ -472,7 +512,7 @@
         "anti-corruption-layer"
       ],
       "previewFeature": false,
-      "tokenCount": 2215,
+      "tokenCount": 2258,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"composable-architecture-boundaries\"",
       "sourcePath": "guides/agency-delivery/composable-architecture-boundaries.md"
     },
@@ -520,6 +560,47 @@
       "tokenCount": 3756,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"delivery-operations-and-engagement-governance\"",
       "sourcePath": "guides/agency-delivery/delivery-operations-and-engagement-governance.md"
+    },
+    {
+      "id": "mcp-and-agentic-tool-boundaries",
+      "title": "Model Context Protocol (MCP) & Agentic Tool Boundaries",
+      "description": "Design Model Context Protocol (MCP) agentic tool-calling boundaries, server credential isolation, canonical plan-hash human approval gates, and prompt-injection defenses for DXP and commerce.",
+      "overview": "Enterprise DXP and headless commerce teams increasingly expose catalog search, content workflows, order lookup, and cache revalidation to AI assistants and internal coding agents via the Model Context Protocol (MCP). Without strict architectural isolation, connecting an LLM directly to privileged CMS management or commerce admin APIs turns prompt injections inside product reviews or CMS drafts into unauthorized refunds, mass content deletions, or credential exfiltration. This pattern defines zero-secret tool boundaries, Read vs. Mutate lane separation, canonical plan-hash approval gates, and progressive schema disclosure.",
+      "whenToUse": [
+        "Exposing headless CMS, PIM, ERP, or commerce operations to internal engineering agents or customer-facing AI assistants over HTTP-based MCP servers.",
+        "Separating low-risk read/discovery tools from state-changing mutations (price updates, order refunds, CMS publishing, or cache invalidation).",
+        "Preventing OAuth token leakage, confused-deputy attacks, and stale-plan mutations in multi-tenant {{ GUIDE_REF('composable-architecture-boundaries') }} stacks.",
+        "Quarantining untrusted CMS rich text, user-generated product reviews, and support tickets before model reasoning triggers downstream tool calls."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// src/mcp/tool-lanes.ts\nexport type ToolLane = \"read\" | \"mutate\";\n\nexport interface AuthenticatedActor {\n  subjectId: string;\n  tenantId: string;\n  scopes: ReadonlySet<string>;\n  mfaVerifiedAt?: number;\n}\n\nexport interface McpToolPolicy {\n  name: string;\n  lane: ToolLane;\n  requiredScope: string;\n  requiresHumanApproval: boolean;\n}\n\nexport const COMMERCE_MCP_POLICIES: Record<string, McpToolPolicy> = {\n  \"catalog.search\": {\n    name: \"catalog.search\",\n    lane: \"read\",\n    requiredScope: \"mcp:catalog:read\",\n    requiresHumanApproval: false,\n  },\n  \"dxp.entry.draft\": {\n    name: \"dxp.entry.draft\",\n    lane: \"mutate\",\n    requiredScope: \"mcp:dxp:draft\","
+      },
+      "relatedRules": [],
+      "category": "agency-delivery",
+      "guideType": "pattern",
+      "platforms": [
+        "nextjs",
+        "vercel",
+        "cloudflare-workers",
+        "mcp"
+      ],
+      "standards": [
+        "model-context-protocol",
+        "rfc-8785",
+        "oauth-2-1"
+      ],
+      "previewFeature": false,
+      "tokenCount": 2849,
+      "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"mcp-and-agentic-tool-boundaries\"",
+      "sourcePath": "guides/agency-delivery/mcp-and-agentic-tool-boundaries.md"
     },
     {
       "id": "multi-brand-multi-locale-governance",
@@ -644,7 +725,7 @@
         "itil-v4"
       ],
       "previewFeature": false,
-      "tokenCount": 3505,
+      "tokenCount": 3593,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"qa-release-management-and-cutover\"",
       "sourcePath": "guides/agency-delivery/qa-release-management-and-cutover.md"
     },
@@ -2196,6 +2277,46 @@
       "sourcePath": "guides/crm-integrations/salesforce-marketing-cloud-apis.md"
     },
     {
+      "id": "agentic-discovery-and-llms-txt",
+      "title": "Agentic Discovery, llms.txt, and AI Crawler Governance",
+      "description": "Configure edge-generated llms.txt manifests, agentic discovery endpoints, AI crawler governance in robots.txt, Markdown content negotiation, and Schema.org structured data parity.",
+      "overview": "AI assistants, retrieval-augmented search engines, and coding agents increasingly discover documentation, product catalogs, and merchant policies directly from web origins. Serving multi-megabyte hydrated HTML full of navigation chrome wastes agent context tokens, while misconfigured robots.txt rules or divergent agent-only endpoints risk accidental model-training exposure, PII leaks, or search-engine cloaking penalties. This pattern covers edge-generated /llms.txt manifests, differentiated AI crawler governance, safe Markdown content negotiation, and strict Schema.org JSON-LD parity.",
+      "whenToUse": [
+        "Publishing a dynamic /llms.txt (and optional /llms-full.txt) index backed by headless CMS or commerce catalog cache tags.",
+        "Separating model-training crawler restrictions from live user-initiated retrieval/citation agents in edge robots.txt.",
+        "Implementing Accept: text/markdown content negotiation on documentation, editorial, and product routes without breaking CDN caching or creating cloaking drift.",
+        "Protecting checkout, cart, account, and draft-preview routes from AI crawler indexing or Markdown negotiation leakage."
+      ],
+      "sections": [
+        "When to Use",
+        "Recommended Architecture & Implementation",
+        "Anti-Patterns & Deprecated Approaches",
+        "Enterprise & Multi-Team Delivery Considerations",
+        "Verification Checklist"
+      ],
+      "codeSample": {
+        "language": "typescript",
+        "code": "// app/llms.txt/route.ts\nimport { NextResponse } from \"next/server\";\n\nexport interface LlmsEntry {\n  section: string;\n  title: string;\n  url: string;\n  summary: string;\n}\n\nexport function renderLlmsTxt(params: {\n  siteName: string;\n  siteSummary: string;\n  entries: readonly LlmsEntry[];\n}): string {\n  const sections = new Map<string, LlmsEntry[]>();\n  for (const entry of params.entries) {\n    const list = sections.get(entry.section) ?? [];\n    list.push(entry);\n    sections.set(entry.section, list);\n  }\n\n  const lines: string[] = [\n    `# ${params.siteName}`,\n    \"\",\n    `> ${params.siteSummary}`,\n    \"\",\n  ];"
+      },
+      "relatedRules": [],
+      "category": "technical-seo",
+      "guideType": "pattern",
+      "platforms": [
+        "nextjs",
+        "cloudflare",
+        "vercel"
+      ],
+      "standards": [
+        "llms-txt",
+        "robots-txt",
+        "schema-org"
+      ],
+      "previewFeature": false,
+      "tokenCount": 2536,
+      "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"agentic-discovery-and-llms-txt\"",
+      "sourcePath": "guides/technical-seo/agentic-discovery-and-llms-txt.md"
+    },
+    {
       "id": "first-party-attribution-google-merchant-api",
       "title": "First-Party Attribution Capture & Google Merchant API v1",
       "description": "Capture consent-gated first-party UTM and click-ID attribution server-side and synchronize commerce catalogs with Google Merchant API v1 (ProductInput/Product and registerGcp).",
@@ -2271,7 +2392,7 @@
         "rfc-6596"
       ],
       "previewFeature": false,
-      "tokenCount": 2133,
+      "tokenCount": 2205,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"sitemaps-robots-hreflang-canonicals\"",
       "sourcePath": "guides/technical-seo/sitemaps-robots-hreflang-canonicals.md"
     },
@@ -2349,7 +2470,7 @@
         "http-caching"
       ],
       "previewFeature": false,
-      "tokenCount": 1859,
+      "tokenCount": 1914,
       "retrieveCommand": "npx -y modern-dx-guidance@latest retrieve \"technical-seo\"",
       "sourcePath": "guides/technical-seo/technical-seo.md"
     }

@@ -184,6 +184,7 @@ export function buildHreflangAlternates(params: {
 - **Multi-Brand Host Isolation**: Resolve `Sitemap:` URLs, canonical origins, and `hreflang` domain mappings strictly from the active tenant configuration via {{ GUIDE_REF('multi-brand-multi-locale-governance') }}.
 - **Distributed Sitemap Generation**: Pre-compute or cache shard manifests in object storage/KV when catalog sizes exceed 250,000 SKUs so cold crawler bursts never overwhelm origin databases.
 - **Validation in CI**: Verify every sitemap shard stays below 50,000 URLs, returns HTTP `200` with `application/xml`, and that `hreflang` clusters pass symmetry checks (A -> B implies B -> A).
+- **AI Crawler & `llms.txt` Governance**: Separate model-training bots from live retrieval agents in edge `robots.txt` and publish cache-tagged `/llms.txt` manifests via {{ GUIDE_REF('agentic-discovery-and-llms-txt') }}.
 
 ## Verification Checklist
 

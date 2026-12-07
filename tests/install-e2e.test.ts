@@ -124,7 +124,7 @@ describe("Installer E2E in fresh isolated temporary workspaces", () => {
       const listRes = runScript(installedCli, ["list"], { cwd: tmpWorkspace, env });
       assert.equal(listRes.status, 0, `isolated list failed: ${listRes.stderr}`);
       const listParsed = JSON.parse(listRes.stdout) as Array<{ id: string }>;
-      assert.equal(listParsed.length, 52);
+      assert.equal(listParsed.length, 55);
 
       const retrieveRes = runScript(installedCli, ["retrieve", "google-consent-mode-v2"], {
         cwd: tmpWorkspace,

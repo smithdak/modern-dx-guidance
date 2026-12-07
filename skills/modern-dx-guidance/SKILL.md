@@ -1,11 +1,11 @@
 ---
 name: modern-dx-guidance
-description: Authoritative engineering and consulting guidance for digital experience platforms (Sitecore XM Cloud, Optimizely, Contentful, Sanity, AEM Edge Delivery), composable commerce (Shopify Hydrogen/Functions, commercetools, Adobe Commerce, OrderCloud), analytics/sGTM, CDPs, edge personalization/flags, Consent Mode v2/TCF/GPP/GPC, CRM webhooks, technical SEO/Merchant API v1, and digital agency consulting operations (pre-sales/RFPs/discovery/SOWs/ARB, delivery governance/QA/release/onboarding/managed services, practice staffing/accelerators/partner co-sell). Trigger when building, auditing, migrating, or governing DXP, commerce, Martech, or agency client engagements. DO NOT trigger for paid media buying, campaign calendars, email creative/copywriting, or social media management.
+description: Engineering and consulting guidance for modern digital and agentic experiences across small-to-large multi-team engagements: DXP/CMS (Sitecore XM Cloud, Optimizely, Contentful, Sanity, AEM Edge Delivery), composable commerce (Shopify Hydrogen/Functions, commercetools, Adobe Commerce, OrderCloud), analytics/sGTM, CDPs, edge flags, Consent Mode v2/TCF/GPP/GPC, CRM webhooks, technical SEO/llms.txt, MCP/agent guardrails, and delivery/SOW/ARB operations. Trigger when building, auditing, migrating, or governing DXP, commerce, Martech, agentic, or client engagements. DO NOT trigger for paid media buying, campaign calendars, email creative/copywriting, or social media management.
 ---
 
 # Modern DX Guidance
 
-Use this skill whenever implementing, refactoring, or auditing digital experience platforms, headless commerce storefronts, or engineering-facing Martech systems. Search the offline guide corpus before choosing SDKs, event schemas, consent hooks, or CRM/SEO patterns—never guess legacy APIs from memory.
+Use this skill whenever implementing, refactoring, or auditing modern digital experience and agentic engineering systems—DXP/CMS platforms, headless commerce storefronts, privacy-first Martech, MCP/agentic workflows, or consulting delivery—across small-to-large multi-team engagements. Search the offline guide corpus before choosing SDKs, event schemas, consent hooks, agent guardrails, or CRM/SEO patterns—never guess legacy APIs from memory.
 
 ## Core Workflow (`search` -> `retrieve`)
 
@@ -87,3 +87,6 @@ Apply this skill only to **software engineering deliverables**: DXP/CMS renderin
 | Consent Mode v2 / TCF / GPP / GPC | `"consent mode tcf gpp gpc"` |
 | HubSpot / Marketo / SFMC webhooks | `"crm integrations webhooks idempotency"` |
 | JSON-LD / sitemaps / Merchant API v1 | `"structured data merchant api"` |
+| MCP tool boundaries & approval gates | `"mcp agentic tool boundaries"` |
+| Coding-agent evals & multi-agent guardrails | `"agent evals multi agent guardrails"` |
+| AI crawler governance & `llms.txt` | `"agentic discovery llms txt"` |

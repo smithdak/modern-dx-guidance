@@ -130,7 +130,7 @@ jobs:
       - run: npm run verify:lighthouse-budget
 ```
 
-Coordinate governance policies across {{ GUIDE_REF('multi-brand-multi-locale-governance') }}, {{ GUIDE_REF('dxp-preview-and-revalidation') }}, {{ GUIDE_REF('privacy') }}, and {{ GUIDE_REF('non-coding-marops-boundary') }}.
+Coordinate governance policies across {{ GUIDE_REF('multi-brand-multi-locale-governance') }}, {{ GUIDE_REF('dxp-preview-and-revalidation') }}, {{ GUIDE_REF('privacy') }}, and {{ GUIDE_REF('non-coding-marops-boundary') }}. For AI-assisted engineering and agentic integrations, enforce {{ GUIDE_REF('mcp-and-agentic-tool-boundaries') }} and {{ GUIDE_REF('agent-evals-and-multi-agent-guardrails') }}.
 
 ## Anti-Patterns & Deprecated Approaches
 

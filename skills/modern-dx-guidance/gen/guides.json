@@ -102,7 +102,25 @@
       "core-web-vitals"
     ],
     "previewFeature": false,
-    "tokenCount": 2198
+    "tokenCount": 2277
+  },
+  {
+    "id": "agent-evals-and-multi-agent-guardrails",
+    "description": "Build deterministic coding agent eval suites with baseline-vs-golden calibration, SKILL.md progressive disclosure budgets, concise AGENTS.md rules, SARIF checks, and multi-agent CI guardrails.",
+    "category": "agency-delivery",
+    "guideType": "pattern",
+    "platforms": [
+      "nodejs",
+      "github-actions",
+      "vercel"
+    ],
+    "standards": [
+      "agent-skills",
+      "sarif-2-1-0",
+      "agents-md"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2454
   },
   {
     "id": "client-onboarding-enablement-and-managed-services",
@@ -144,7 +162,7 @@
       "anti-corruption-layer"
     ],
     "previewFeature": false,
-    "tokenCount": 2215
+    "tokenCount": 2258
   },
   {
     "id": "delivery-operations-and-engagement-governance",
@@ -168,6 +186,25 @@
     ],
     "previewFeature": false,
     "tokenCount": 3756
+  },
+  {
+    "id": "mcp-and-agentic-tool-boundaries",
+    "description": "Design Model Context Protocol (MCP) agentic tool-calling boundaries, server credential isolation, canonical plan-hash human approval gates, and prompt-injection defenses for DXP and commerce.",
+    "category": "agency-delivery",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "vercel",
+      "cloudflare-workers",
+      "mcp"
+    ],
+    "standards": [
+      "model-context-protocol",
+      "rfc-8785",
+      "oauth-2-1"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2849
   },
   {
     "id": "multi-brand-multi-locale-governance",
@@ -228,7 +265,7 @@
       "itil-v4"
     ],
     "previewFeature": false,
-    "tokenCount": 3505
+    "tokenCount": 3593
   },
   {
     "id": "agency-practice",
@@ -917,6 +954,24 @@
     "tokenCount": 2373
   },
   {
+    "id": "agentic-discovery-and-llms-txt",
+    "description": "Configure edge-generated llms.txt manifests, agentic discovery endpoints, AI crawler governance in robots.txt, Markdown content negotiation, and Schema.org structured data parity.",
+    "category": "technical-seo",
+    "guideType": "pattern",
+    "platforms": [
+      "nextjs",
+      "cloudflare",
+      "vercel"
+    ],
+    "standards": [
+      "llms-txt",
+      "robots-txt",
+      "schema-org"
+    ],
+    "previewFeature": false,
+    "tokenCount": 2536
+  },
+  {
     "id": "first-party-attribution-google-merchant-api",
     "description": "Capture consent-gated first-party UTM and click-ID attribution server-side and synchronize commerce catalogs with Google Merchant API v1 (ProductInput/Product and registerGcp).",
     "category": "technical-seo",
@@ -950,7 +1005,7 @@
       "rfc-6596"
     ],
     "previewFeature": false,
-    "tokenCount": 2133
+    "tokenCount": 2205
   },
   {
     "id": "structured-data-json-ld",
@@ -984,6 +1039,6 @@
       "http-caching"
     ],
     "previewFeature": false,
-    "tokenCount": 1859
+    "tokenCount": 1914
   }
 ]

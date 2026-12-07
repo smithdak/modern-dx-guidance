@@ -160,7 +160,7 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
 
     // Zero external CDN script/stylesheet references
     assert.equal(/<script[^>]+src=["']https?:\/\//i.test(html), false);
-    assert.equal(/<link[^>]+href=["']https?:\/\//i.test(html), false);
+    assert.equal(/<link(?![^>]*\brel=["']canonical["'])[^>]+href=["']https?:\/\//i.test(html), false);
     assert.ok(css.length > 200);
     assert.equal(/\binnerHTML\b/.test(appJs), false, "docs/app.js must avoid innerHTML for XSS safety");
     const cssWithoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -212,10 +212,53 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     );
     assert.ok(
       /property=["']og:title["']/.test(html) &&
+        /property=["']og:url["']/.test(html) &&
         /property=["']og:image["']/.test(html) &&
         /name=["']twitter:card["']/.test(html) &&
         /name=["']twitter:image["']/.test(html),
       "docs/index.html must include Open Graph and Twitter Card social metadata",
+    );
+    assert.match(
+      html,
+      /<link[^>]+rel=["']canonical["']/i,
+      "docs/index.html must include a canonical link",
+    );
+    const jsonLdMatches = [
+      ...html.matchAll(
+        /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+      ),
+    ];
+    assert.ok(
+      jsonLdMatches.length >= 1,
+      "docs/index.html must include JSON-LD structured data",
+    );
+    const parsedJsonLd = jsonLdMatches.map((m) => JSON.parse(m[1]) as Record<string, unknown>);
+    const hasSoftwareApplication = parsedJsonLd.some((obj) => {
+      if (obj["@type"] === "SoftwareApplication") return true;
+      if (Array.isArray(obj["@graph"])) {
+        return obj["@graph"].some(
+          (node) =>
+            typeof node === "object" &&
+            node !== null &&
+            (node as Record<string, unknown>)["@type"] === "SoftwareApplication",
+        );
+      }
+      return false;
+    });
+    assert.ok(
+      hasSoftwareApplication,
+      "docs/index.html JSON-LD must declare @type SoftwareApplication",
+    );
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, "docs", "robots.txt")), "Missing docs/robots.txt");
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, "docs", "sitemap.xml")), "Missing docs/sitemap.xml");
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, "docs", "llms.txt")), "Missing docs/llms.txt");
+    assert.ok(
+      css.split(/\r?\n/).length <= 1600,
+      `docs/styles.css must remain <= 1600 lines (got ${css.split(/\r?\n/).length})`,
+    );
+    assert.ok(
+      appJs.split(/\r?\n/).length <= 1800,
+      `docs/app.js must remain <= 1800 lines (got ${appJs.split(/\r?\n/).length})`,
     );
 
     const expectedLegacyRulesJs = buildDocsLegacyRulesModule(REPO_ROOT);
@@ -229,12 +272,12 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     const expected = buildDocsData(REPO_ROOT);
 
     assert.deepEqual(parsed, expected, "docs/data.json is out of sync with buildDocsData(); run npm run build:docs");
-    assert.equal(parsed.stats.dxGuideCount, 52);
+    assert.equal(parsed.stats.dxGuideCount, 55);
     assert.equal(parsed.stats.categoryCount, VALID_CATEGORIES.length);
     assert.equal(parsed.stats.legacyRuleCount, LEGACY_RULES.length);
     assert.equal(parsed.stats.legacyRuleCount, 30);
     assert.equal(parsed.stats.evalTaskCount, 12);
-    assert.equal(parsed.guides.length, 52);
+    assert.equal(parsed.guides.length, 55);
     assert.equal(parsed.rules.length, 30);
     assert.equal(parsed.evals.tasks.length, 12);
     assert.equal(

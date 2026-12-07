@@ -153,7 +153,7 @@ export async function getProductCardWithLivePrice(
 }
 ```
 
-See {{ GUIDE_REF('adobe-commerce-dropins-mesh') }} for managed GraphQL API Mesh federation, {{ GUIDE_REF('dxp-preview-and-revalidation') }} for cache invalidation across layers, and {{ GUIDE_REF('commerce') }} for checkout PCI boundaries.
+See {{ GUIDE_REF('adobe-commerce-dropins-mesh') }} for managed GraphQL API Mesh federation, {{ GUIDE_REF('dxp-preview-and-revalidation') }} for cache invalidation across layers, {{ GUIDE_REF('commerce') }} for checkout PCI boundaries, and {{ GUIDE_REF('mcp-and-agentic-tool-boundaries') }} for agentic MCP tool-calling and credential isolation.
 
 ## Anti-Patterns & Deprecated Approaches
 

@@ -135,7 +135,7 @@ export async function getProductCardWithLivePrice(
 }
 ```
 
-See `adobe-commerce-dropins-mesh` (via `npx -y modern-dx-guidance@latest retrieve "adobe-commerce-dropins-mesh"`) for managed GraphQL API Mesh federation, `dxp-preview-and-revalidation` (via `npx -y modern-dx-guidance@latest retrieve "dxp-preview-and-revalidation"`) for cache invalidation across layers, and `commerce` (via `npx -y modern-dx-guidance@latest retrieve "commerce"`) for checkout PCI boundaries.
+See `adobe-commerce-dropins-mesh` (via `npx -y modern-dx-guidance@latest retrieve "adobe-commerce-dropins-mesh"`) for managed GraphQL API Mesh federation, `dxp-preview-and-revalidation` (via `npx -y modern-dx-guidance@latest retrieve "dxp-preview-and-revalidation"`) for cache invalidation across layers, `commerce` (via `npx -y modern-dx-guidance@latest retrieve "commerce"`) for checkout PCI boundaries, and `mcp-and-agentic-tool-boundaries` (via `npx -y modern-dx-guidance@latest retrieve "mcp-and-agentic-tool-boundaries"`) for agentic MCP tool-calling and credential isolation.
 
 ## Anti-Patterns & Deprecated Approaches
 

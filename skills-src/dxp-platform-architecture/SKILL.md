@@ -5,7 +5,7 @@ description: Composable and headless DXP architecture skill for multi-team agenc
 
 # DXP Platform Architecture
 
-Use this skill when designing, scaffolding, or refactoring composable Digital Experience Platform (DXP) applications across multi-team enterprise agency engagements.
+Use this skill when designing, scaffolding, or refactoring composable Digital Experience Platform (DXP) applications across small-to-large multi-team engagements.
 
 ## Core Engineering Principles
 

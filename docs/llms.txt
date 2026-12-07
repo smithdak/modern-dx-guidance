@@ -1,0 +1,130 @@
+# Modern DX Guidance
+
+> Offline engineering guidance, deterministic legacy checks, and coding-agent skills for delivering modern digital and agentic experiences across small-to-large multi-team engagements—covering composable DXP, commerce, privacy-first Martech, and frontier agentic delivery, bundled with Google's `modern-web-guidance` (zero runtime dependencies, Node.js >= 22).
+
+## Quickstart & CLI
+
+Install the unified bundle (`modern-dx-guidance` + `modern-web-guidance`) into `.agents/skills/`:
+
+```sh
+npx -y modern-dx-guidance@latest install
+```
+
+Run corpus discovery, retrieval, stack detection, and deterministic legacy scanning offline:
+
+```sh
+npx -y modern-dx-guidance@latest search "sitecore xm cloud content sdk"
+npx -y modern-dx-guidance@latest list -c agency-delivery
+npx -y modern-dx-guidance@latest retrieve "google-consent-mode-v2"
+npx -y modern-dx-guidance@latest doctor . --json
+npx -y modern-dx-guidance@latest legacy-scan . --format sarif --output modern-dx-results.sarif
+```
+
+## Machine-Readable Index
+
+- [Corpus & Rule Index JSON](https://smithdak.github.io/modern-dx-guidance/data.json): Complete machine-readable catalog of 55 DX guides, 214 vendored web guides, 30 deterministic legacy-scan rules, and 12 calibrated evals.
+- [Static Docs Explorer](https://smithdak.github.io/modern-dx-guidance/): Offline-ready browser workbench for searching guides, running live legacy checks, and generating `.mdgrc` policies.
+- [GitHub Repository](https://github.com/smithdak/modern-dx-guidance): Source repository (Apache-2.0 for first-party DX code/guides; Apache-2.0 & CC-BY-4.0 for vendored web guidance).
+
+## Skill Packs (6)
+
+- `modern-dx-guidance` (`guides/modern-dx-guidance/SKILL.md`): Primary monoskill with offline hybrid search (`BM25 + TF-IDF + RRF k=60`), `.mdgrc`-aware guide retrieval, catalog browser, `doctor`, and `legacy-scan` across all 55 DX guides.
+- `modern-web-guidance` (`vendor/modern-web-guidance/skill/SKILL.md`): Vendored GoogleChrome `modern-web-guidance` skill across 214 modern HTML, CSS, browser API, accessibility, and Core Web Vitals guides.
+- `dxp-platform-architecture` (`skills-src/dxp-platform-architecture/SKILL.md`): Multi-team governance, composable BFF/preview/revalidation, Sitecore XM Cloud Content SDK, Optimizely CMS SaaS/Graph, Contentful, Sanity, and AEM Edge Delivery Services.
+- `composable-commerce-checkout` (`skills-src/composable-commerce-checkout/SKILL.md`): Shopify Hydrogen & Functions, commercetools Composable Commerce & Checkout SDK, Adobe Commerce Drop-ins/API Mesh/App Builder, OrderCloud & Configured Commerce.
+- `martech-privacy-telemetry` (`skills-src/martech-privacy-telemetry/SKILL.md`): Consent Mode v2, TCF/GPP/`Sec-GPC`, GA4 Measurement Protocol v2, server-side GTM, RudderStack/Snowplow/OTel, Segment/Sitecore CDP/AEP/ODP, Edge flags, HubSpot/Marketo/SFMC, JSON-LD & Merchant API v1.
+- `agency-consulting-operations` (`skills-src/agency-consulting-operations/SKILL.md`): Pre-sales/RFPs/discovery/SOWs/ARB, delivery operations/QA/release/managed services, agentic tool boundaries/evals, and practice ops/accelerators/partner co-sell.
+
+## DX Guides by Domain (11 Domains, 55 Guides)
+
+### `agency-presales` (4)
+
+- [agency-presales](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-presales/agency-presales.md): Agency Pre-Sales, Discovery & Solution Architecture (`guides/agency-presales/agency-presales.md`)
+- [rfp-response-and-technical-proposals](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-presales/rfp-response-and-technical-proposals.md): RFP/RFI Response & Technical Proposals (`guides/agency-presales/rfp-response-and-technical-proposals.md`)
+- [technical-discovery-and-platform-audits](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-presales/technical-discovery-and-platform-audits.md): Technical Discovery & Platform Audits (`guides/agency-presales/technical-discovery-and-platform-audits.md`)
+- [sow-estimation-and-architecture-reviews](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-presales/sow-estimation-and-architecture-reviews.md): SOW Estimation & Solution Architecture Reviews (`guides/agency-presales/sow-estimation-and-architecture-reviews.md`)
+
+### `agency-delivery` (9)
+
+- [agency-delivery](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/agency-delivery.md): Enterprise Agency Delivery Governance (`guides/agency-delivery/agency-delivery.md`)
+- [composable-architecture-boundaries](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/composable-architecture-boundaries.md): Composable Architecture Boundaries (`guides/agency-delivery/composable-architecture-boundaries.md`)
+- [multi-brand-multi-locale-governance](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/multi-brand-multi-locale-governance.md): Multi-Brand & Multi-Locale Governance (`guides/agency-delivery/multi-brand-multi-locale-governance.md`)
+- [non-coding-marops-boundary](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/non-coding-marops-boundary.md): Engineering vs. Non-Coding MarOps Boundary (`guides/agency-delivery/non-coding-marops-boundary.md`)
+- [delivery-operations-and-engagement-governance](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/delivery-operations-and-engagement-governance.md): Delivery Operations & Engagement Governance (`guides/agency-delivery/delivery-operations-and-engagement-governance.md`)
+- [qa-release-management-and-cutover](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/qa-release-management-and-cutover.md): QA, Release Management & Production Cutover (`guides/agency-delivery/qa-release-management-and-cutover.md`)
+- [client-onboarding-enablement-and-managed-services](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/client-onboarding-enablement-and-managed-services.md): Client Onboarding, Enablement & Managed Services (`guides/agency-delivery/client-onboarding-enablement-and-managed-services.md`)
+- [mcp-and-agentic-tool-boundaries](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/mcp-and-agentic-tool-boundaries.md): MCP & Agentic Tool Boundaries (`guides/agency-delivery/mcp-and-agentic-tool-boundaries.md`)
+- [agent-evals-and-multi-agent-guardrails](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-delivery/agent-evals-and-multi-agent-guardrails.md): Agent Evals & Multi-Agent Guardrails (`guides/agency-delivery/agent-evals-and-multi-agent-guardrails.md`)
+
+### `agency-practice` (4)
+
+- [agency-practice](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-practice/agency-practice.md): Internal Agency Practice Operations & Partner Ecosystem (`guides/agency-practice/agency-practice.md`)
+- [staffing-utilization-and-capacity-planning](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-practice/staffing-utilization-and-capacity-planning.md): Staffing, Utilization & Capacity Planning (`guides/agency-practice/staffing-utilization-and-capacity-planning.md`)
+- [reusable-accelerators-and-ip-governance](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-practice/reusable-accelerators-and-ip-governance.md): Reusable Accelerators & IP Governance (`guides/agency-practice/reusable-accelerators-and-ip-governance.md`)
+- [knowledge-management-and-partner-cosell](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/agency-practice/knowledge-management-and-partner-cosell.md): Knowledge Management & Partner Co-Sell Programs (`guides/agency-practice/knowledge-management-and-partner-cosell.md`)
+
+### `dxp` (6)
+
+- [dxp](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/dxp.md): Composable Digital Experience Platforms (`guides/dxp/dxp.md`)
+- [dxp-preview-and-revalidation](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/dxp-preview-and-revalidation.md): DXP Preview Sessions & On-Demand Cache Revalidation (`guides/dxp/dxp-preview-and-revalidation.md`)
+- [sitecore-xm-cloud-content-sdk](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/sitecore-xm-cloud-content-sdk.md): Sitecore XM Cloud with Content SDK (`guides/dxp/sitecore-xm-cloud-content-sdk.md`)
+- [optimizely-cms-saas-graph](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/optimizely-cms-saas-graph.md): Optimizely CMS (SaaS) & Optimizely Graph (`guides/dxp/optimizely-cms-saas-graph.md`)
+- [contentful-sanity-headless-patterns](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/contentful-sanity-headless-patterns.md): Contentful & Sanity Headless DXP Patterns (`guides/dxp/contentful-sanity-headless-patterns.md`)
+- [aem-edge-delivery-services](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/dxp/aem-edge-delivery-services.md): AEM Edge Delivery Services (`guides/dxp/aem-edge-delivery-services.md`)
+
+### `commerce` (5)
+
+- [commerce](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/commerce/commerce.md): Composable & Enterprise Headless Commerce (`guides/commerce/commerce.md`)
+- [shopify-hydrogen-storefront-functions](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/commerce/shopify-hydrogen-storefront-functions.md): Shopify Hydrogen, Storefront Cart API & Shopify Functions (`guides/commerce/shopify-hydrogen-storefront-functions.md`)
+- [commercetools-composable-checkout](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/commerce/commercetools-composable-checkout.md): commercetools Composable Commerce & Checkout SDK (`guides/commerce/commercetools-composable-checkout.md`)
+- [adobe-commerce-dropins-mesh](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/commerce/adobe-commerce-dropins-mesh.md): Adobe Commerce Drop-ins, API Mesh & App Builder (`guides/commerce/adobe-commerce-dropins-mesh.md`)
+- [ordercloud-configured-commerce](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/commerce/ordercloud-configured-commerce.md): Sitecore OrderCloud & Optimizely Configured Commerce (`guides/commerce/ordercloud-configured-commerce.md`)
+
+### `analytics` (4)
+
+- [analytics](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/analytics/analytics.md): Enterprise Analytics, Event Schemas & Telemetry Architecture (`guides/analytics/analytics.md`)
+- [ga4-datalayer-measurement-protocol](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/analytics/ga4-datalayer-measurement-protocol.md): GA4 Data Layer and Measurement Protocol v2 (`guides/analytics/ga4-datalayer-measurement-protocol.md`)
+- [server-side-gtm-architecture](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/analytics/server-side-gtm-architecture.md): Server-Side Google Tag Manager Architecture (`guides/analytics/server-side-gtm-architecture.md`)
+- [rudderstack-snowplow-otel-events](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/analytics/rudderstack-snowplow-otel-events.md): RudderStack, Snowplow Iglu Schemas & OpenTelemetry Event Correlation (`guides/analytics/rudderstack-snowplow-otel-events.md`)
+
+### `cdp` (5)
+
+- [cdp](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/cdp/cdp.md): Customer Data Platforms & Identity Resolution Architecture (`guides/cdp/cdp.md`)
+- [segment-protocols-unify-edge](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/cdp/segment-protocols-unify-edge.md): Segment Analytics.js 2.0, Protocols, Unify & Edge SDK (`guides/cdp/segment-protocols-unify-edge.md`)
+- [sitecore-cdp-cloud-sdk](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/cdp/sitecore-cdp-cloud-sdk.md): Sitecore CDP Integration with Cloud SDK and Engage SDK (`guides/cdp/sitecore-cdp-cloud-sdk.md`)
+- [adobe-aep-alloy-xdm](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/cdp/adobe-aep-alloy-xdm.md): Adobe Experience Platform Web SDK (`@adobe/alloy`), Edge Network & XDM (`guides/cdp/adobe-aep-alloy-xdm.md`)
+- [optimizely-odp-identity](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/cdp/optimizely-odp-identity.md): Optimizely Data Platform Identity & Real-Time Audiences (`guides/cdp/optimizely-odp-identity.md`)
+
+### `personalization` (5)
+
+- [personalization](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/personalization/personalization.md): Personalization, Feature Flagging & A/B Experimentation Architecture (`guides/personalization/personalization.md`)
+- [edge-zero-flicker-experimentation](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/personalization/edge-zero-flicker-experimentation.md): Edge Middleware and Zero-Flicker Experimentation with Vercel Flags SDK (`guides/personalization/edge-zero-flicker-experimentation.md`)
+- [optimizely-feature-experimentation](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/personalization/optimizely-feature-experimentation.md): Optimizely Feature Experimentation SDK v6+ Architecture (`guides/personalization/optimizely-feature-experimentation.md`)
+- [sitecore-personalize-decision-models](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/personalization/sitecore-personalize-decision-models.md): Sitecore Personalize Decision Models and Cloud SDK Integration (`guides/personalization/sitecore-personalize-decision-models.md`)
+- [launchdarkly-feature-flags](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/personalization/launchdarkly-feature-flags.md): LaunchDarkly Feature Flags, Multi-Contexts & Edge Stores (`guides/personalization/launchdarkly-feature-flags.md`)
+
+### `privacy` (4)
+
+- [privacy](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/privacy.md): Privacy Engineering & Consent Enforcement Architecture (`guides/privacy/privacy.md`)
+- [google-consent-mode-v2](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/google-consent-mode-v2.md): Google Consent Mode v2 Implementation (`guides/privacy/google-consent-mode-v2.md`)
+- [cmp-tcf-gpp-implementation](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/cmp-tcf-gpp-implementation.md): CMP Script Gating, IAB TCF v2.2 & IAB GPP Implementation (`guides/privacy/cmp-tcf-gpp-implementation.md`)
+- [gpc-ccpa-gdpr-technical-enforcement](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md): GPC, CCPA/CPRA & GDPR Technical Enforcement (`guides/privacy/gpc-ccpa-gdpr-technical-enforcement.md`)
+
+### `crm-integrations` (4)
+
+- [crm-integrations](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/crm-integrations/crm-integrations.md): Enterprise CRM & Marketing Automation Integrations (`guides/crm-integrations/crm-integrations.md`)
+- [hubspot-crm-forms-webhooks](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/crm-integrations/hubspot-crm-forms-webhooks.md): HubSpot CRM, Forms v3 & Webhook Integrations (`guides/crm-integrations/hubspot-crm-forms-webhooks.md`)
+- [marketo-engage-rest-integrations](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/crm-integrations/marketo-engage-rest-integrations.md): Adobe Marketo Engage REST Integrations (`guides/crm-integrations/marketo-engage-rest-integrations.md`)
+- [salesforce-marketing-cloud-apis](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/crm-integrations/salesforce-marketing-cloud-apis.md): Salesforce Marketing Cloud Engagement APIs (`guides/crm-integrations/salesforce-marketing-cloud-apis.md`)
+
+### `technical-seo` (5)
+
+- [technical-seo](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/technical-seo.md): Technical SEO & Core Web Vitals Engineering (`guides/technical-seo/technical-seo.md`)
+- [structured-data-json-ld](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/structured-data-json-ld.md): Server-Rendered Schema.org JSON-LD Structured Data (`guides/technical-seo/structured-data-json-ld.md`)
+- [sitemaps-robots-hreflang-canonicals](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/sitemaps-robots-hreflang-canonicals.md): Dynamic Sharded Sitemaps, Edge `robots.txt`, `hreflang` & Canonicals (`guides/technical-seo/sitemaps-robots-hreflang-canonicals.md`)
+- [first-party-attribution-google-merchant-api](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/first-party-attribution-google-merchant-api.md): First-Party Attribution Capture & Google Merchant API v1 (`guides/technical-seo/first-party-attribution-google-merchant-api.md`)
+- [agentic-discovery-and-llms-txt](https://github.com/smithdak/modern-dx-guidance/blob/main/guides/technical-seo/agentic-discovery-and-llms-txt.md): Agentic Discovery, `llms.txt`, Machine-Readable Feeds & Structured Metadata (`guides/technical-seo/agentic-discovery-and-llms-txt.md`)
+
+## Scope Exclusions
+
+Non-coding Marketing Operations (non-coding MarOps)—including paid media buying, campaign calendars, email copywriting/newsletter creative workflows, and social media scheduling—are intentionally excluded from Modern DX Guidance. See `guides/agency-delivery/non-coding-marops-boundary.md`.
