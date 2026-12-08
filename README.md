@@ -440,7 +440,7 @@ npx -y modern-dx-guidance@latest doctor ./apps/storefront --json
 ## Reproducible Eval Suite & `docs/` Explorer
 
 - **Reproducible Evaluation Harness ([`evals/`](evals/README.md))**: Deterministic 13-task benchmark comparing legacy `baseline/` fixtures (`0%` pass rate) against compliant `golden/` implementations (`100%` pass rate) using [`evals/tasks.json`](evals/tasks.json) and `npm run eval:calibrate -- --check`.
-- **Static Docs Explorer ([`docs/`](docs/index.html))**: Zero-dependency vanilla HTML5/CSS3/JS explorer backed by `docs/data.json` (generated via `npm run build:docs`) and [`docs/llms.txt`](docs/llms.txt) for searching all 59 guides, testing the Snyk-style Security Scanner (16 rules), running the Siteimprove-style WCAG 2.2 Studio (22 rules) with sandboxed DOM inspection, and reviewing eval calibration results.
+- **Static Docs Explorer ([`docs/`](docs/index.html))**: Zero-dependency vanilla HTML5/CSS3/JS explorer backed by `docs/data.json` (generated via `npm run build:docs`) and [`docs/llms.txt`](docs/llms.txt) for searching all 59 DX and 214 web guides, generating coding-agent install commands and `.mdgrc` policies, exporting 2027 IP readiness briefs, and comparing calibrated before/after eval fixtures.
 
 ## Available Skill Packs
 

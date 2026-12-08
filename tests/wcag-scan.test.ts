@@ -814,7 +814,8 @@ describe("R2 WCAG CLI, --level filtering, Markdown, and SARIF 2.1.0", () => {
 
     const docsDir = path.join(REPO_ROOT, "docs");
     const jsFiles = fs.readdirSync(docsDir).filter((f) => f.endsWith(".js"));
-    assert.ok(jsFiles.includes("wcag-studio.js"));
+    assert.equal(jsFiles.includes("wcag-studio.js"), false);
+    assert.equal(jsFiles.includes("scanner-studio.js"), false);
     for (const jsFile of jsFiles) {
       const src = fs.readFileSync(path.join(docsDir, jsFile), "utf8");
       assert.equal(
@@ -822,24 +823,11 @@ describe("R2 WCAG CLI, --level filtering, Markdown, and SARIF 2.1.0", () => {
         false,
         `docs/${jsFile} must have zero unrewritten .ts imports`,
       );
-      if (jsFile !== "legacy-rules.js" && jsFile !== "security-siteimprove-rules.js") {
-        assert.equal(
-          /\b(?:innerHTML|outerHTML)\b|\bdocument\.write(?:ln)?\b/.test(src),
-          false,
-          `docs/${jsFile} must have zero innerHTML/outerHTML/document.write sinks`,
-        );
-      }
+      assert.equal(
+        /\b(?:innerHTML|outerHTML)\b|\bdocument\.write(?:ln)?\b/.test(src),
+        false,
+        `docs/${jsFile} must have zero innerHTML/outerHTML/document.write sinks`,
+      );
     }
-
-    const wcagStudioJs = fs.readFileSync(path.join(docsDir, "wcag-studio.js"), "utf8");
-    const wcagStudioNoComments = wcagStudioJs
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/^\s*\/\/.*$/gm, "");
-    assert.match(wcagStudioNoComments, /sandbox:\s*["']allow-same-origin["']/);
-    assert.equal(
-      /\ballow-scripts\b/.test(wcagStudioNoComments),
-      false,
-      "docs/wcag-studio.js iframe sandbox must not enable allow-scripts",
-    );
   });
 });

@@ -15,7 +15,12 @@ const WEB_GUIDES_URL = "./web-guides.json";
 const THEME_STORAGE_KEY = "modern-dx-guidance-color-scheme";
 const LEGACY_THEME_KEY = "modern-dx-guidance-theme";
 const DEFAULT_INSTALL_CMD = "npx -y modern-dx-guidance@latest install";
-const VALID_TABS = new Set(["guides", "scanner", "wcag", "readiness", "benchmarks", "cli"]);
+const VALID_TABS = new Set(["guides", "cli", "readiness", "benchmarks"]);
+
+const SHORT_AGENT_LABELS = {
+  agents: "Universal",
+  all: "All agents",
+};
 
 const state = {
   boot: null,
@@ -28,6 +33,7 @@ const state = {
   guideType: "all",
   guideExpanded: false,
   cliAgent: "agents",
+  cliInstallMode: "cli",
   cliBundle: "unified",
   cliRunner: "npx",
   cliGlobal: false,
@@ -43,8 +49,8 @@ const state = {
 };
 
 let bootPromise = null, fullDataPromise = null, webDataPromise = null;
-let drawerPromise = null, scannerModPromise = null, wcagModPromise = null, readinessModPromise = null;
-let scannerHandle = null, wcagHandle = null, readinessHandle = null;
+let drawerPromise = null, readinessModPromise = null;
+let readinessHandle = null;
 let hideActiveTooltip = () => {};
 
 const byId = (id) => document.getElementById(id);
@@ -118,20 +124,9 @@ function ensureDrawer() {
         ensureWebGuides,
         getBoot: () => state.boot,
         onCopy: copyWithFeedback,
-        onJumpToRule: (ruleId) => {
-          void switchTab("scanner", false, true).then(async () => {
-            const sc = await ensureScannerMounted();
-            sc.jumpToRule(ruleId);
-            syncUrlState();
-          });
-        },
-        onOpenScannerTask: (taskId) => {
-          void switchTab("scanner", false, true).then(async () => {
-            const sc = await ensureScannerMounted();
-            sc.loadPreset(taskId, false);
-            byId("scanner-code-input")?.focus();
-            syncUrlState();
-          });
+        onCopyShareLink: (btnEl) => {
+          syncUrlState();
+          void copyWithFeedback(window.location.href, btnEl, "Copied shareable link");
         },
         onActiveChange: (ref) => {
           state.drawerActiveRef = ref;
@@ -459,16 +454,6 @@ function buildRouteHash() {
     if (state.guideCategory !== "all") p.set("cat", state.guideCategory);
     if (state.guideType !== "all") p.set("type", state.guideType);
     if (state.guideQuery.trim()) p.set("q", state.guideQuery.trim());
-  } else if (state.activeTab === "scanner" && scannerHandle) {
-    const ss = scannerHandle.getState();
-    if (ss.suite !== "all") p.set("suite", ss.suite);
-    if (ss.presetId && ss.presetId !== "security-xss-csp") p.set("preset", ss.presetId);
-    if (ss.modern) p.set("mode", "modern");
-  } else if (state.activeTab === "wcag" && wcagHandle) {
-    const ws = wcagHandle.getState();
-    if (ws.fixtureId && ws.fixtureId !== "broken-form-contrast") p.set("fixture", ws.fixtureId);
-    if (ws.level !== "AA") p.set("level", ws.level);
-    if (ws.mode !== "rendered") p.set("mode", ws.mode);
   }
   if (state.drawerActiveRef) p.set(state.drawerActiveRef.kind, state.drawerActiveRef.id);
   const qs = p.toString();
@@ -487,49 +472,23 @@ function parseRouteHash(rawHash) {
   const [rawTab, rawQuery = ""] = clean.split("?");
   const lower = rawTab.toLowerCase();
   const params = new URLSearchParams(rawQuery);
-  const aliases = { "": "guides", top: "guides", workbench: "guides", "ip-readiness": "readiness", "security-scanner": "scanner", install: "cli" };
+  const aliases = {
+    "": "guides",
+    top: "guides",
+    workbench: "guides",
+    "ip-readiness": "readiness",
+    install: "cli",
+    scanner: "cli",
+    "security-scanner": "cli",
+    wcag: "cli",
+  };
   let tab = aliases[lower] ?? lower;
   if (!VALID_TABS.has(tab)) tab = "guides";
-  if (lower === "security-scanner" && !params.has("suite")) params.set("suite", "security");
-  return { tab, params };
+  const openChecks = lower === "scanner" || lower === "security-scanner" || lower === "wcag";
+  return { tab, params, openChecks };
 }
 
 /* Lazy Studio Mounts & Tab Switching */
-async function ensureScannerMounted() {
-  if (scannerHandle) return scannerHandle;
-  if (!scannerModPromise) {
-    scannerModPromise = Promise.all([import("./scanner-studio.js"), ensureFullData()]).then(([mod, full]) => {
-      scannerHandle = mod.initScannerStudio({
-        container: byId("panel-scanner"),
-        data: full,
-        onOpenGuide: (id, trigger) => void openGuideDrawer(id, trigger),
-        onCopy: copyWithFeedback,
-        onNotify: (msg, tone) => showToast(msg, tone),
-        onStateChange: syncUrlState,
-      });
-      return scannerHandle;
-    });
-  }
-  return scannerModPromise;
-}
-
-async function ensureWcagMounted() {
-  if (wcagHandle) return wcagHandle;
-  if (!wcagModPromise) {
-    wcagModPromise = import("./wcag-studio.js").then((mod) => {
-      wcagHandle = mod.initWcagStudio({
-        container: byId("panel-wcag"),
-        onCopy: copyWithFeedback,
-        onOpenGuide: (id, trigger) => void openGuideDrawer(id, trigger),
-        onNotify: (msg, tone) => showToast(msg, tone),
-        onStateChange: syncUrlState,
-      });
-      return wcagHandle;
-    });
-  }
-  return wcagModPromise;
-}
-
 async function ensureReadinessMounted() {
   if (readinessHandle) return readinessHandle;
   if (!readinessModPromise) {
@@ -538,13 +497,6 @@ async function ensureReadinessMounted() {
         container: byId("panel-readiness"),
         onCopy: copyWithFeedback,
         onOpenGuide: (id, trigger) => void openGuideDrawer(id, trigger),
-        onOpenScanner: (taskId) => {
-          void switchTab("scanner", true, true).then(async () => {
-            const sc = await ensureScannerMounted();
-            sc.loadPreset(taskId, false);
-            byId("scanner-code-input")?.focus();
-          });
-        },
         onNotify: (msg) => showToast(msg, "success"),
       });
       return readinessHandle;
@@ -572,31 +524,22 @@ async function switchTab(tabName, focusDest = false, suppressUrlSync = false) {
 
   for (const [name, id] of [
     ["guides", "panel-guides"],
-    ["scanner", "panel-scanner"],
-    ["wcag", "panel-wcag"],
+    ["cli", "panel-cli"],
     ["readiness", "panel-readiness"],
     ["benchmarks", "panel-benchmarks"],
-    ["cli", "panel-cli"],
   ]) {
     byId(id)?.classList.toggle("hidden", name !== nextTab);
   }
 
-  if (nextTab === "scanner") {
-    const sc = await ensureScannerMounted();
-    if (focusDest) sc.focusWorkspace();
-  } else if (nextTab === "wcag") {
-    const wc = await ensureWcagMounted();
-    wc.onShow();
-    if (focusDest) wc.focusWorkspace();
+  if (nextTab === "cli") {
+    await ensureFullData().then(initCliBuilder);
+    if (focusDest) byId("cli-heading")?.focus();
   } else if (nextTab === "readiness") {
     const rd = await ensureReadinessMounted();
     if (focusDest) rd.focusWorkspace();
   } else if (nextTab === "benchmarks") {
     await ensureFullData().then(renderEvals);
     if (focusDest) byId("bench-heading")?.focus();
-  } else if (nextTab === "cli") {
-    await ensureFullData().then(initCliBuilder);
-    if (focusDest) byId("cli-heading")?.focus();
   } else if (focusDest) {
     byId("guide-search")?.focus();
   }
@@ -607,13 +550,14 @@ async function switchTab(tabName, focusDest = false, suppressUrlSync = false) {
 /* Guides Atlas (59 DX + 214 Vendored Google Web Guides) */
 function renderTypePopoverOptions() {
   const menu = byId("guide-type-menu");
+  const anchor = byId("type-filter-anchor");
   const trigger = byId("guide-type-trigger");
   const label = byId("guide-type-label");
   if (!menu || !trigger || !label || !state.boot) return;
 
   const isWebOnly = state.corpus === "web";
-  trigger.disabled = isWebOnly;
-  if (isWebOnly) { state.guideType = "all"; label.textContent = "Type: Web Guide"; }
+  if (anchor) anchor.classList.toggle("hidden", isWebOnly);
+  if (isWebOnly) { state.guideType = "all"; }
 
   const opts = [{ id: "all", label: "All guide types", count: state.boot.guides.length }].concat(state.boot.guideTypes || []);
   const frag = document.createDocumentFragment();
@@ -637,10 +581,8 @@ function renderTypePopoverOptions() {
     frag.appendChild(btn);
   }
   menu.replaceChildren(frag);
-  if (!isWebOnly) {
-    const cur = opts.find((o) => o.id === state.guideType);
-    label.textContent = cur && cur.id !== "all" ? `Type: ${cur.label.split(" ")[0]}` : "Type: All";
-  }
+  const cur = opts.find((o) => o.id === state.guideType);
+  label.textContent = cur && cur.id !== "all" ? `Type: ${cur.label.split(" ")[0]}` : "Type: All";
 }
 
 function renderCorpusAndDomainRail() {
@@ -652,9 +594,9 @@ function renderCorpusAndDomainRail() {
   const webCount = state.boot.stats.webGuideCount || 214;
   corpusWrap.replaceChildren(
     ...[
-      { id: "dx", label: "DX Corpus", count: dxCount },
-      { id: "web", label: "Google Web", count: webCount },
-      { id: "all", label: "All Guides", count: dxCount + webCount },
+      { id: "dx", label: "DX", count: dxCount },
+      { id: "web", label: "Web", count: webCount },
+      { id: "all", label: "All", count: dxCount + webCount },
     ].map((c) => {
       const active = state.corpus === c.id;
       const btn = el("button", `corpus-btn${active ? " active" : ""}`, [el("span", "", c.label), el("span", "corpus-count", String(c.count))], {
@@ -790,11 +732,14 @@ async function renderGuides() {
     if (guide.featured) aside.push(el("span", "badge badge-pass", "Featured"));
     if (guide.preview) aside.push(el("span", "badge badge-warning", "Preview"));
     if (guide.kind === "web") aside.push(el("span", "badge badge-web", "Web"));
-    aside.push(el("span", "guide-row-domain", guide.domainLabel), el("span", "guide-row-arrow", "\u2192", { "aria-hidden": "true" }));
+    aside.push(
+      el("span", "guide-row-domain", guide.domainLabel),
+      el("span", "coord-meta", guide.code),
+      el("span", "guide-row-arrow", "\u2192", { "aria-hidden": "true" }),
+    );
 
     frag.appendChild(
       el("article", "guide-item", [
-        el("span", `coord-chip${guide.kind === "web" ? " coord-chip-web" : ""}`, guide.code),
         el("div", "guide-row-main", [el("h3", "guide-row-title", [triggerBtn]), el("p", "guide-row-desc", guide.description)]),
         el("div", "guide-row-aside", aside),
       ]),
@@ -819,7 +764,7 @@ function resetGuideFilters() {
   });
 }
 
-/* Benchmarks & CLI Panels */
+/* Benchmarks & Install Panels */
 function renderEvals(fullData) {
   const listEl = byId("eval-list");
   if (!listEl || !fullData) return;
@@ -834,12 +779,12 @@ function renderEvals(fullData) {
   const frag = document.createDocumentFragment();
   evals.tasks.forEach((task, idx) => {
     const primaryGuide = task.expectedGuides[0] || "";
-    const sub = primaryGuide ? `${formatDomainLabel(task.category)} · ${primaryGuide}` : formatDomainLabel(task.category);
+    const sub = primaryGuide ? `${formatDomainLabel(task.category)} \u00b7 ${primaryGuide}` : formatDomainLabel(task.category);
     const triggerBtn = el("button", "guide-item-trigger", task.title, { type: "button" });
     triggerBtn.addEventListener("click", () => void openTaskDrawer(task.id, triggerBtn));
+    const code = `EV-${String(idx + 1).padStart(2, "0")}`;
     frag.appendChild(
       el("article", "guide-item bench-item", [
-        el("span", "coord-chip", `EV-${String(idx + 1).padStart(2, "0")}`),
         el("div", "guide-row-main", [el("h3", "guide-row-title", [triggerBtn]), el("p", "guide-row-desc", sub)]),
         el("div", "bench-row-aside", [
           el("span", "bench-delta", [
@@ -847,7 +792,8 @@ function renderEvals(fullData) {
             document.createTextNode(`${task.baselineFindings} \u2192 `),
             createStatusDot(task.goldenPassed ? "dot-pass" : "dot-fail"),
             document.createTextNode(String(task.goldenFindings)),
-          ]),
+          ], { "aria-label": `Baseline ${task.baselineFindings} findings to golden ${task.goldenFindings} findings` }),
+          el("span", "coord-meta", code),
           el("span", "guide-row-arrow", "Compare \u2192", { "aria-hidden": "true" }),
         ]),
       ]),
@@ -862,28 +808,41 @@ function updateCliBuilderOutput() {
   if (!state.fullData) return;
   const ecosystems = state.fullData.ecosystems || [];
   const eco = ecosystems.find((e) => e.id === state.cliAgent) || ecosystems[0];
-  const base = state.cliRunner === "pnpx" ? "pnpx modern-dx-guidance@latest" : state.cliRunner === "local" ? "node skills/modern-dx-guidance/modern-dx.mjs" : "npx -y modern-dx-guidance@latest";
-  const args = ["install"];
-  if (state.cliBundle === "all") args.push("--all");
-  if (state.cliBundle === "dx-only") args.push("--dx-only");
-  if (eco && eco.agentFlag !== "agents") args.push("--agent", eco.agentFlag);
-  if (state.cliGlobal) args.push("--global");
+  const hasPlugin = Boolean(eco?.pluginCommand);
+  if (!hasPlugin) state.cliInstallMode = "cli";
 
-  renderHighlightedCode(byId("cli-generated-cmd"), `${base} ${args.join(" ")}`, "sh");
-  const targetEl = byId("cli-target-dir");
-  if (targetEl && eco) targetEl.textContent = `Target: ${eco.id === "all" ? eco.skillsDir : `${state.cliGlobal ? "~/" : "./"}${eco.skillsDir}`}`;
-
-  const pluginBlock = byId("cli-plugin-block");
-  const pluginCmd = byId("cli-plugin-cmd");
-  const pluginLabel = byId("cli-plugin-label");
-  if (pluginBlock && pluginCmd && pluginLabel) {
-    if (eco?.pluginCommand) {
-      pluginBlock.classList.remove("hidden");
-      pluginLabel.textContent = `${eco.name} native plugin`;
-      renderHighlightedCode(pluginCmd, eco.pluginCommand, "sh");
-    } else {
-      pluginBlock.classList.add("hidden");
+  const modeSwitch = byId("cli-mode-switch");
+  if (modeSwitch) {
+    modeSwitch.classList.toggle("hidden", !hasPlugin);
+    for (const btn of qsa(".seg-btn", modeSwitch)) {
+      const sel = btn.dataset.cliMode === state.cliInstallMode;
+      btn.classList.toggle("active", sel);
+      btn.setAttribute("aria-pressed", sel ? "true" : "false");
     }
+  }
+
+  const targetEl = byId("cli-target-dir");
+  const cmdNode = byId("cli-generated-cmd");
+
+  if (hasPlugin && state.cliInstallMode === "plugin") {
+    if (targetEl && eco) targetEl.textContent = `${eco.name} native plugin`;
+    if (cmdNode && eco) renderHighlightedCode(cmdNode, eco.pluginCommand, "sh");
+  } else {
+    const base = state.cliRunner === "pnpx" ? "pnpx modern-dx-guidance@latest" : state.cliRunner === "local" ? "node skills/modern-dx-guidance/modern-dx.mjs" : "npx -y modern-dx-guidance@latest";
+    const args = ["install"];
+    if (state.cliBundle === "all") args.push("--all");
+    if (state.cliBundle === "dx-only") args.push("--dx-only");
+    if (eco && eco.agentFlag !== "agents") args.push("--agent", eco.agentFlag);
+    if (state.cliGlobal) args.push("--global");
+    if (cmdNode) renderHighlightedCode(cmdNode, `${base} ${args.join(" ")}`, "sh");
+    if (targetEl && eco) targetEl.textContent = `Target: ${eco.id === "all" ? eco.skillsDir : `${state.cliGlobal ? "~/" : "./"}${eco.skillsDir}`}`;
+  }
+
+  const optionsHint = byId("cli-options-summary");
+  if (optionsHint) {
+    const bundleText = state.cliBundle === "all" ? "All 6 packs" : state.cliBundle === "dx-only" ? "DX only" : "Unified";
+    const scopeText = state.cliGlobal ? "global" : "project";
+    optionsHint.textContent = `${bundleText} \u00b7 ${state.cliRunner} \u00b7 ${scopeText}`;
   }
 }
 
@@ -892,6 +851,14 @@ function updateMdgrcOutput() {
   if (state.mdgrcPreview) cfg.allowPreviewFeatures = true;
   if (state.mdgrcNoTelemetry) cfg.telemetry = false;
   renderHighlightedCode(byId("mdgrc-preview-json"), JSON.stringify(cfg, null, 2), "json");
+
+  const hint = byId("mdgrc-summary-hint");
+  if (hint) {
+    const parts = [state.mdgrcProfile];
+    if (state.mdgrcPreview) parts.push("preview");
+    if (state.mdgrcNoTelemetry) parts.push("no-telemetry");
+    hint.textContent = parts.join(" \u00b7 ");
+  }
 }
 
 function initCliBuilder(fullData) {
@@ -909,7 +876,8 @@ function initCliBuilder(fullData) {
     agentWrap.replaceChildren(
       ...(fullData.ecosystems || []).map((eco) => {
         const active = eco.id === state.cliAgent;
-        const btn = el("button", `pill-btn${active ? " active" : ""}`, eco.name, { type: "button", "aria-pressed": active ? "true" : "false" });
+        const label = SHORT_AGENT_LABELS[eco.id] || eco.name;
+        const btn = el("button", `pill-btn${active ? " active" : ""}`, label, { type: "button", "aria-pressed": active ? "true" : "false" });
         btn.dataset.agentId = eco.id;
         btn.addEventListener("click", () => {
           state.cliAgent = eco.id;
@@ -924,6 +892,14 @@ function initCliBuilder(fullData) {
       }),
     );
   }
+
+  for (const btn of qsa("#cli-mode-switch .seg-btn")) {
+    btn.addEventListener("click", () => {
+      state.cliInstallMode = btn.dataset.cliMode === "plugin" ? "plugin" : "cli";
+      updateCliBuilderOutput();
+    });
+  }
+
   for (const [sel, attr, key, fallback, onUpdate] of [
     ["#cli-bundle-chips", "bundle", "cliBundle", "unified", updateCliBuilderOutput],
     ["#cli-runner-chips", "runner", "cliRunner", "npx", updateCliBuilderOutput],
@@ -951,7 +927,6 @@ function initCliBuilder(fullData) {
   }
   for (const [btnId, srcId, toast] of [
     ["cli-copy-main", "cli-generated-cmd"],
-    ["cli-copy-plugin", "cli-plugin-cmd"],
     ["mdgrc-copy-btn", "mdgrc-preview-json", "Copied .mdgrc JSON"],
   ]) {
     const btn = byId(btnId);
@@ -977,16 +952,13 @@ function buildCommandItems(query) {
   if (!full && !boot) return { total: 0, items: [] };
   const q = query.trim().toLowerCase(), scored = [];
   const push = (score, item) => { if (score > 0) scored.push({ score, item }); };
-  const stats = full?.stats || boot?.stats || {};
 
   for (const act of [
-    { kind: "Studio", title: `Open Snyk-Style Security Scanner (${stats.securityRuleCount || 16} checks)`, sub: "SAST, secrets, CSP/CORS/cookies & supply-chain", opensModal: false, action: () => void switchTab("scanner", true, true).then(async () => { const sc = await ensureScannerMounted(); sc.setSuite("security"); sc.loadPreset("security-xss-csp", false); }) },
-    { kind: "Studio", title: `Open WCAG 2.2 Accessibility Studio (${stats.wcagRuleCount || 22} checks)`, sub: "Rendered CSSOM contrast, POUR breakdown & live probe", opensModal: false, action: () => void switchTab("wcag", true) },
-    { kind: "Action", title: "Audit Live Docs Page (WCAG 2.2 AA)", sub: "Run rendered DOM+CSSOM WCAG 2.2 audit on docs/index.html", opensModal: false, action: () => void switchTab("wcag", true, true).then(async () => { const wc = await ensureWcagMounted(); await wc.runLiveDocsAudit(); }) },
-    { kind: "Studio", title: "Open GA4 \u2192 Ads IP Readiness Studio (2027)", sub: "Jan 11 sGTM & Feb 1 GA4/Firebase readiness brief & checklist", opensModal: false, action: () => void switchTab("readiness", true) },
-    { kind: "Action", title: `Open Live Code Checker (${stats.legacyRuleCount || 50} checks)`, sub: "Line-numbered SAST, security, QA & DXP/Martech analysis", opensModal: false, action: () => void switchTab("scanner", true) },
+    { kind: "Workspace", title: "Open Install & Agent Setup (10 ecosystems)", sub: "Generate agent install command, .mdgrc policy & CI gates", opensModal: false, action: () => void switchTab("cli", true) },
+    { kind: "Studio", title: "Open 2027 IP Readiness Studio", sub: "Jan 11 sGTM & Feb 1 GA4/Firebase readiness brief & checklist", opensModal: false, action: () => void switchTab("readiness", true) },
+    { kind: "CLI", title: "Open Offline CLI Checks & CI Gates", sub: "doctor, legacy-scan, security-scan, wcag-scan & GitHub Action", opensModal: false, action: () => void switchTab("cli", true).then(() => { const d = byId("cli-checks-disclosure"); if (d) { d.open = true; d.scrollIntoView({ block: "nearest" }); } }) },
     { kind: "Action", title: "Copy install command", sub: DEFAULT_INSTALL_CMD, opensModal: false, action: () => void copyWithFeedback(DEFAULT_INSTALL_CMD, null) },
-    { kind: "Action", title: "Copy shareable view URL", sub: "Copy deep link for active tab, filters, or studio", opensModal: false, action: () => { syncUrlState(); void copyWithFeedback(window.location.href, null, "Copied shareable view URL"); } },
+    { kind: "Action", title: "Copy shareable view URL", sub: "Copy deep link for active tab, filters, or guide", opensModal: false, action: () => { syncUrlState(); void copyWithFeedback(window.location.href, null, "Copied shareable view URL"); } },
     { kind: "Action", title: "Toggle Light / Dark theme", sub: "Switch between Mineral Paper (light) and Basalt Graphite (dark)", opensModal: false, action: () => byId("theme-toggle")?.click() },
   ]) {
     const score = scoreCommandMatch(q, act.title, act.sub, "");
@@ -994,29 +966,17 @@ function buildCommandItems(query) {
   }
   for (const g of full?.guides || boot?.guides || []) {
     push(scoreCommandMatch(q, g.title || g.id, g.id, `${g.category} ${g.description} ${(g.platforms || []).join(" ")}`), {
-      kind: "DX Guide", title: g.title || g.id, sub: `${formatDomainLabel(g.category)} · ${g.id}`, opensModal: true, action: (rf) => void openGuideDrawer(g.id, rf),
+      kind: "DX Guide", title: g.title || g.id, sub: `${formatDomainLabel(g.category)} \u00b7 ${g.id}`, opensModal: true, action: (rf) => void openGuideDrawer(g.id, rf),
     });
   }
   for (const w of state.webData?.guides || []) {
     push(scoreCommandMatch(q, w.title || w.id, w.id, `${w.category} ${w.description} ${(w.featuresUsed || []).join(" ")}`), {
-      kind: w.preview ? "Web · Preview" : "Web Guide", title: w.title || w.id, sub: `${w.category} · ${w.id}`, opensModal: true, action: (rf) => void openWebGuideDrawer(w.id, rf),
-    });
-  }
-  for (const r of full?.rules || []) {
-    push(scoreCommandMatch(q, r.ruleId, r.guideId, `${r.severity} ${r.suite} ${r.cwe || ""} ${r.owasp || ""} ${r.message}`), {
-      kind: `Rule · ${r.severity}`, title: r.ruleId, sub: r.cwe ? `${r.cwe} · ${r.message}` : r.message, opensModal: false,
-      action: () => void switchTab("scanner", false, true).then(async () => { const sc = await ensureScannerMounted(); sc.jumpToRule(r.ruleId); syncUrlState(); }),
-    });
-  }
-  for (const wr of full?.wcagRules || []) {
-    push(scoreCommandMatch(q, wr.ruleId, `${wr.criterion} ${wr.criterionName}`, `wcag ${wr.level} ${wr.principle} ${wr.message}`), {
-      kind: `WCAG · ${wr.level}`, title: wr.ruleId, sub: `SC ${wr.criterion} (${wr.principle}) · ${wr.message}`, opensModal: false,
-      action: () => void switchTab("wcag", false, true).then(async () => { const wc = await ensureWcagMounted(); wc.jumpToRule(wr.ruleId); syncUrlState(); }),
+      kind: w.preview ? "Web \u00b7 Preview" : "Web Guide", title: w.title || w.id, sub: `${w.category} \u00b7 ${w.id}`, opensModal: true, action: (rf) => void openWebGuideDrawer(w.id, rf),
     });
   }
   for (const t of full?.evals?.tasks || []) {
     push(scoreCommandMatch(q, t.title, t.id, `${t.category} ${t.expectedGuides.join(" ")}`), {
-      kind: "Benchmark", title: t.title, sub: `${formatDomainLabel(t.category)} · 0% \u2192 100%`, opensModal: true, action: (rf) => void openTaskDrawer(t.id, rf),
+      kind: "Benchmark", title: t.title, sub: `${formatDomainLabel(t.category)} \u00b7 0% \u2192 100%`, opensModal: true, action: (rf) => void openTaskDrawer(t.id, rf),
     });
   }
   if (q) scored.sort((a, b) => b.score - a.score);
@@ -1053,13 +1013,13 @@ function renderCommandResults() {
 
   if (state.cmdItems.length === 0) {
     input.removeAttribute("aria-activedescendant");
-    listEl.replaceChildren(createEmptyState(null, "No matching guides, checks, benchmarks, or actions."));
+    listEl.replaceChildren(createEmptyState(null, "No matching guides, benchmarks, or actions."));
     listEl.scrollTop = 0;
     return;
   }
   const frag = document.createDocumentFragment();
   state.cmdItems.forEach((item, idx) => {
-    const kindCls = item.kind === "Web Guide" ? "badge badge-web" : item.kind === "Web · Preview" ? "badge badge-warning" : "badge";
+    const kindCls = item.kind === "Web Guide" ? "badge badge-web" : item.kind === "Web \u00b7 Preview" ? "badge badge-warning" : "badge";
     const opt = el("div", "cmd-item", [el("div", "cmd-item-main", [el("span", "cmd-item-title", item.title), el("span", "cmd-item-sub", item.sub)]), el("span", kindCls, item.kind)], {
       id: `cmd-opt-${idx}`, role: "option", tabindex: "-1", "aria-selected": idx === state.cmdSelectedIndex ? "true" : "false",
     });
@@ -1140,15 +1100,21 @@ function initCommandPalette() {
 function hydrateGlobalMetadata(boot) {
   const stats = boot.stats || {};
   const setText = (id, text) => { const n = byId(id); if (n) n.textContent = text; };
-  setText("hero-meta-line", `${stats.dxGuideCount || 59} DX guides · ${stats.webGuideCount || 214} Google web guides · ${stats.legacyRuleCount || 50} checks · ${stats.wcagRuleCount || 22} WCAG · 10 agents`);
-  setText("web-corpus-footnote", `Offline corpus includes ${stats.dxGuideCount || 59} Modern DX guides plus all ${stats.webGuideCount || 214} vendored Google modern-web-guidance guides (v${boot.upstreamWeb.version}).`);
-  setText("footer-meta", `v${boot.package.version} · web@${boot.upstreamWeb.version}`);
+  setText(
+    "hero-meta-line",
+    `${stats.dxGuideCount || 59} composable DXP, commerce, and privacy playbooks paired with ${stats.webGuideCount || 214} Google web guides. Zero dependencies.`,
+  );
+  setText(
+    "web-corpus-footnote",
+    `Offline corpus includes ${stats.dxGuideCount || 59} Modern DX guides plus all ${stats.webGuideCount || 214} vendored Google modern-web-guidance guides (v${boot.upstreamWeb.version}).`,
+  );
+  setText("footer-meta", `v${boot.package.version} \u00b7 web@${boot.upstreamWeb.version}`);
   const repoLink = byId("repo-link");
   if (repoLink && boot.package.repositoryUrl) repoLink.href = boot.package.repositoryUrl;
 }
 
 async function applyRouteFromHash(hashString) {
-  const { tab, params } = parseRouteHash(hashString);
+  const { tab, params, openChecks } = parseRouteHash(hashString);
   if (tab === "guides") {
     const nextCorpus = params.get("corpus");
     state.corpus = nextCorpus === "dx" || nextCorpus === "web" || nextCorpus === "all" ? nextCorpus : "dx";
@@ -1164,13 +1130,9 @@ async function applyRouteFromHash(hashString) {
     await renderGuides();
   }
   await switchTab(tab, false, true);
-  if (tab === "scanner") {
-    const sc = await ensureScannerMounted();
-    if (params.has("suite")) sc.setSuite(params.get("suite") || "all", true);
-    if (params.has("preset")) sc.loadPreset(params.get("preset"), params.get("mode") === "modern", true);
-  } else if (tab === "wcag") {
-    const wc = await ensureWcagMounted();
-    wc.syncState({ fixtureId: params.get("fixture") || undefined, level: params.get("level") || undefined, mode: params.get("mode") || undefined });
+  if (openChecks) {
+    const checks = byId("cli-checks-disclosure");
+    if (checks) checks.open = true;
   }
   if (params.get("guide")) await openGuideDrawer(params.get("guide"), byId("open-command-palette"));
   else if (params.get("web")) await openWebGuideDrawer(params.get("web"), byId("open-command-palette"));
@@ -1184,8 +1146,6 @@ async function init() {
   initCommandPalette();
 
   byId("hero-copy-btn")?.addEventListener("click", (e) => void copyWithFeedback(DEFAULT_INSTALL_CMD, e.currentTarget, "Copied install command"));
-  byId("share-view-btn")?.addEventListener("click", (e) => { syncUrlState(); void copyWithFeedback(window.location.href, e.currentTarget, "Copied shareable view URL"); });
-  byId("quick-ip-readiness")?.addEventListener("click", () => void switchTab("readiness", true));
 
   for (const codeNode of qsa("code[data-lang]")) renderHighlightedCode(codeNode, codeNode.textContent || "", codeNode.dataset.lang || "sh");
   for (const btn of qsa("[data-copy-inline]")) {

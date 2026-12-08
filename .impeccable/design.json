@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T16:10:00Z",
+  "generatedAt": "2026-12-08T15:16:00Z",
   "title": "Design System: Modern DX Guidance",
   "extensions": {
     "colorMeta": {
@@ -119,16 +119,16 @@
       "subtitle": { "displayName": "Subtitle", "purpose": "Row titles for coordinate-indexed guides and benchmarks." },
       "body": { "displayName": "Body", "purpose": "Technical summaries and checklist prose." },
       "label": { "displayName": "Label", "purpose": "Buttons, navigation tabs, filters, and form metadata." },
-      "mono": { "displayName": "Mono", "purpose": "Coordinate prefixes, line gutters, counts, and CLI snippets." }
+      "mono": { "displayName": "Mono", "purpose": "Coordinate indices, counts, and CLI snippets." }
     },
     "shadows": [
       { "name": "popover-ring", "value": "0 0 0 1px rgba(23, 25, 28, 0.24), 0 12px 30px -6px rgba(18, 21, 24, 0.18), 0 3px 8px rgba(18, 21, 24, 0.08)", "purpose": "Top-layer command palette, popover menus, tooltips, and toast stack." },
       { "name": "drawer-sheet", "value": "-1px 0 0 rgba(23, 25, 28, 0.24), -18px 0 44px rgba(18, 21, 24, 0.22)", "purpose": "Slide-over right reading inspector dialog." }
     ],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Fast decelerating transitions for tabs, hovers, popovers, and toasts." },
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Fast decelerating transitions for tabs, hovers, popovers, disclosures, and toasts." },
       { "name": "ease-drawer", "value": "cubic-bezier(0.32, 0.72, 0, 1)", "purpose": "240ms slide-in / slide-out drawer timing with @starting-style." },
-      { "name": "cmd-palette-instant", "value": "0ms", "purpose": "Intentional zero entrance/exit delay for keyboard-triggered command palette and line jumps." }
+      { "name": "cmd-palette-instant", "value": "0ms", "purpose": "Intentional zero entrance/exit delay for keyboard-triggered command palette." }
     ],
     "breakpoints": [
       { "name": "lg", "value": "1024px" },
@@ -166,16 +166,16 @@
       "name": "Atlas Plate Row",
       "kind": "card",
       "refersTo": "atlas-plate",
-      "description": "Edge-to-edge hairline-divided guide catalog plate with coordinate prefix and trailing domain arrow.",
-      "html": "<div class=\"ds-atlas-plate\"><article class=\"ds-atlas-row\"><span class=\"ds-coord-chip\">DX-45</span><div class=\"ds-row-main\"><h3>Google Analytics to Google Ads &amp; sGTM IP Consent Governance</h3><p>Govern the Jan 11 and Feb 1, 2027 Google Analytics to Google Ads IP changes cleanly.</p></div><span class=\"ds-row-meta\">Privacy &rarr;</span></article></div>",
-      "css": ".ds-atlas-plate { background: var(--bg-surface, #ffffff); border: 1px solid var(--hairline, rgba(23, 25, 28, 0.12)); border-radius: var(--radius-md, 10px); overflow: hidden; font-family: var(--font-sans, sans-serif); } .ds-atlas-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 12px 14px; padding: 10px 14px; transition: background-color 140ms cubic-bezier(0.23, 1, 0.32, 1); cursor: pointer; } .ds-atlas-row:hover { background: var(--bg-hover, #e3e8ee); } .ds-atlas-row h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink, #14191f); } .ds-atlas-row p { margin: 3px 0 0; font-size: 0.8125rem; color: var(--ink-secondary, #3f4752); } .ds-row-meta { font-size: 0.78rem; color: var(--ink-muted, #4e5764); }"
+      "description": "Title-first hairline-divided guide catalog row with trailing domain label, quiet coordinate index, and arrow.",
+      "html": "<div class=\"ds-atlas-plate\"><article class=\"ds-atlas-row\"><div class=\"ds-row-main\"><h3>Google Analytics to Google Ads &amp; sGTM IP Consent Governance</h3><p>Govern the Jan 11 and Feb 1, 2027 Google Analytics to Google Ads IP changes cleanly.</p></div><div class=\"ds-row-aside\"><span class=\"ds-row-domain\">Privacy</span><span class=\"ds-coord-meta\">DX-45</span><span class=\"ds-row-arrow\">&rarr;</span></div></article></div>",
+      "css": ".ds-atlas-plate { background: var(--bg-surface, #ffffff); border: 1px solid var(--hairline, rgba(23, 25, 28, 0.12)); border-radius: var(--radius-md, 10px); overflow: hidden; font-family: var(--font-sans, sans-serif); } .ds-atlas-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 20px; padding: 13px 18px; transition: background-color 140ms cubic-bezier(0.23, 1, 0.32, 1); cursor: pointer; } .ds-atlas-row:hover { background: var(--bg-hover, #e3e8ee); } .ds-atlas-row h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink, #14191f); } .ds-atlas-row p { margin: 4px 0 0; font-size: 0.825rem; color: var(--ink-secondary, #3f4752); } .ds-row-aside { display: flex; align-items: center; gap: 10px; } .ds-row-domain { font-size: 0.78rem; color: var(--ink-muted, #4e5764); } .ds-coord-meta { font-family: var(--font-mono, monospace); font-size: 0.72rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-muted, #4e5764); } .ds-row-arrow { font-size: 0.875rem; font-weight: 600; color: var(--accent, #0f5c6e); }"
     },
     {
       "name": "Search Input",
       "kind": "input",
       "refersTo": "input-search",
       "description": "High-contrast 273-guide filter field with embedded SVG magnifier icon.",
-      "html": "<label class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\" stroke=\"currentColor\" stroke-width=\"1.75\" /><path d=\"M20 20l-3.5-3.5\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" /></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Filter all 273 guides...\" /></label>",
+      "html": "<label class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\" stroke=\"currentColor\" stroke-width=\"1.75\" /><path d=\"M20 20l-3.5-3.5\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" /></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search 273 guides by topic, platform, or standard...\" /></label>",
       "css": ".ds-search-wrap { position: relative; display: flex; align-items: center; font-family: var(--font-sans, sans-serif); } .ds-search-icon { position: absolute; left: 12px; color: var(--ink-muted, #4e5764); pointer-events: none; } .ds-search-input { width: 100%; height: 38px; padding: 0 36px; border: 1px solid var(--control-border, rgba(23, 25, 28, 0.48)); border-radius: var(--radius-sm, 6px); background: var(--bg-surface, #ffffff); color: var(--ink, #14191f); font: inherit; font-size: 0.875rem; } .ds-search-input:focus-visible { outline: 2px solid var(--accent, #0f5c6e); outline-offset: 2px; }"
     },
     {
@@ -183,25 +183,25 @@
       "kind": "nav",
       "refersTo": "nav-tab",
       "description": "Top-level workstation tab button with clean active border indicator.",
-      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab ds-tab-active\">Guides</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Scanner</button></div>",
-      "css": ".ds-tabs { display: flex; gap: 4px; background: var(--bg-chrome, #e9edf1); padding: 0 12px; border-bottom: 1px solid var(--hairline, rgba(23, 25, 28, 0.12)); } .ds-tab { appearance: none; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--ink-muted, #4e5764); font-family: var(--font-sans, sans-serif); font-size: 0.875rem; font-weight: 500; min-height: 44px; padding: 0 12px; cursor: pointer; transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tab:hover { color: var(--ink, #14191f); } .ds-tab-active { color: var(--ink, #14191f); font-weight: 600; border-bottom-color: var(--accent, #0f5c6e); } .ds-tab:focus-visible { outline: 2px solid var(--accent, #0f5c6e); outline-offset: -2px; }"
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab ds-tab-active\">Guides</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Install</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 6px; background: var(--bg-chrome, #e9edf1); padding: 0 12px; border-bottom: 1px solid var(--hairline, rgba(23, 25, 28, 0.12)); } .ds-tab { appearance: none; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--ink-muted, #4e5764); font-family: var(--font-sans, sans-serif); font-size: 0.875rem; font-weight: 500; min-height: 44px; padding: 0 14px; cursor: pointer; transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tab:hover { color: var(--ink, #14191f); } .ds-tab-active { color: var(--ink, #14191f); font-weight: 600; border-bottom-color: var(--accent, #0f5c6e); } .ds-tab:focus-visible { outline: 2px solid var(--accent, #0f5c6e); outline-offset: -2px; }"
     },
     {
-      "name": "Line-Numbered Code Gutter",
+      "name": "Native Disclosure Accordion",
       "kind": "custom",
       "refersTo": "atlas-plate",
-      "description": "Obsidian code bench gutter displaying tabular line numbers and severity contour dots.",
-      "html": "<div class=\"ds-gutter\"><div class=\"ds-ln\" data-sev=\"error\" data-active=\"true\">2</div><div class=\"ds-ln\">3</div></div>",
-      "css": ".ds-gutter { width: 48px; padding: 12px 8px 12px 10px; background: var(--bg-code-bar, #1a2027); color: var(--code-muted, #98a2af); font-family: var(--font-mono, monospace); border-radius: var(--radius-sm, 6px); } .ds-ln { display: flex; align-items: center; justify-content: flex-end; gap: 5px; height: 21px; font-size: 0.75rem; font-variant-numeric: tabular-nums; } .ds-ln[data-sev=\"error\"]::before { content: \"\"; width: 6px; height: 6px; border-radius: 50%; background: #f0716d; } .ds-ln[data-active=\"true\"] { color: #ffffff; font-weight: 700; }"
+      "description": "Progressive disclosure <details> panel with rotating left chevron and ::details-content transition.",
+      "html": "<details class=\"ds-disclosure\" open><summary><span class=\"ds-disclosure-title\">Configure team policy (.mdgrc)</span><span class=\"ds-disclosure-hint\">composable</span></summary><div class=\"ds-disclosure-body\">Commit .mdgrc at your repository root to bind retrieved guides to a delivery profile.</div></details>",
+      "css": ".ds-disclosure { background: var(--bg-surface, #ffffff); border: 1px solid var(--hairline, rgba(23, 25, 28, 0.12)); border-radius: var(--radius-md, 10px); overflow: hidden; font-family: var(--font-sans, sans-serif); } .ds-disclosure > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 13px 16px; font-size: 0.875rem; font-weight: 600; color: var(--ink, #14191f); cursor: pointer; } .ds-disclosure > summary::before { content: \"\"; inline-size: 14px; block-size: 14px; flex-shrink: 0; background-color: var(--ink-muted, #4e5764); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\") no-repeat center / contain; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\") no-repeat center / contain; transition: rotate 180ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-disclosure:not([open]) > summary::before { rotate: -90deg; } .ds-disclosure-hint { margin-inline-start: auto; font-size: 0.78rem; font-weight: 500; color: var(--ink-muted, #4e5764); } .ds-disclosure-body { padding: 12px 16px 16px; border-top: 1px solid var(--hairline, rgba(23, 25, 28, 0.12)); font-size: 0.825rem; color: var(--ink-secondary, #3f4752); }"
     }
   ],
   "narrative": {
     "northStar": "The Cartographic Atlas Plate",
-    "overview": "Modern DX Guidance treats technical guidance, deterministic security/accessibility analysis, and regulatory readiness like a precision engineering survey plate rather than a marketing site. Workstations open directly onto coordinate-indexed artifacts (`DX-01`, `WEB-007`, `R-01`, `W-01`, `EV-01`) inside a wide desktop frame so engineers spend zero scrolls wading through introductory banners.\n\nLight mode pairs cool mineral drafting paper with crisp white plate surfaces and drafting-slate chrome, while dark mode shifts to deep basalt graphite paired with luminous Prussian-teal selection and hairline framing. Both themes share an invariant obsidian code bench (`#14181d`) for terminals, findings snippets, and synchronized line-numbered editors so syntax contrast never degrades across theme toggles.",
+    "overview": "Modern DX Guidance treats technical guidance, coding-agent onboarding, calibrated benchmarks, and regulatory readiness like a precision engineering survey plate rather than a marketing site. Workstations open directly onto a calm, title-first catalog with quiet coordinate indices (`DX-01`, `WEB-007`, `EV-01`) inside a wide desktop frame so engineers spend zero scrolls wading through introductory banners.\n\nLight mode pairs cool mineral drafting paper with crisp white plate surfaces and drafting-slate chrome, while dark mode shifts to deep basalt graphite paired with luminous Prussian-teal selection and hairline framing. Both themes share an invariant obsidian code bench (`#14181d`) for terminals, reference patterns, and before/after benchmark comparisons so syntax contrast never degrades across theme toggles.",
     "keyCharacteristics": [
-      "Coordinate-first information architecture (`DX-##`, `WEB-###`, `R-##`, `W-##`, `EV-##`) anchored by a sticky 248px corpus/domain rail on desktop and horizontally scrollable fade-masked strips on mobile.",
-      "Crisp 1px hairline containment on flat cards and unified atlas plates; drop shadows are reserved strictly for top-layer overlays (`<dialog>`, `[popover]`).",
-      "Tactile, interruptible compositor motion (`140ms–240ms` ease-out curves) contrasted with intentionally instantaneous (`0ms`) keyboard command palette and line-jump feedback.",
+      "Unboxed editorial intro and `228px` sticky corpus/domain rail on desktop (segmented `DX` / `Web` / `All` switcher + quiet domain tabs) collapsing into scroll-fade-masked horizontal strips on mobile.",
+      "Title-first unified atlas rows with quiet trailing coordinates (`DX-##`, `WEB-###`, `EV-##`) and 1px hairline containment; drop shadows are reserved strictly for top-layer overlays (`<dialog>`, `[popover]`).",
+      "Native `<details>` progressive disclosures using `::details-content`, `interpolate-size: allow-keywords`, and `transition-behavior: allow-discrete` for advanced Install options, `.mdgrc` policy, CLI/CI gates, IP Readiness checklists/blueprints, and Drawer reference patterns.",
       "Zero external CDNs, self-hosted Latin and Latin-ext `.woff2` font faces, and adaptive `light-dark()` color tokens synchronized with `<meta name=\"color-scheme\">` and `<meta name=\"theme-color\">`."
     ],
     "rules": [
@@ -211,9 +211,9 @@
       { "name": "The Motion Discipline Rule", "body": "UI affordances use short compositor-only ease-out curves (`130ms–220ms cubic-bezier(0.23, 1, 0.32, 1)`) with `active { transform: scale(0.97) }`, hover guards (`@media (hover: hover) and (pointer: fine)`), and `@media (prefers-reduced-motion: reduce)` fallbacks; high-frequency keyboard surfaces (`#cmd-dialog`, line jumps) stay instant (`0ms`).", "section": "elevation" }
     ],
     "dos": [
-      "Do preserve keyboard focus in place during interactive filtering and toggle updates (patching badges, checkboxes, and POUR counts without unmounting controls).",
-      "Do keep navigation, guide, scanner, WCAG, and IP readiness state deep-linkable via URL hashes (`#guides?corpus=web&q=popover`) and always reset omitted params when returning to `#guides`.",
-      "Do render live diagnostic code previews with `sandbox=\"allow-same-origin\"` (never `allow-scripts`) and pure DOM creation (`createElement` / `replaceChildren`, zero `innerHTML`)."
+      "Do preserve keyboard focus in place during interactive filtering and toggle updates (patching badges, checkboxes, and disclosure hints without unmounting controls).",
+      "Do keep navigation, guide, and benchmark drawer state deep-linkable via URL hashes (`#guides?corpus=web&q=popover`) and always reset omitted params when returning to `#guides`.",
+      "Do build all dynamic DOM via `createElement` / `replaceChildren` (zero `innerHTML`/`outerHTML`/`document.write`)."
     ],
     "donts": [
       "Don't combine CSS `border` and wide drop shadows on the same container (use `1px` border flatly on cards, or `0 0 0 1px` shadow-ring + drop shadow on top-layer popovers).",

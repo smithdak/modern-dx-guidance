@@ -29,7 +29,7 @@ npx -y modern-dx-guidance@latest legacy-scan . --suite all --format sarif --outp
 ## Machine-Readable Index
 
 - [Corpus & Rule Index JSON](https://smithdak.github.io/modern-dx-guidance/data.json): Complete machine-readable catalog of 59 DX guides, 214 vendored web guides, 50 deterministic legacy/security/quality rules (including 16 Snyk-style CWE/OWASP security rules & 7 site-quality rules), 22 Siteimprove-style WCAG 2.2 rules, and 13 calibrated evals.
-- [Static Docs Explorer](https://smithdak.github.io/modern-dx-guidance/): Offline-ready browser workbench for searching guides, running Snyk-style security & Siteimprove-style WCAG 2.2 audits, testing IP readiness, and generating `.mdgrc` policies.
+- [Static Docs Explorer](https://smithdak.github.io/modern-dx-guidance/): Offline-ready browser workbench for searching all 59 DX and 214 web guides, generating coding-agent install commands and `.mdgrc` policies, operating the 2027 IP Readiness brief generator, and inspecting calibrated benchmarks.
 - [GitHub Repository](https://github.com/smithdak/modern-dx-guidance): Source repository (Apache-2.0 for first-party DX code/guides; Apache-2.0 & CC-BY-4.0 for vendored web guidance).
 
 ## Skill Packs (6)

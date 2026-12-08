@@ -1,5 +1,5 @@
 /* Interactive GA4 -> Google Ads & sGTM IP Readiness Studio (pure DOM, in-place patching for zero focus loss) */
-import { el, renderHighlightedCode } from "./syntax.js";
+import { el, pluralize, renderHighlightedCode } from "./syntax.js";
 
 const REGIONS = [
   { id: "eea", label: "EEA / UK / Switzerland" },
@@ -360,7 +360,7 @@ function buildMarkdownBrief(st, evaluation) {
   const lines = [
     "# GA4 \u2192 Google Ads & sGTM IP Readiness Brief (2027 Deadlines)",
     "",
-    `- **Risk Verdict:** ${evaluation.risk.level} — ${evaluation.risk.summary}`,
+    `- **Risk Verdict:** ${evaluation.risk.level} \u2014 ${evaluation.risk.summary}`,
     `- **Client Regions:** ${formatSelectedLabels(REGIONS, st.regions)}`,
     `- **Google Stack:** ${formatSelectedLabels(STACK_OPTIONS, st.stack)}`,
     `- **Consent Setup:** ${findLabel(CONSENT_OPTIONS, st.consent)}`,
@@ -369,7 +369,7 @@ function buildMarkdownBrief(st, evaluation) {
     "",
     "## Two Active 2027 Deadlines",
     "",
-    `1. **Jan 11, 2027 — sGTM Per-Tag Full IP Default (${evaluation.janMilestone.badge})**: ${evaluation.janMilestone.action}`,
+    `1. **Jan 11, 2027 \u2014 sGTM Per-Tag Full IP Default (${evaluation.janMilestone.badge})**: ${evaluation.janMilestone.action}`,
     `2. **Feb 1, 2027: GA4 / Firebase \u2192 Google Ads IP Flow (${evaluation.febMilestone.badge})**: ${evaluation.febMilestone.action}`,
     "",
     "## Why This Is a Consent & Architecture Issue",
@@ -416,7 +416,7 @@ function downloadMarkdownBrief(filename, content) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScanner, onNotify }) {
+export function initReadinessStudio({ container, onCopy, onOpenGuide, onNotify }) {
   if (!container) return { focusWorkspace: () => {} };
 
   const st = {
@@ -433,7 +433,7 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
   const blueprintButtons = new Map();
   const checkRecords = new Map();
 
-  function buildControlRow(groupKey, label, options, onPick) {
+  function buildControlRow(groupKey, label, hint, options, onPick) {
     const map = new Map();
     const pills = options.map((opt) => {
       const btn = el("button", "pill-btn", opt.label, { type: "button", "aria-pressed": "false" });
@@ -443,7 +443,10 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
     });
     controlButtons.set(groupKey, map);
     return el("div", "studio-control-row", [
-      el("span", "builder-label", label),
+      el("div", "builder-group-head", [
+        el("span", "builder-label", label),
+        el("span", "builder-hint", hint),
+      ]),
       el("div", "pill-group", pills, { role: "group", "aria-label": label }),
     ]);
   }
@@ -457,12 +460,19 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
     updateView();
   }
 
-  const headingEl = el("h2", "panel-heading", "GA4 \u2192 Google Ads & sGTM IP Readiness Studio", {
+  const headingEl = el("h2", "panel-heading", "2027 IP Readiness", {
     id: "readiness-heading",
     tabindex: "-1",
   });
   const verdictBadge = el("span", "badge", "Risk: Moderate", { id: "readiness-verdict-badge" });
   const verdictNote = el("p", "studio-verdict-note", "");
+
+  const dlBtn = el("button", "btn btn-primary btn-sm", "Download Brief (.md)", { type: "button" });
+  dlBtn.addEventListener("click", () => {
+    const evalData = evaluateReadiness(st);
+    downloadMarkdownBrief("ga4-ads-ip-readiness-brief.md", buildMarkdownBrief(st, evalData));
+    onNotify?.("Downloaded ga4-ads-ip-readiness-brief.md");
+  });
 
   const headerRow = el("div", "panel-header-row", [
     el("div", "", [
@@ -470,27 +480,49 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
       el(
         "p",
         "panel-sub",
-        "Assesses June 15, 2026 Google Signals deprecation, Aug 3, 2026 IAB TCF Feature 3 disclosure, Jan 11, 2027 sGTM per-tag full IP default, and Feb 1, 2027 GA4/Firebase \u2192 Google Ads IP flow.",
+        "Check exposure to Google's Jan 11 (sGTM) and Feb 1, 2027 (GA4 & Firebase) IP changes and export a client-ready Markdown brief.",
       ),
     ]),
-    el("div", "studio-verdict", [verdictBadge]),
+    el("div", "studio-header-actions", [verdictBadge, dlBtn]),
   ]);
 
   const controlsPanel = el("div", "studio-controls", [
-    buildControlRow("regions", "1. Client Regions", REGIONS, (id) => toggleSet(st.regions, id)),
-    buildControlRow("stack", "2. Google Stack", STACK_OPTIONS, (id) => toggleSet(st.stack, id)),
-    buildControlRow("consent", "3. Consent Setup", CONSENT_OPTIONS, (id) => {
+    buildControlRow("regions", "Client regions", "Multi-select", REGIONS, (id) => toggleSet(st.regions, id)),
+    buildControlRow("stack", "Google stack", "Multi-select", STACK_OPTIONS, (id) => toggleSet(st.stack, id)),
+    buildControlRow("consent", "Consent setup", "Choose one", CONSENT_OPTIONS, (id) => {
       st.consent = id;
       updateView();
     }),
-    buildControlRow("tcf", "4. IAB TCF v2.2 Active?", TCF_OPTIONS, (id) => {
+    buildControlRow("tcf", "IAB TCF v2.2 active?", "Choose one", TCF_OPTIONS, (id) => {
       st.tcf = id;
       updateView();
     }),
-    buildControlRow("posture", "5. Legal IP Posture", POSTURE_OPTIONS, (id) => {
+    buildControlRow("posture", "Legal IP posture", "Choose one", POSTURE_OPTIONS, (id) => {
       st.posture = id;
       updateView();
     }),
+  ]);
+
+  const copyBriefBtn = el(
+    "button",
+    "btn btn-secondary btn-sm btn-copy",
+    [
+      el("span", "copy-state copy-state-idle", "Copy Brief"),
+      el("span", "copy-state copy-state-done", "Copied", { "aria-hidden": "true" }),
+    ],
+    { type: "button" },
+  );
+  copyBriefBtn.addEventListener("click", () => {
+    const evalData = evaluateReadiness(st);
+    void onCopy(buildMarkdownBrief(st, evalData), copyBriefBtn, "Copied Client Brief (.md)");
+  });
+
+  const playbookBtn = el("button", "btn btn-ghost btn-sm", "Open Playbook", { type: "button" });
+  playbookBtn.addEventListener("click", () => onOpenGuide("google-analytics-ads-ip-consent-governance", playbookBtn));
+
+  const verdictBar = el("div", "studio-verdict-bar", [
+    verdictNote,
+    el("div", "studio-verdict-actions", [copyBriefBtn, playbookBtn]),
   ]);
 
   function makeMilestoneDom(dateLabel, title) {
@@ -510,18 +542,25 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
   const febCard = makeMilestoneDom("Feb 1, 2027", "GA4 / Firebase \u2192 Google Ads IP Flow");
   const milestonesRow = el("div", "studio-milestones", [janCard.card, febCard.card]);
 
-  const exposureList = el("ul", "studio-exposure-list");
-  const exposuresSection = el("section", "studio-section", [
-    el("h3", "sub-heading", "Why this is a consent & architecture issue"),
-    exposureList,
-  ]);
-
-  const progressEl = el("span", "badge badge-mono", "0/10 completed", { id: "readiness-progress-badge" });
+  const progressHint = el("span", "disclosure-hint", "0/10 completed", { id: "readiness-progress-badge" });
   const roleGrid = el("div", "studio-checklist-grid");
   const roleGroups = new Map();
-  const checklistSection = el("section", "studio-section", [
-    el("div", "studio-section-head", [el("h3", "sub-heading", "Role-by-role readiness checklist"), progressEl]),
-    roleGrid,
+  const checklistDisclosure = el("details", "disclosure-panel", [
+    el("summary", "", [
+      el("span", "disclosure-title", "Role-by-role action checklist"),
+      progressHint,
+    ]),
+    el("div", "disclosure-body", [roleGrid]),
+  ], { open: "" });
+
+  const exposureHint = el("span", "disclosure-hint", "2 factors", { id: "readiness-exposure-hint" });
+  const exposureList = el("ul", "studio-exposure-list");
+  const exposuresDisclosure = el("details", "disclosure-panel", [
+    el("summary", "", [
+      el("span", "disclosure-title", "Why this requires architecture changes"),
+      exposureHint,
+    ]),
+    el("div", "disclosure-body", [exposureList]),
   ]);
 
   const segSwitch = el(
@@ -555,52 +594,30 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
     void onCopy(snippet.code, copySnippetBtn, "Copied blueprint snippet");
   });
 
-  const blueprintSection = el("section", "studio-section", [
-    el("div", "studio-section-head", [el("h3", "sub-heading", "Tailored implementation blueprints"), segSwitch]),
-    el("div", "drawer-code-wrap", [
-      el("div", "pane-bar", [snippetFileEl, copySnippetBtn]),
-      el("pre", "cmd-pre", [codeNode]),
+  const blueprintDisclosure = el("details", "disclosure-panel", [
+    el("summary", "", [
+      el("span", "disclosure-title", "Tailored implementation blueprints"),
+      el("span", "disclosure-hint", "sGTM \u00b7 Consent \u00b7 Edge \u00b7 Playwright"),
+    ]),
+    el("div", "disclosure-body", [
+      el("div", "studio-section-head", [segSwitch]),
+      el("div", "drawer-code-wrap", [
+        el("div", "pane-bar", [snippetFileEl, copySnippetBtn]),
+        el("pre", "cmd-pre", [codeNode]),
+      ]),
     ]),
   ]);
-
-  const dlBtn = el("button", "btn btn-primary btn-sm", "Download Client Brief (.md)", { type: "button" });
-  dlBtn.addEventListener("click", () => {
-    const evalData = evaluateReadiness(st);
-    downloadMarkdownBrief("ga4-ads-ip-readiness-brief.md", buildMarkdownBrief(st, evalData));
-    onNotify?.("Downloaded ga4-ads-ip-readiness-brief.md");
-  });
-
-  const copyBriefBtn = el(
-    "button",
-    "btn btn-secondary btn-sm btn-copy",
-    [
-      el("span", "copy-state copy-state-idle", "Copy Client Brief"),
-      el("span", "copy-state copy-state-done", "Copied", { "aria-hidden": "true" }),
-    ],
-    { type: "button" },
-  );
-  copyBriefBtn.addEventListener("click", () => {
-    const evalData = evaluateReadiness(st);
-    void onCopy(buildMarkdownBrief(st, evalData), copyBriefBtn, "Copied Client Brief (.md)");
-  });
-
-  const scanBtn = el("button", "btn btn-secondary btn-sm", "Test in Live Scanner \u2192", { type: "button" });
-  scanBtn.addEventListener("click", () => onOpenScanner("ga4-ads-ip-consent-readiness"));
-
-  const playbookBtn = el("button", "btn btn-ghost btn-sm", "Open Full Playbook", { type: "button" });
-  playbookBtn.addEventListener("click", () => onOpenGuide("google-analytics-ads-ip-consent-governance", playbookBtn));
-
-  const actionsBar = el("div", "studio-actions", [dlBtn, copyBriefBtn, scanBtn, playbookBtn]);
 
   const layoutGrid = el("div", "readiness-layout", [
     el("aside", "readiness-sidebar", [controlsPanel]),
     el("div", "readiness-main", [
-      verdictNote,
+      verdictBar,
       milestonesRow,
-      exposuresSection,
-      checklistSection,
-      blueprintSection,
-      actionsBar,
+      el("div", "disclosure-stack", [
+        checklistDisclosure,
+        exposuresDisclosure,
+        blueprintDisclosure,
+      ]),
     ]),
   ]);
 
@@ -610,7 +627,7 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
       if (!grpRec) {
         const itemsWrap = el("div", "studio-role-items");
         const groupEl = el("div", "studio-role-group", [
-          el("h4", "studio-role-title", group.role),
+          el("h3", "studio-role-title", group.role),
           itemsWrap,
         ]);
         grpRec = { groupEl, itemsWrap };
@@ -646,13 +663,12 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
       (acc, g) => acc + g.items.filter((i) => st.checked.has(i.id)).length,
       0,
     );
-    progressEl.textContent = `${doneTasks}/${totalTasks} completed`;
+    progressHint.textContent = `${doneTasks}/${totalTasks} completed`;
   }
 
   function updateView() {
     const evalData = evaluateReadiness(st);
 
-    // Sync triage button states in place without recreating buttons
     for (const [id, btn] of controlButtons.get("regions").entries()) {
       const active = st.regions.has(id);
       btn.classList.toggle("active", active);
@@ -689,6 +705,7 @@ export function initReadinessStudio({ container, onCopy, onOpenGuide, onOpenScan
       cardDom.actionText.nodeValue = data.action;
     }
 
+    exposureHint.textContent = pluralize(evalData.exposures.length, "factor", "factors");
     exposureList.replaceChildren(
       ...evalData.exposures.map((ex) => el("li", "", [el("strong", "", `${ex.title}: `), document.createTextNode(ex.why)])),
     );

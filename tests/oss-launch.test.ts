@@ -5,7 +5,6 @@ import { describe, it } from "node:test";
 import {
   buildDocsBootData,
   buildDocsData,
-  buildDocsLegacyRulesModule,
   buildDocsWebGuidesData,
 } from "../src/build/build-docs.ts";
 import { VALID_CATEGORIES } from "../src/core/categories.ts";
@@ -181,15 +180,30 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     const css = readRepoFile("docs/styles.css");
     const appJs = readRepoFile("docs/app.js");
     const ipReadinessJs = readRepoFile("docs/ip-readiness.js");
-    const legacyRulesJs = readRepoFile("docs/legacy-rules.js");
-    const wcagStudioJs = readRepoFile("docs/wcag-studio.js");
     const dataRaw = readRepoFile("docs/data.json");
 
     // Zero external CDN script/stylesheet references
     assert.equal(/<script[^>]+src=["']https?:\/\//i.test(html), false);
     assert.equal(/<link(?![^>]*\brel=["']canonical["'])[^>]+href=["']https?:\/\//i.test(html), false);
     assert.ok(css.length > 200);
-    assert.ok(wcagStudioJs.length > 200);
+    assert.ok(ipReadinessJs.length > 200);
+    for (const removedFile of [
+      "scanner-studio.js",
+      "wcag-studio.js",
+      "code-editor.js",
+      "legacy-rules.js",
+      "security-siteimprove-rules.js",
+      "wcag-rules.js",
+      "wcag-contrast.js",
+      "wcag-dom-parser.js",
+      "wcag-analyzer.js",
+    ]) {
+      assert.equal(
+        fs.existsSync(path.join(REPO_ROOT, "docs", removedFile)),
+        false,
+        `docs/${removedFile} should be removed`,
+      );
+    }
     for (const jsName of fs
       .readdirSync(path.join(REPO_ROOT, "docs"))
       .filter((f) => f.endsWith(".js"))) {
@@ -199,13 +213,11 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
         false,
         `docs/${jsName} must have zero unrewritten .ts imports`,
       );
-      if (jsName !== "legacy-rules.js" && jsName !== "security-siteimprove-rules.js") {
-        assert.equal(
-          /\b(?:innerHTML|outerHTML)\b|\bdocument\.write(?:ln)?\b/.test(jsContent),
-          false,
-          `docs/${jsName} must avoid innerHTML/outerHTML/document.write sinks`,
-        );
-      }
+      assert.equal(
+        /\b(?:innerHTML|outerHTML)\b|\bdocument\.write(?:ln)?\b/.test(jsContent),
+        false,
+        `docs/${jsName} must avoid innerHTML/outerHTML/document.write sinks`,
+      );
     }
     const cssWithoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
     assert.equal(
@@ -249,14 +261,25 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
       /<dialog\b[^>]*id=["']inspector-dialog["']/i.test(html) &&
         /<dialog\b[^>]*id=["']cmd-dialog["']/i.test(html) &&
         /\bpopover(?:=|[\s>])/i.test(html) &&
+        /<details\b/i.test(html) &&
         /<nav\b/i.test(html),
-      "docs/index.html must use native <dialog> modals, popover overlays, and a <nav> landmark",
+      "docs/index.html must use native <dialog> modals, popover overlays, <details> disclosures, and a <nav> landmark",
+    );
+    for (const tabId of ["tab-guides", "tab-cli", "tab-readiness", "tab-benchmarks"]) {
+      assert.ok(html.includes(`id="${tabId}"`), `docs/index.html missing primary tab ${tabId}`);
+    }
+    assert.equal(
+      /id=["']tab-(?:scanner|wcag)["']/.test(html),
+      false,
+      "docs/index.html must not expose removed scanner or wcag browser tabs",
     );
     assert.ok(
       /\blight-dark\(/i.test(cssWithoutComments) &&
         /scroll-padding-top\s*:/i.test(cssWithoutComments) &&
-        /font-size-adjust\s*:/i.test(cssWithoutComments),
-      "docs/styles.css must use light-dark(), scroll-padding-top, and font-size-adjust",
+        /font-size-adjust\s*:/i.test(cssWithoutComments) &&
+        /::details-content/i.test(cssWithoutComments) &&
+        /interpolate-size\s*:/i.test(cssWithoutComments),
+      "docs/styles.css must use light-dark(), scroll-padding-top, font-size-adjust, ::details-content, and interpolate-size",
     );
     assert.ok(
       /property=["']og:title["']/.test(html) &&
@@ -307,13 +330,6 @@ describe("OSS launch infrastructure, workflows, social preview, and docs explore
     assert.ok(
       appJs.split(/\r?\n/).length <= 1800,
       `docs/app.js must remain <= 1800 lines (got ${appJs.split(/\r?\n/).length})`,
-    );
-
-    const expectedLegacyRulesJs = buildDocsLegacyRulesModule(REPO_ROOT);
-    assert.equal(
-      legacyRulesJs.replace(/\r\n/g, "\n"),
-      expectedLegacyRulesJs,
-      "docs/legacy-rules.js is out of sync with buildDocsLegacyRulesModule(); run npm run build:docs",
     );
 
     const parsed = JSON.parse(dataRaw) as ReturnType<typeof buildDocsData>;

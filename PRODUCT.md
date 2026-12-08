@@ -11,7 +11,7 @@ web
 1. **Primary — Technical Practitioners (Operate + Read + fast Persuade entry):**
    - Staff/Principal DX and Frontend Architects, Solutions Architects, Agency Tech Leads, DevSecOps Engineers, and Accessibility/QA Engineers delivering modern digital and agentic experiences across small-to-large multi-team engagements.
    - Core stack focus: composable DXP (SitecoreAI Content SDK, Optimizely CMS SaaS/Graph, AEM EDS, Contentful, Sanity), composable commerce (Shopify Hydrogen/Functions, commercetools, Adobe Commerce, OrderCloud), privacy-first Martech (GA4, sGTM, Consent Mode v2, Segment, Adobe AEP `alloy.js`, Optimizely ODP), and frontier web/agentic engineering.
-   - Jobs-to-be-done: land directly in a workstation on `1440px+` displays and mobile quick-reference screens, search and read across all 273 offline guides (59 DX guides + 214 vendored Google `modern-web-guidance` guides), run line-numbered deterministic code and WCAG 2.2 checks with click-to-jump finding inspection, and share deep-linkable URLs in Slack, PRs, and client architecture docs.
+   - Jobs-to-be-done: land directly in a workstation on `1440px+` displays and mobile quick-reference screens, search and read across all 273 offline guides (59 DX guides + 214 vendored Google `modern-web-guidance` guides), configure coding-agent skills and `.mdgrc` policies in seconds, and share deep-linkable URLs in Slack, PRs, and client architecture docs.
 2. **Secondary — Consulting, Governance & Privacy Stakeholders:**
    - Agency Pre-Sales/Practice Leads, Digital Strategists, and Legal/DPO reviewers operating the **2027 GA4 -> Google Ads & sGTM IP Readiness Studio** (June 15, 2026; Aug 3, 2026; Jan 11, 2027; Feb 1, 2027 milestones, role checklists, and Markdown client brief export) and evaluating the **13 calibrated `0% -> 100%` agent benchmarks**.
 3. **AI Coding-Agent Builders (AX):**
@@ -19,19 +19,19 @@ web
 
 ## Product Purpose
 
-Modern DX Guidance is an offline-first engineering guidance corpus, deterministic legacy/security/site-quality scanner, WCAG 2.2 accessibility studio, 2027 privacy-readiness workbench, and multi-agent skill suite whose browser workbench lives in `docs/` (deployed as a zero-build static web app on GitHub Pages).
+Modern DX Guidance is an offline-first engineering guidance corpus, 2027 privacy-readiness brief generator, calibrated benchmark catalog, and multi-agent skill suite whose browser workbench lives in `docs/` (deployed as a zero-build static web app on GitHub Pages), alongside a CLI for deterministic legacy/security/WCAG checks.
 
-Success means a practitioner reaches guides or interactive studios in viewport 1 without wading through brochure chrome, searches all 273 guides and 72 automated rules instantaneously via keyboard (`Cmd/Ctrl+K`), inspects line-numbered findings with zero keyboard focus loss, exports client-ready readiness briefs, and reloads or shares exact workspace URLs reliably even on constrained mobile networks.
+Success means a practitioner reaches guides or install setup in viewport 1 without wading through brochure chrome, searches all 273 guides and 13 benchmarks instantaneously via keyboard (`Cmd/Ctrl+K`), exports client-ready 2027 IP readiness briefs via progressive disclosure, and reloads or shares exact workspace URLs reliably even on constrained mobile networks.
 
 ## Positioning
 
-A zero-dependency, offline-first, open-source-neutral digital and agentic engineering suite that unites 59 authoritative DX/commerce/Martech/agentic guides, all 214 vendored Google `modern-web-guidance` guides (including `prompt-api` surfaced with a `Preview` tag so UI totals match `UPSTREAM.json`), 50 deterministic security/DX/site-quality checks, 22 Frontier WCAG 2.2 A/AA/AAA checks (Mode A pure-TS CSSOM+DOM+AccName 1.2 + sandboxed live preview), the 2027 GA4 -> Google Ads & sGTM IP Readiness Studio, and 13 calibrated agent benchmarks across 10 coding-agent ecosystems — while dogfooding modern web standards directly in its own web application.
+A zero-dependency, offline-first, open-source-neutral digital and agentic engineering suite that unites 59 authoritative DX/commerce/Martech/agentic guides, all 214 vendored Google `modern-web-guidance` guides (including `prompt-api` surfaced with a `Preview` tag so UI totals match `UPSTREAM.json`), the 2027 GA4 -> Google Ads & sGTM IP Readiness Studio, and 13 calibrated agent benchmarks across 10 coding-agent ecosystems — while dogfooding modern web standards directly in its own web application and offering offline CLI checks (`doctor`, `legacy-scan`, `security-scan`, `wcag-scan`).
 
 ## Operating Context
 
 - Daily reference and diagnostic work on `1440px+` desktop monitors plus field checks on `1024px`, `390px`, and `320px` viewports.
 - Keyboard-heavy navigation (`Cmd/Ctrl+K`, `Tab`/`Shift+Tab`, `Esc`, arrow keys) alongside touch and pointer workflows.
-- Interactive code pasting, live finding triage, preset switching, sandboxed WCAG preview inspection, Markdown brief export, and CLI/agent skill copy-paste.
+- Interactive search, progressive-disclosure `<details>` configuration, Markdown brief export, and CLI/agent skill copy-paste.
 - Deep-link sharing into Slack threads, GitHub pull requests, SOWs, and client discovery reviews.
 
 ## Capabilities and Constraints
@@ -39,8 +39,7 @@ A zero-dependency, offline-first, open-source-neutral digital and agentic engine
 - **Zero-build static GitHub Pages (`docs/`):** Vanilla HTML, CSS, and browser ES modules; zero npm runtime dependencies (`"dependencies"` empty in `package.json`).
 - **Offline and zero-CDN:** Self-hosted `.woff2` fonts in `docs/fonts/` (`Schibsted Grotesk`, `JetBrains Mono`); zero external CDN `<script>` or stylesheet `<link>` URLs.
 - **Zero unsafe DOM sinks:** Never use `innerHTML`, `outerHTML`, or `document.write` in `docs/*.js`; build DOM via `createElement`, `textContent`, and `replaceChildren()`.
-- **Iframe security:** The WCAG live preview iframe must never enable `allow-scripts` in its `sandbox` attribute.
-- **Generated-file boundaries:** Never hand-edit `skills/` or generated `docs/` outputs (`docs/data.json`, `docs/legacy-rules.js`, `docs/security-siteimprove-rules.js`, `docs/wcag-*.js`); update `src/build/build-docs.ts` and rebuild with `npm run build:docs`.
+- **Generated-file boundaries:** Never hand-edit `skills/` or generated `docs/` outputs (`docs/data.json`, `docs/boot.json`, `docs/web-guides.json`); update `src/build/build-docs.ts` and rebuild with `npm run build:docs`.
 - **Lean editorial budgets:** `docs/styles.css <= 1600` lines and `docs/app.js <= 1800` lines (cohesive ES modules under `docs/` permitted).
 - **SEO, AI discovery & neutrality:** Preserve valid `<title>` (30-75 chars), `<meta name="description">` (100-185 chars), `<link rel="canonical">`, complete OG/Twitter metadata, valid JSON-LD `SoftwareApplication`, single `<h1>`, `docs/robots.txt`, `docs/sitemap.xml`, `docs/llms.txt`, and 100% open-source neutrality (zero company/employer/personal path leaks).
 - **Confirmed Phase 1 scoping choices:**
@@ -69,7 +68,7 @@ A zero-dependency, offline-first, open-source-neutral digital and agentic engine
 ## Product Principles
 
 1. **Workstation over brochure:** Guides and live diagnostic studios lead viewport 1 across desktop and mobile.
-2. **Practice the platform we teach:** Dogfood Google's `modern-web-guidance` native primitives (`<dialog>`, `[popover]`, `light-dark()`, `<meta name="color-scheme">`, CSS Anchor Positioning with `@supports` fallbacks) and Emil Kowalski tactile/instant interaction restraint (`0ms` on high-frequency keyboard actions, `< 300ms` compositor-only ease-out overlays).
+2. **Practice the platform we teach:** Dogfood Google's `modern-web-guidance` native primitives (`<dialog>`, `[popover]`, `<details>` + `::details-content` + `interpolate-size: allow-keywords` + `transition-behavior: allow-discrete`, `light-dark()`, `<meta name="color-scheme">`, CSS Anchor Positioning with `@supports` fallbacks, scroll-driven edge fades) and tactile/instant interaction restraint (`0ms` on high-frequency keyboard actions, `< 300ms` compositor-only ease-out overlays).
 3. **Never break keyboard flow:** Patch interactive DOM controls in place, transfer focus intentionally across workspace jumps, and keep modals natively inert.
 4. **Every view is linkable:** Bidirectional URL state sync across workspace tabs, filters, drawers, and scanner presets.
 5. **Fast offline first paint:** Lazy-load heavy studio engines and split boot payloads so guides render fast even on Fast 3G.
